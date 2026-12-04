@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-for (const { path, featured, chart } of [
-  { path: "/apps/", featured: "App of the day", chart: "Trending apps" },
-  { path: "/games/", featured: "Game of the day", chart: "Trending games" },
+// The app of the day is drawn from the must-have row, whose apps are known by
+// their Flathub ids: a catalog seeded without the private caches has none.
+for (const { path, featured, chart, tag } of [
+  { path: "/apps/", featured: "App of the day", chart: "Trending apps", tag: " @private-caches" },
+  { path: "/games/", featured: "Game of the day", chart: "Trending games", tag: "" },
 ]) {
-  test(`${path} opens on the pick of the day and a numbered top 10`, async ({ page }) => {
+  test(`${path} opens on the pick of the day and a numbered top 10${tag}`, async ({ page }) => {
     await page.goto(path);
     const pick = page.locator("a", { hasText: featured });
     await expect(pick).toBeVisible();
