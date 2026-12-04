@@ -26,7 +26,9 @@ async function swipeLeft(page: Page, x: number, y: number, distance: number): Pr
   await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 }
 
-test("the must-have row's horizontal scroller responds to a real touch swipe", async ({ page }) => {
+test("the must-have row's horizontal scroller responds to a real touch swipe @private-caches", async ({
+  page,
+}) => {
   await page.goto("/");
   const heading = page.getByRole("heading", { name: "Must-have apps" });
   await heading.scrollIntoViewIfNeeded();

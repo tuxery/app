@@ -35,7 +35,7 @@ test("the Suitable for filter lists rated products only, each in a bracket at or
   ).toBeVisible();
 });
 
-test("a product page shows its age bracket, the age it rounds up, and Unrated when nothing rates it", async ({
+test("a product page shows its age bracket, the age it rounds up, and Unrated when nothing rates it @private-caches", async ({
   page,
 }) => {
   const badge = page.locator("a.badge[href='/docs/glossary/#age-rating']");

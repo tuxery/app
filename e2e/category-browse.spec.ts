@@ -48,7 +48,7 @@ test("a link to a category that was split opens the group listing its parts", as
   await expect(group.getByRole("link", { name: /^Messaging & Calls/ })).toBeVisible();
 });
 
-test("a product page's breadcrumb leads to its type's and its category's pages", async ({
+test("a product page's breadcrumb leads to its type's and its category's pages @private-caches", async ({
   page,
 }) => {
   await page.goto("/app/firefox/");
@@ -60,7 +60,7 @@ test("a product page's breadcrumb leads to its type's and its category's pages",
   );
 });
 
-test("a category's listing offers its subcategories, and one narrows the results", async ({
+test("a category's listing offers its subcategories, and one narrows the results @private-caches", async ({
   page,
 }) => {
   await page.goto("/browse/?category=Security");
@@ -92,7 +92,7 @@ test("a link to the former Settings category opens Desktop & Settings", async ({
   await expect(page.locator(".badge", { hasText: "Desktop & Settings" })).toBeVisible();
 });
 
-test("a product page's breadcrumb ends at its subcategory", async ({ page }) => {
+test("a product page's breadcrumb ends at its subcategory @private-caches", async ({ page }) => {
   await page.goto("/app/keepassxc/");
   const trail = page.getByRole("navigation", { name: "Breadcrumb" });
   await expect(trail.getByRole("link", { name: "Passwords & Authentication" })).toHaveAttribute(

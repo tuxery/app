@@ -3,7 +3,9 @@ import { test, expect } from "@playwright/test";
 // Desktop/mouse only — the arrow buttons are `hidden sm:inline-flex`
 // (mobile users scroll by touch instead, see e2e/mobile-touch.spec.ts).
 // Runs on the default "chromium" project.
-test("the must-have row's right arrow scrolls the row on click", async ({ page }) => {
+test("the must-have row's right arrow scrolls the row on click @private-caches", async ({
+  page,
+}) => {
   await page.goto("/");
   const heading = page.getByRole("heading", { name: "Must-have apps" });
   await heading.scrollIntoViewIfNeeded();

@@ -83,7 +83,7 @@ test("the featured creator card asks its question and leads to the creator's pag
   await expect(page.getByRole("heading", { name: "Also featured" }).first()).toBeAttached();
 });
 
-test("today's pick, the must-haves and the Explore tiles fill in from the listings", async ({
+test("today's pick, the must-haves and the Explore tiles fill in from the listings @private-caches", async ({
   page,
 }) => {
   await page.goto("/");
