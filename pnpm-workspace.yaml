@@ -30,6 +30,14 @@ minimumReleaseAgeExclude:
 #   touches zod inside zod$() (ZodType, object, safeParseAsync,
 #   error.flatten(), issues — all still in zod 4), and this app never calls
 #   zod$ or imports zod. Drop once the router moves to zod 4.
+# - ws >=8.23.0 (memory exhaustion via unbounded pong replies): wrangler's
+#   miniflare and @libsql/isomorphic-ws still resolve 8.21.
+# - uuid >=11.1.1 (missing buffer bounds check, GHSA-w5hq-g745-h8pq):
+#   @azure/functions@3 (a @qwik.dev/router dependency, for its Azure
+#   adapter, unused here) asks for ^8. It only calls v4(), still in 11.
+# - glob >=14.0.6 (absolute ignore pattern bypassed, GHSA-c6wh-w8c3-cv3g),
+#   no fix on 7.x: vite's stylus peer (unused, this app has no .styl file)
+#   asks for ^7 and only calls glob.sync(), still exported by 14.
 overrides:
   # @qwikest/icons has no Qwik 2 release and declares a peer on
   # @builder.io/qwik (Qwik 1) — redirect that to the v2 package so a single
@@ -44,3 +52,6 @@ overrides:
   source-map-js: ">=1.2.2"
   shell-quote: ">=1.11.0"
   zod: "^4.6.6"
+  ws@8: "^8.23.0"
+  uuid@8: "^11.1.1"
+  glob@7: "^14.0.6"
