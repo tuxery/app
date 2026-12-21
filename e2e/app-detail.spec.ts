@@ -30,9 +30,11 @@ const APP_EDITOR = "/app/com.github.donadigo.appeditor/";
 // A merged app with a large native-package fanout (many distros, all the
 // default "Stable" build) plus a few AUR "-git" builds — the case that
 // exposed the build-tooltip bug below (many more packages than distinct
-// builds). Luanti (the project's current name) still catalogs
-// under its old "minetest" app id.
-const LUANTI = "/app/minetest/";
+// builds). Its app id became "luanti" (formerly "minetest") with the
+// 2026-12-19 source refresh. Use the current id: the old one only
+// redirects in a store that was published before the rename (catalog's
+// id aliases), not in the fresh store CI seeds.
+const LUANTI = "/app/luanti/";
 
 test("an app page shows an install-options drawer listing every source, each group closed by default @private-caches", async ({
   page,
