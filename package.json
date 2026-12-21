@@ -35,20 +35,20 @@
     "helpers4": "^3.1.12"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261202.1",
-    "@playwright/test": "^1.65.2",
-    "@qwik.dev/core": "2.0.0-rc.5",
-    "@qwik.dev/router": "2.0.0-rc.5",
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@playwright/test": "^1.66.0",
+    "@qwik.dev/core": "2.0.0-rc.6",
+    "@qwik.dev/router": "2.0.0-rc.6",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "ignore": "^7.0.17",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "tailwindcss": "^4.3.5",
     "typescript": "7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.173.1"
   },
   "engines": {
     "node": ">=26.0.0"
