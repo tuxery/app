@@ -12,19 +12,26 @@
     "binding": "ASSETS",
     "directory": "./dist",
   },
+  /**
+   * Production keeps one request in ten in Workers Logs and traces: on the
+   * free plan they share a quota of 200,000 events a day, which scrapers
+   * pushed past on 2026-11-26/27 (Cloudflare's "Observability allowance"
+   * alert). Previews, below, keep everything.
+   * https://developers.cloudflare.com/workers/observability/logs/workers-logs/#head-based-sampling
+   */
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 1,
+    "head_sampling_rate": 0.1,
     "logs": {
       "enabled": true,
-      "head_sampling_rate": 1,
+      "head_sampling_rate": 0.1,
       "persist": true,
       "invocation_logs": true,
     },
     "traces": {
       "enabled": true,
       "persist": true,
-      "head_sampling_rate": 1,
+      "head_sampling_rate": 0.1,
     },
   },
   /**
