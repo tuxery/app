@@ -21,7 +21,9 @@ export const Logo = ({
   const path = slug ? LOGO_PATHS[slug] : undefined;
   if (!slug || !path) return null;
   return (
-    <svg viewBox="0 0 24 24" class={className} aria-hidden="true">
+    // `fill` on the <svg>: the sprite's paths carry none, and inherit it
+    // through <use>, so a sprite logo takes the text color like an inline one.
+    <svg viewBox="0 0 24 24" class={className} fill="currentColor" aria-hidden="true">
       {sprite ? <use href={`${LOGO_SPRITE_URL}#${slug}`} /> : <path fill="currentColor" d={path} />}
     </svg>
   );
