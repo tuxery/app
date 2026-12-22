@@ -23,6 +23,7 @@ import {
   storePicks,
 } from "~/app-facts";
 import { accessibilityHints } from "~/accessibility-hints";
+import { PackageChecks } from "~/components/package-checks/package-checks";
 import { deviceBadges } from "~/device-support";
 import { architectures, flatpakRuntimes, installedSizes } from "~/technical-details";
 import { brandBorderAttributes, brandBorders } from "~/brand-colors";
@@ -491,6 +492,9 @@ const SourceInstallUnit = component$<{
           {warning.fix && <code class="font-mono break-all">{warning.fix}</code>}
         </div>
       )}
+
+      {/* Outside reviews of this package's recipe (VAUR for the AUR), before any install step: an issue should be read before the command is copied. */}
+      <PackageChecks checks={pkg.checks} version={version} />
 
       {/* (0) One-time setup/activation, before any install action — applies to link-kind sources (Flatpak's own remote) just as much as command-kind ones (the AUR helper, Universe, ...), so this no longer lives inside the command-only branch below. Label flush left, content indented under it (pl-3) — the label-to-content gap (gap-1) stays tighter than the gap to whatever's above/below it, so it reads as "this belongs together" rather than one more item in a flat list. */}
       {needsSetup && method.setup && (

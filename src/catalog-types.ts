@@ -159,6 +159,30 @@ export interface SourcedPackage {
   ageRating?: { system: string; value: string; minAge: number };
   /** Upstream store collections this specific package appears in — see `tuxery/catalog`'s `SourcedPackage.storeCollections` doc comment. Today only Flathub populates `"verified"` (developer-identity-verified) here; no other source has an equivalent signal. */
   storeCollections?: string[];
+  /** Outside reviews of this package's recipe, one per checker — see `tuxery/catalog`'s `PackageCheck`. VAUR's review of AUR recipes only today. Absent: nobody checked it, which says nothing either way. */
+  checks?: PackageCheck[];
+}
+
+/** Who ran a `PackageCheck`. */
+export type PackageCheckerId = "vaur";
+
+/** `safe`/`unsafe`: the checker's published verdict, confirmed by a human. `held`: an automated verdict still waiting for that human review. `unsafe` isn't always dangerous (a recipe that no longer builds is listed there too): `score` and `findings` say which. */
+export type PackageCheckStatus = "safe" | "unsafe" | "held";
+
+/** One checker's review of one package at one version — mirrors `tuxery/catalog`'s `PackageCheck`. */
+export interface PackageCheck {
+  checker: PackageCheckerId;
+  /** The version the checker reviewed, comparable with `SourcedPackage.version`. Kept when the package has moved on since. */
+  version?: string;
+  status: PackageCheckStatus;
+  /** The checker's danger score (VAUR: 1 to 10). */
+  score?: number;
+  /** Who or what ran the review, as the checker names them. */
+  reviewedBy?: string[];
+  /** What the review found, one plain sentence each, as the checker wrote them. */
+  findings?: string[];
+  /** The checker's own page for this package — the attribution link. */
+  url: string;
 }
 
 export type Risk = "candidate" | "beta" | "nightly" | "git";
