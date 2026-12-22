@@ -109,6 +109,29 @@ The publisher's identity was checked by the store itself. Today that is
 Flathub's verified developers, shown as a **Verified** badge. It says who
 publishes the app on that store, not that the code was audited.
 
+### Checks
+
+Outside reviews of what a package's recipe does when it installs, shown
+in the install options as a line such as "1 check, no issue". Today that
+is [VAUR](https://vaur.butterfly.so)'s review of AUR recipes: language
+models read each recipe, and a person at VAUR confirms the verdict before
+publishing it.
+
+- **No issue**: the reviewer found nothing that stopped it publishing the
+  recipe. Its severity (None, Low...) says how much it noticed anyway.
+- **Issue**: the reviewer refused to publish this recipe, and says why.
+  Not always dangerous: a recipe that no longer builds is refused too.
+  The severity (Low, Medium, High, Critical) tells them apart.
+- **Human check pending**: the automated review is done, the person's
+  isn't yet.
+- **Reviewed another version**: the review covers an older or newer
+  version than the one listed. VAUR reviews each update by hand, so it can
+  be up to a day behind the AUR.
+
+A check reads the recipe, not the program it downloads: it says nothing
+about the app's own code. No check shown means nobody reviewed that
+package, not that it is unsafe.
+
 ### Official
 
 See [provenance](#provenance): an official build comes from the project
