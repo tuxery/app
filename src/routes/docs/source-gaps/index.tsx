@@ -24,9 +24,10 @@ export default component$(() => {
       <div>
         <h1 class="text-3xl font-bold mb-2">What each source is missing</h1>
         <p class="text-base-content/70">
-          What Tuxery gets from each source, detail by detail, and why a detail is missing when it
-          is: the source doesn't publish it, asked us not to collect it, or nobody has built it yet.
-          The last column says what our use of their data rests on. How each source is read is on{" "}
+          What Tuxery gets from each source, detail by detail. When a detail is missing, the table
+          says why: the source doesn't publish it, it asked us not to collect it, or nobody has
+          built it yet. The last column says what permission we have to use the source's data. How
+          each source is read is on{" "}
           <a href="/docs/sources/" class="link link-primary">
             Sources
           </a>
@@ -44,7 +45,7 @@ export default component$(() => {
               <StatusChip status={status} />
               <span>
                 <span class="font-medium">{AVAILABILITY[status].label}</span>
-                <span class="text-base-content/70"> — {AVAILABILITY[status].description}</span>
+                <span class="text-base-content/70">: {AVAILABILITY[status].description}</span>
               </span>
             </li>
           ))}
@@ -110,8 +111,8 @@ export default component$(() => {
               {i < FIELD_KEYS.length - 1 ? "; " : ". "}
             </span>
           ))}
-          A distribution's row includes the AppStream metadata it publishes next to its package
-          index (icons, screenshots, descriptions). Ratings come from GNOME's ODRS for Flathub and
+          A distribution's row includes the AppStream files it publishes next to its package index
+          (icons, screenshots, descriptions). Ratings come from GNOME's ODRS for Flathub and
           AppCenter apps.
         </p>
       </section>
@@ -125,7 +126,7 @@ export default component$(() => {
           terms before writing to anyone. When its license covers our use, we follow the license and
           don't write. When there's no license but the source publishes an index for software to
           download ("Public index"), we read it about once a week, keep facts, short descriptions
-          and AppStream metadata, and remove it on request.
+          and AppStream details, and remove it on request.
         </p>
         <p>
           We ask first when a source's terms or robots.txt rule out what we'd do, or when reading it
@@ -177,7 +178,7 @@ export default component$(() => {
         </h2>
         {todos.length === 0 ? (
           <p class="text-sm text-base-content/70">
-            Nothing listed right now: every detail marked available above is collected. Know a
+            Nothing right now: every detail marked available above is collected. Do you know a
             source that publishes more than Tuxery shows?{" "}
             <a href="/docs/contribute/" class="link link-primary">
               Tell us
@@ -204,7 +205,7 @@ export const head: DocumentHead = {
     {
       name: "description",
       content:
-        "What Tuxery gets from each source, detail by detail, why a detail is missing, and what our use of its data rests on.",
+        "What Tuxery gets from each source, detail by detail, why a detail is missing, and what permission we have to use its data.",
     },
   ],
 };

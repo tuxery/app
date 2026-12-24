@@ -11,40 +11,36 @@ export default component$(() => {
         </div>
         <h1 class="text-3xl font-bold mb-3">About Tuxery</h1>
         <p class="text-base-content/80">
-          Tuxery's goal is simple, if a little ambitious: list every piece of Linux software and
-          every Linux game that exists, across every distribution, every source, and every packaging
-          format. You won't be able to install all of it on your particular setup — that's fine. At
-          least you'll know it's out there. Down the road, we'd also like to make it easy for
-          creators and users to talk to each other, so asking a project to support your platform
-          becomes a real conversation instead of a wish into the void.
+          Tuxery wants to list every app and every game that exists for Linux, whatever the
+          distribution and wherever it comes from. You won't be able to install all of it on your
+          own computer, but you'll know it exists. Later, we'd also like to help users and the
+          people who make apps talk to each other, so that asking a project to support your system
+          can start a conversation.
         </p>
         <p class="text-base-content/80 mt-3">
-          Under the hood, Tuxery pulls listings from Flathub, the Snap Store, the AppImage community
-          feed, game storefronts, vendor repositories and the native package repositories of some
-          twenty distributions, then automatically matches the same app across all of them into a
-          single card — so an app shows up once, not twenty times. Every "Install" button hands off
-          straight to the official source; Tuxery itself never runs installer code or hosts a
-          package.
+          To do that, Tuxery reads the lists of Flathub, the Snap Store, the AppImage community,
+          game stores, companies' own repositories and some twenty distributions. It then recognizes
+          the same app across all of them and shows it once, on one card, where you'd otherwise see
+          it twenty times. Every Install button sends you to the official source. Tuxery doesn't
+          install or host anything itself.
         </p>
       </section>
 
       <section>
-        <h2 class="text-lg font-semibold mb-2">Philosophy</h2>
+        <h2 class="text-lg font-semibold mb-2">Principles</h2>
         <ul class="list-disc list-inside text-base-content/80 flex flex-col gap-1">
+          <li>No favorite distribution. Every source is shown side by side.</li>
           <li>
-            Distro-agnostic, always — every source sits side by side, nobody gets top billing.
+            As complete as possible. We'd rather cover every source of Linux software than pick only
+            the popular ones.
           </li>
           <li>
-            Exhaustive is the whole point — we'd rather cover every real source of Linux software
-            than just curate the popular ones.
-          </li>
-          <li>
-            Nothing installs through us — every button hands off to the real source (Flathub, the
-            Snap Store, an upstream release page, ...); we never run installer code ourselves.
+            Nothing is installed through Tuxery. Every button sends you to the source itself
+            (Flathub, the Snap Store, the developer's download page...).
           </li>
         </ul>
         <p class="text-base-content/70 mt-3">
-          How we treat the data is spelled out in the{" "}
+          How we treat the data is explained in the{" "}
           <a href="/docs/philosophy/" class="link link-primary">
             data philosophy
           </a>
@@ -60,9 +56,9 @@ export default component$(() => {
         <h2 class="text-lg font-semibold mb-2">Where to go next</h2>
         <ul class="list-disc list-inside text-base-content/80 flex flex-col gap-1">
           <li>
-            New to Linux apps?{" "}
+            New to Linux apps? Read{" "}
             <a href="/docs/formats/" class="link link-primary">
-              Which format to choose
+              which format to choose
             </a>{" "}
             and the{" "}
             <a href="/docs/glossary/" class="link link-primary">
@@ -81,12 +77,12 @@ export default component$(() => {
             </a>{" "}
             and{" "}
             <a href="/docs/changelog/" class="link link-primary">
-              changelog
+              what's new
             </a>
             .
           </li>
           <li>
-            Something missing or wrong? The{" "}
+            Something missing or wrong? See the{" "}
             <a href="/docs/faq/" class="link link-primary">
               FAQ
             </a>{" "}
@@ -101,11 +97,11 @@ export default component$(() => {
 
       <section>
         <p class="text-base-content/70">
-          Tuxery is licensed{" "}
+          Tuxery is open source, under the{" "}
           <a href="/docs/license/" class="link link-primary">
             AGPL-3.0-or-later
-          </a>
-          .
+          </a>{" "}
+          license.
         </p>
       </section>
     </div>
@@ -117,7 +113,7 @@ export const head: DocumentHead = {
   meta: [
     {
       name: "description",
-      content: "What Tuxery is, how it works, and the philosophy behind it.",
+      content: "What Tuxery is, how it works and the principles behind it.",
     },
   ],
 };

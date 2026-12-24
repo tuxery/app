@@ -1,152 +1,139 @@
 ---
 title: FAQ — Tuxery
-description: Common questions about Tuxery — missing apps, wrong merges, differing versions, ratings, update frequency and what to do if you're an app's developer.
+description: Common questions about Tuxery, such as missing apps, apps shown twice, versions that differ, ratings, updates, privacy and what to do if you make an app.
 ---
 
 # FAQ
 
 ## Is Tuxery an app store or an installer?
 
-No. Tuxery is a catalog: it finds every way an app can be installed on
-Linux and points you to the right one. Every Install button hands off to
-the real source — Flathub, the Snap Store, your distribution's software
-center or package manager, the developer's website. Tuxery never hosts a
-package or runs installer code.
+Neither. Tuxery is a catalog: it shows every way to install an app on
+Linux and helps you pick one. When you click Install, you go to the place
+that provides the app: Flathub, the Snap Store, your system's software
+center or the developer's website. Tuxery doesn't host or install
+anything itself.
 
 ## Why isn't my app listed?
 
-Usually one of these:
+Usually for one of these reasons:
 
-- **It's in a source Tuxery doesn't read yet** — see the
-  [sources](/docs/sources/) list, and [propose one](https://github.com/tuxery/catalog/issues/new).
-- **The filter took it for a non-app**: libraries, fonts, documentation,
-  plugins and test packages are left out on purpose, and the rules
-  sometimes get it wrong.
-- **It's listed under another name**, merged into an app it belongs to:
-  editions, other builds and add-ons appear on their main app's page.
-  Search for the main app.
+- It's only available somewhere Tuxery doesn't read yet. See the
+  [list of sources](/docs/sources/).
+- Tuxery took it for something that isn't an app. Libraries, fonts,
+  documentation, plugins and test packages are left out on purpose, and
+  the rules sometimes get it wrong.
+- It's on another app's page. Editions, other builds and add-ons are
+  shown on their main app's page, so search for the main app.
 
-If it should be there, [open an issue](https://github.com/tuxery/catalog/issues/new)
-with the app's name and where it's packaged.
+If it should be there, [tell us on GitHub](https://github.com/tuxery/catalog/issues/new)
+(you need a free account) or with the [feedback form](/feedback/) (no
+account needed). Give the app's name and where it can be installed from.
 
-## An app is merged wrongly, or shows up twice. How do I report it?
+## Two apps are shown as one, or one app shows up twice. How do I report it?
 
-[Open an issue](https://github.com/tuxery/catalog/issues/new) on the
-catalog repository with the address of the app's page on Tuxery and what
-looks wrong. Merges are fixed with a reviewed rule, so the fix stays. An
-in-site "flag this match" button is planned. See
-[how sources are merged](/docs/merging/) for why mistakes happen.
+Use the report link on the app's page, or
+[tell us on GitHub](https://github.com/tuxery/catalog/issues/new) with the
+address of the page and what looks wrong. We fix it with a rule that a
+person reviews, so it stays fixed.
+[How sources are merged](/docs/merging/) explains why these mistakes
+happen.
 
 ## The category is wrong. Can I fix it?
 
-Yes, the same way: an issue on the catalog repository. Categories come
-from the app's own metadata when it has some, otherwise from rules and
-language models — see the [data philosophy](/docs/philosophy/).
+Yes, report it the same way. A category comes from the app's own details
+when it has some. Otherwise Tuxery works it out with rules and AI, which
+can be wrong. More in the [data philosophy](/docs/philosophy/).
 
 ## Why do versions differ between sources?
 
-Because each source ships its own. Stable distributions (Debian, Ubuntu
-LTS) freeze versions for the life of a release and only add security
-fixes; Flathub, Snap and rolling distributions follow new releases
-closely. Tuxery shows each source's version as that source reports it,
-so you know what you'd actually get. See
-[which format to choose](/docs/formats/).
+Because each source provides its own. Some distributions (Debian, Ubuntu
+LTS) keep the same version of an app until their next big release and
+only add security fixes. Flathub, Snap and others follow new releases
+closely. Tuxery shows the version each source says it has, so you know
+what you'd get. See [which format to choose](/docs/formats/).
 
 ## Where do ratings come from?
 
-From the people who rate apps through GNOME's review service, ODRS
-(behind GNOME Software's and KDE Discover's stars).
-When an app has ratings from several sources, they are combined, weighted
-by number of votes, and the per-source ratings are shown on the app's
-page. Tuxery has no ratings of its own yet.
+From people who rate apps in their software center (GNOME Software or KDE
+Discover, through a shared review service called ODRS). When an app has
+ratings from several sources, Tuxery combines them, and a rating with
+more votes counts for more. The app's page also shows each source's
+rating. Tuxery has no ratings of its own yet.
 
 ## How are "trending" and the other lists ordered?
 
-By figures sources publish — never by payment. Details, and why an app
-might not be trending, in [how rankings work](/docs/rankings/).
+By figures the sources publish. Nobody can pay to appear in a list.
+[How rankings work](/docs/rankings/) has the details, and explains why an
+app might not be trending.
 
 ## How often is the data updated?
 
-Every source is refetched weekly, and the catalog is republished from
-that data. The date of the data currently shown is on the
+Every week. The date of the data you're looking at is on the
 [Status](/docs/status/) page.
 
 ## I'm the developer of an app. How do I fix its page?
 
-Most of what Tuxery shows comes from your app's own metadata —
-particularly its AppStream file (name, description, screenshots,
-categories, license, release dates). Fixing it upstream fixes it on
-Flathub, in software centers and on Tuxery at the next refresh. For
-anything else — a wrong merge, a missing source, an edition shown the
-wrong way — open an issue on the catalog repository. A way to claim your
-app's page is planned; see [claim](/claim/).
+Most of what Tuxery shows comes from the details your app publishes about
+itself in its AppStream file: name, description, screenshots, categories,
+license, release dates. Fix it there and it's fixed on Flathub, in
+software centers and, at the next weekly update, on Tuxery. For anything
+else (a wrong merge, a missing source, an edition shown the wrong way),
+[tell us on GitHub](https://github.com/tuxery/catalog/issues/new). A way
+to claim your app's page is planned: see [claim](/claim/).
 
 ## Can I submit an app or game?
 
-Not through the site yet — a submission form is planned. For now,
-[open an issue](https://github.com/tuxery/catalog/issues/new); the best
-long-term route is getting the app into a source Tuxery reads (Flathub,
-a distribution, the AUR...).
+Not through the site yet. A submission form is planned. For now,
+[tell us on GitHub](https://github.com/tuxery/catalog/issues/new). The
+best way in the long run is to get the app into a source Tuxery reads,
+such as Flathub, a distribution or the AUR.
 
 ## Does Tuxery track me?
 
-No analytics, no advertising, no account. Your settings (theme,
-operating system, preferred formats) are stored in your own browser and
-never sent anywhere. Like any website, the server that hosts it
-(Cloudflare) keeps technical request logs, for at most 7 days. Everything
-is spelled out in the [privacy policy](/docs/legal/#privacy).
-
-## Can I reuse Tuxery's data?
-
-Almost all of it — see [open data](/docs/open-data/). Everything Tuxery
-shows is built from public data: open feeds and package indexes, plus
-public listings we read the way a browser or an app store client would.
-Nothing comes from a paid feed, and the code to gather it again is open
-source. A few sources aren't handed out: that page names them and says
-why.
+No. Tuxery has no analytics, no ads and no accounts. Your settings
+(theme, operating system, preferred formats) are stored in your own
+browser and aren't sent anywhere. Like any website, the server that hosts
+it (Cloudflare) keeps technical request logs, for at most 7 days. The
+[privacy policy](/docs/legal/#privacy) has the details.
 
 ## Where does the data come from?
 
-Most sources publish their whole catalog as a file or a feed meant to be
-read by machines: Flathub's AppStream feed, the distributions' package
-indexes, the AUR's metadata dump, Nixpkgs' channel file. Reading those
-is simple and cheap for everyone.
+From public places only: the lists that stores and distributions publish
+for programs to read, and public pages read the way a browser would.
+Nothing comes from a paid feed. The [sources](/docs/sources/) page lists
+them all.
 
-Some don't, and Tuxery has to work around it:
+A few stores don't publish a full list of their apps. The Snap Store has
+no documented one, so Tuxery goes through an older search one page at a
+time (about 4,000 requests per update) and can't be sure it has
+everything. Lutris and GitHub need similar workarounds.
 
-- **The Snap Store** has no documented full listing. Tuxery reads an older,
-  undocumented search page by page, then asks about a snap's channels only
-  when it changed, or at least every four weeks: about 4,000 requests per
-  refresh, and it can't be sure it has everything.
-- **Lutris** ignores the filter for native Linux installers, so every
-  page of installers is read and filtered afterwards, then each game is
-  looked up for its genres and description.
-- **GitHub** search returns at most 1,000 results per query, so the
-  search is split by creation date until each part fits, and each
-  AppImage in the community feed is checked against its repository.
+If you run one of these stores, a downloadable list of your catalog would
+make your apps complete on Tuxery and lighten the load on your servers.
+You'd be very welcome:
+[get in touch](https://github.com/tuxery/catalog/issues/new).
 
-If you run one of these stores, a downloadable export of your catalog
-(a file, an AppStream feed, a paginated API) would make Tuxery's
-listing of your apps complete and lighter on your servers. You'd be very
-welcome — [get in touch](https://github.com/tuxery/catalog/issues/new).
+## Can I reuse Tuxery's data?
+
+Almost all of it, and the code that gathers it is open source. A few
+sources can't be passed on: [open data](/docs/open-data/) names them and
+says why.
 
 ## Does Tuxery use AI?
 
-Yes, in two places, and always with a person in the loop:
+Yes, in two places, and a person checks the result:
 
-- **Writing code.** Language models help write and review Tuxery's code;
-  every change is reviewed by a maintainer before it lands.
-- **Cleaning the data.** For apps no source categorizes, a model suggests
-  whether a package is an app, a game or a library, and its category. Each
-  verdict records the model and a confidence; low-confidence ones are
-  checked by hand, and upstream categories always win. Links between apps
-  are never left to a model. Details in the
-  [data philosophy](/docs/philosophy/#where-language-models-help).
+- To write code. AI helps write and review Tuxery's code, and a
+  maintainer reviews every change before it goes live.
+- To sort apps. When no source says what an app is, an AI model suggests
+  whether it's an app, a game or a library, and its category. Doubtful
+  answers are checked by hand, and a category given by a source always
+  wins. More in the [data philosophy](/docs/philosophy/).
 
-Models never write the descriptions, screenshots or ratings you see:
-those come from the sources.
+AI doesn't write the descriptions, screenshots or ratings you see. Those
+come from the sources.
 
 ## How can I help?
 
-See [how to contribute](/docs/contribute/): reporting bad data is the
-most useful thing anyone can do.
+Telling us about wrong data is the most useful thing anyone can do. See
+[how to contribute](/docs/contribute/).

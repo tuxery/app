@@ -1,107 +1,108 @@
 ---
 title: How rankings work — Tuxery
-description: What each list on Tuxery is ordered by — trending, new games, category rows, editorial picks, search — which sources the figures come from, and why nothing is paid placement.
+description: How each list on Tuxery is ordered (trending, new games, category rows, hand-picked lists, search), where the figures come from, and why nobody can pay for a place.
 ---
 
 # How rankings work
 
-Every list on Tuxery is ordered by a signal a source actually publishes.
-This page says which one, for each list. Two rules apply everywhere:
+Every list on Tuxery is ordered by a figure that a source publishes. This
+page says which one, list by list. Two rules apply to all of them:
 
-- **Nothing is paid placement.** No app can buy its way into a list.
-- **No signal means no rank.** An app without a figure is left out of a
-  ranked list, not ranked last: having no data says nothing about an app.
+- Nobody can pay to appear in a list or to move up in it.
+- An app with no figure is left out of a ranked list. It isn't placed
+  last, because having no data says nothing about the app.
 
-Trending, category and store lists also only show apps with an icon, so
-a row doesn't fill up with blank cards.
+Trending, category and store lists also only show apps that have an icon,
+so that a row doesn't fill up with blank cards.
 
 ## Trending apps and trending games
 
-Ordered by **popularity**, a score between 0 and 1 built from the sources
-that publish one:
+Ordered by **popularity**, a score between 0 and 1. Tuxery builds it from
+the sources that publish a popularity figure:
 
-- the **AUR's own popularity** figure (how often Arch users install the
-  package through AUR helpers), ranked as a percentile across the AUR;
-- **Debian's popcon**, the opt-in survey of what Debian machines have
-  installed;
-- **Arch's pkgstats**, the same kind of opt-in survey for Arch's official
+- the **AUR's own popularity** figure: how often Arch users install the
+  package through AUR helpers;
+- **Debian's popcon**: a survey of what's installed on the Debian
+  machines whose owners agreed to take part;
+- **Arch's pkgstats**: the same kind of survey for Arch's official
   repositories (data from [pkgstats.archlinux.de](https://pkgstats.archlinux.de/),
   under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
   turned into a percentile by Tuxery);
 - **Homebrew's install counts** over the last 30 days, mostly from macOS;
 - **GitHub stars** of the app's own repository, when its packages link to
-  one, ranked as a percentile among the apps that have one. A repository
-  several apps link to (a monorepo, or a project whose plugins link to it)
-  gives its stars only to the app named like it.
+  one. When several apps link to the same repository (a project and its
+  plugins, for example), only the app named like the repository gets its
+  stars.
 
-Each source's figure is scaled within that source first, since the raw
-numbers can't be compared directly. An app's score is then the average of
-its three best sources, and a source with no figure counts as 0.5, the
-middle: being near the top of one source alone isn't enough to lead the
-list, an app has to be popular in several places. Apps found only in sources that publish no popularity figure
-(Fedora, the Snap Store, GOG...) and with no GitHub repository can't
-appear here, however popular they are elsewhere — which answers most
-"why isn't X trending?" questions.
+The raw numbers can't be compared between sources, so each figure is
+first turned into a position within its own source. An app's score is the
+average of its three best sources, and a source with no figure counts as
+0.5, the middle. Being near the top of a single source isn't enough to
+lead the list: an app has to be popular in several places.
 
-The same score orders each store page's trending row, restricted to the
-apps that store carries.
+Some apps can't appear here however popular they are: those found only in
+sources that publish no popularity figure (Fedora, the Snap Store,
+GOG...) and that have no GitHub repository. That's the usual answer to
+"why isn't X trending?".
+
+The same score orders the trending row on each store's page, limited to
+the apps that store has.
 
 ## New games
 
-Ordered by the date of the newest release, as the game's own AppStream
-metadata states it (Flathub, elementary AppCenter, and the AppStream
-metadata Fedora, openSUSE and Arch publish) or its GitHub releases. Games
-no source dates can't appear here.
+Ordered by the date of the newest release, newest first. The date comes
+from the details the game publishes about itself (read through Flathub,
+elementary AppCenter, Fedora, openSUSE and Arch) or from its GitHub
+releases. A game with no date from any source can't appear here.
 
 ## Recently updated apps
 
 The same order as New games, for apps: newest release first.
 
 Each store page also has a **Recently updated** row, ordered by that
-store's own date: the newest release for Flathub, the date a revision
+store's own date: the newest release for Flathub, the date an update
 reached the store for the Snap Store. GOG and Lutris give no dates, so
 their pages have no such row.
 
 ## Category rows
 
-Rows such as "Productivity apps" or "Puzzle games" list apps of one
-category, popularity-scored apps first, then alphabetically — so a
-category with no scored app still shows something.
+Rows such as "Productivity apps" or "Puzzle games" list the apps of one
+category. Apps with a popularity score come first, then the others in
+alphabetical order, so a category with no scored app still shows
+something.
 
 ## Must-have apps and creator picks
 
-**Must-have apps** on the homepage is an editorial list: about fifteen
-widely used apps (Firefox, VLC, LibreOffice, GIMP...), chosen by hand by
-the Tuxery team. **Creator pages** list the apps one person actually
-uses, chosen by them. Both are opinions, and say so.
+**Must-have apps** on the homepage is a list we chose by hand: about
+fifteen widely used apps (Firefox, VLC, LibreOffice, GIMP...). **Creator
+pages** list the apps one person uses, chosen by them. Both are opinions
+and are presented as such.
 
-Stores also publish their own selections, such as the Snap Store's featured
-snaps. Tuxery records them but doesn't show them as rankings yet.
-Flathub's verified status, which its AppStream metadata carries, is used
-for the **Verified** badge.
+Stores also publish their own selections, such as the Snap Store's
+featured snaps. Tuxery records them but doesn't show them as rankings
+yet. The **Verified** badge comes from Flathub's verified status.
 
-Tuxery shows no download counts: no source publishes them for us to read.
-Flathub's install statistics are only available through its API, which
-Flathub asked us not to scrape.
+Tuxery shows no download counts, because no source publishes them in a
+way we can read. Flathub's install statistics are only available through
+its API, which Flathub asked us not to collect data from.
 
 ## Search and browse
 
-Search results are ordered by relevance to what you typed: an exact name
-match first, then names starting with your words, then matches in the
-name and description, with shorter, closer names ahead of long ones (so
-"zen browser" finds the Zen browser before its extensions). Popularity
-plays no part in search. Browse lists without a search are alphabetical.
+Search results are ordered by how well they match what you typed: an
+exact name first, then names that start with your words, then matches in
+the name and description. Shorter, closer names come before long ones, so
+"zen browser" finds the Zen browser before its extensions. Popularity
+plays no part in search. When you browse without searching, lists are
+alphabetical.
 
 ## How often lists change
 
-Sources are refetched weekly. The lists are recomputed each time the
-catalog is republished from that data, so they move in steps, not
-continuously; the date of the current data is on the
-[Status](/docs/status/) page.
+About once a week, each time the data is updated. The date of the current
+data is on the [Status](/docs/status/) page.
 
 ## Planned
 
-- Popularity from more sources, so trending stops leaning on Arch and
+- Popularity from more sources, so that trending depends less on Arch and
   Flathub users.
-- Votes from Tuxery users, to surface apps no source ranks.
-- More editorial picks, checked per creator and per source.
+- Votes from Tuxery users, to bring out apps no source ranks.
+- More hand-picked lists, checked per creator and per source.

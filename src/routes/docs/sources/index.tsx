@@ -16,10 +16,13 @@ const GROUPS: { title: string; sources: PackageSourceId[] }[] = [
     title: "Debian family (.deb)",
     sources: ["deb-debian", "deb-ubuntu", "deb-mint", "deb-popos", "deb-deepin", "deb-mxlinux"],
   },
-  { title: "RPM", sources: ["rpm-fedora", "rpm-opensuse", "rpm-rpmfusion"] },
+  {
+    title: "Fedora and openSUSE family (.rpm)",
+    sources: ["rpm-fedora", "rpm-opensuse", "rpm-rpmfusion"],
+  },
   { title: "Arch (pacman)", sources: ["pacman-arch", "pacman-aur"] },
   {
-    title: "Other native package managers",
+    title: "Other distributions",
     sources: [
       "nix-nixpkgs",
       "apk-alpine",
@@ -29,9 +32,9 @@ const GROUPS: { title: string; sources: PackageSourceId[] }[] = [
       "ebuild-gentoo",
     ],
   },
-  { title: "Homebrew (any distro)", sources: ["brew-homebrew"] },
-  { title: "Game storefronts", sources: ["gog", "lutris"] },
-  { title: "Straight from the publisher", sources: ["vendor-repos", "github-releases"] },
+  { title: "Homebrew (any distribution)", sources: ["brew-homebrew"] },
+  { title: "Game stores", sources: ["gog", "lutris"] },
+  { title: "From the publisher", sources: ["vendor-repos", "github-releases"] },
 ];
 
 // Sources that list no app of their own and only add details to apps
@@ -39,25 +42,25 @@ const GROUPS: { title: string; sources: PackageSourceId[] }[] = [
 const DETAIL_SOURCES: { title: string; text: string; href: string; linkLabel: string }[] = [
   {
     title: "ODRS",
-    text: "GNOME's Open Desktop Ratings Service: the star ratings shown for Flathub and elementary AppCenter apps. One public file of per-app vote counts; no review text or reviewer data is kept.",
+    text: "GNOME's rating service (Open Desktop Ratings Service). It gives the star ratings shown for Flathub and elementary AppCenter apps. We read one public file of vote counts per app, and keep no review text or reviewer data.",
     href: "https://odrs.gnome.org/",
     linkLabel: "odrs.gnome.org",
   },
   {
     title: "AppStream catalogs",
-    text: "The AppStream metadata Debian, Ubuntu, Fedora, openSUSE and Arch publish for their packages: icons, screenshots, categories and longer descriptions. Icons and screenshots load from their servers.",
+    text: "The AppStream files Debian, Ubuntu, Fedora, openSUSE and Arch publish for software centers: icons, screenshots, categories and longer descriptions of their packages. Icons and screenshots load from their servers.",
     href: "https://www.freedesktop.org/software/appstream/docs/",
     linkLabel: "About AppStream",
   },
   {
     title: "Popularity statistics",
-    text: "Debian's popcon and Arch's pkgstats, opt-in surveys of what machines have installed, the AUR's own usage ranking, Homebrew's install counts and GitHub stars: used to order the trending lists.",
+    text: "Debian's popcon and Arch's pkgstats (surveys people opt into, counting what is installed on their machines), the AUR's own usage ranking, Homebrew's install counts and GitHub stars. They order the trending lists.",
     href: "/docs/rankings/",
     linkLabel: "How rankings work",
   },
   {
     title: "GitHub",
-    text: "The star count of the GitHub repository an app's packages point to (its homepage or project link), read through GitHub's API: one of the popularity signals behind the trending lists. Only repository names and star counts are kept; an app with no repository there has no stars.",
+    text: "The star count of the GitHub repository an app's packages point to (as its homepage or project link), read through GitHub's API. It's one of the popularity figures behind the trending lists. We keep only repository names and star counts. An app with no repository there has no stars.",
     href: "https://github.com/",
     linkLabel: "github.com",
   },
@@ -69,10 +72,11 @@ export default component$(() => {
       <div>
         <h1 class="text-3xl font-bold mb-2">Sources</h1>
         <p class="text-base-content/70">
-          Every source Tuxery pulls from today, grouped by package format, and how each one is read.
-          Tuxery never runs installer code or hosts a package itself — every "Install" button hands
-          off to the real source below. Browse a source to see everything Tuxery has from it; stores
-          with a storefront of their own also get a page with their trending apps.
+          A source is a place Tuxery reads apps from: a store such as Flathub, or a distribution's
+          own software collection. Here they all are, grouped by format, with how each one is read.
+          Tuxery installs nothing itself: every Install button sends you to one of these sources.
+          Open a source to see everything Tuxery has from it. Stores also have a page with their
+          trending apps.
         </p>
       </div>
 
@@ -111,7 +115,7 @@ export default component$(() => {
       <section>
         <h2 class="text-lg font-semibold mb-1">Details only</h2>
         <p class="text-sm text-base-content/70 mb-3">
-          These list no apps of their own: they add details to apps listed above. See{" "}
+          These sources list no apps. They add details to the apps listed above. See{" "}
           <a href="/docs/merging/" class="link link-primary">
             how sources are merged
           </a>
@@ -143,12 +147,12 @@ export default component$(() => {
           .
         </p>
         <p>
-          Want a source's listing removed, spot something wrong with its coverage, or think Tuxery
-          should cover a source it doesn't yet? See{" "}
+          To have a source's listing removed, report a problem with one, or suggest a new source,
+          see{" "}
           <a href="/docs/contribute/" class="link link-primary">
             How to contribute
-          </a>{" "}
-          — the same reporting flow covers all three.
+          </a>
+          .
         </p>
       </div>
     </div>
@@ -160,8 +164,7 @@ export const head: DocumentHead = {
   meta: [
     {
       name: "description",
-      content:
-        "Every source Tuxery's catalog pulls from, grouped by package format, and how each one is read.",
+      content: "Every source Tuxery reads apps from, grouped by format, and how each one is read.",
     },
   ],
 };

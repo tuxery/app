@@ -52,7 +52,7 @@
     {
       "id": "pipeline",
       "title": "Data pipeline",
-      "description": "Run by tuxery/catalog to fetch, merge and publish the data — never sent to your browser.",
+      "description": "Run by tuxery/catalog to fetch, merge and publish the data. None of it is sent to your browser.",
       "packages": [
         {
           "name": "@libsql/client",

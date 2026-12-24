@@ -1,115 +1,124 @@
 ---
 title: Data philosophy — Tuxery
-description: How Tuxery thinks about its data — what counts as one app, why nothing is invented, where language models help and how they are checked, and what Tuxery never does.
+description: What counts as one app on Tuxery, why nothing is made up, where AI helps and how it's checked, and what Tuxery doesn't do.
 ---
 
 # Data philosophy
 
-Tuxery lists Linux software from dozens of sources that were never meant
-to agree with each other. This page explains the rules we follow when
-turning them into one catalog. The technical detail lives in the catalog
-repository: [product families](https://github.com/tuxery/catalog/blob/main/docs/product-families.md),
+Tuxery brings together Linux software from dozens of sources that were
+never meant to agree with each other. In short: each app gets one page,
+and everything on it comes from a source. Where no source gives a
+category, an AI model suggests one, and we check the doubtful ones by
+hand.
+
+The rest of this page gives the exact rules. The technical detail is in
+the catalog repository: [product families](https://github.com/tuxery/catalog/blob/main/docs/product-families.md),
 [sources](https://github.com/tuxery/catalog/blob/main/docs/sources.md) and
 [hand-tuned config](https://github.com/tuxery/catalog/blob/main/config/README.md).
 
 ## One app, one card
 
-A search for "firefox" used to return 61 cards: Firefox itself, its builds
-from the AUR, its Developer Edition once per source, its extensions,
-language packs and helper tools. Today it returns one. An app is one card,
-whatever the number of places it is packaged in, and inside that card:
+A search for "firefox" used to return 61 cards: Firefox, its AUR
+packages, its Developer Edition once per source, its extensions, language
+packs and helper tools. Today it returns one. An app gets one card,
+however many places offer it. On its page:
 
-- **editions** (Firefox ESR, Developer Edition) and **versions** (Beta,
-  Nightly) are choices on the same page;
-- **other builds** (a prebuilt binary, a patched build) are folded away
-  for those who need them;
-- **add-ons** (extensions, themes, language packs) are listed on their
-  app's page, not as apps of their own;
-- **related apps** (a fork, a successor, a component of a suite) are
-  separate cards, linked both ways.
+- **Editions** (Firefox ESR, Developer Edition) and **versions** (Beta,
+  Nightly) are choices you make on the page.
+- **Other builds** (a ready-made binary, a patched build) are folded away
+  for the people who need them.
+- **Add-ons** (extensions, themes, language packs) are listed on their
+  app's page, not as apps of their own.
+- **Related apps** (a fork, a successor, one part of a suite) keep their
+  own cards, linked both ways.
 
-The [glossary](/docs/glossary/) defines each of these words.
+The [glossary](/docs/glossary/) explains each of these words.
 
-## Upstream data first, never invented
+## Everything comes from a source
 
-Everything Tuxery shows comes from a source: a name, a version, a
-category, a license, a screenshot. When two sources disagree, we pick
-from the most authoritative one rather than averaging them into
-something neither said. When no source says anything, the field stays
-empty — an empty field is honest, a guessed one is not.
+Every name, version, category, license and screenshot on Tuxery comes
+from a source. When two sources disagree, we take the answer of the most
+reliable one. We don't blend them into something neither said. When no
+source says anything, the field stays empty: we'd rather show nothing
+than guess.
 
-The same rule holds for links between packages: **nothing is merged,
-attached or linked without a verifiable signal.** In order of strength:
+The same goes for links between packages. Two packages are only merged,
+attached or linked when something we can check says so. From the
+strongest evidence to the weakest:
 
-1. what the packages themselves declare — a Flatpak id, a Debian
-   `Source:`, an AppStream `<extends>`, an AUR `provides` and `conflicts`;
-2. a hand-reviewed entry in the catalog's config, each with its reason;
-3. naming conventions (`-git`, `-bin`, `-beta`), only to back up the
-   above;
-4. language-model verdicts, as corroboration only.
+1. What the packages declare themselves: a Flatpak id, a Debian `Source:`
+   field (the project a package was built from), an `<extends>` line in
+   an AppStream file (the details an app publishes for software centers,
+   here an add-on naming its app), an AUR `provides` and `conflicts` (a
+   package saying it stands in for another).
+2. An entry reviewed by hand in the catalog's config, with its reason.
+3. Naming habits (`-git`, `-bin`, `-beta`), only to back up the two
+   above.
+4. An AI model's opinion, only as one more hint.
 
-Two apps whose names look alike are not merged on that alone. Generic
-names (Calculator, Weather, Notes, Clock) are on a blocklist precisely
-because unrelated programs share them.
+Names that look alike aren't enough to merge two apps. Generic names
+(Calculator, Weather, Notes, Clock) are on a list of names we don't merge
+by, because unrelated programs share them.
 
-## Where language models help
+## Where AI helps
 
-A large part of the catalog has no category from any source: the long tail
-of the AUR, Nixpkgs and distribution repositories. Language models
-classify those packages — app, game, library or other, plus a category —
-from their name and description. They work under constraints:
+Many packages have no category from any source, mostly lesser-known ones
+from the AUR, Nixpkgs and the distributions. For those, an AI model reads
+the name and description, says whether it's an app, a game, a library or
+something else, and suggests a category. It works under these rules:
 
-- **Upstream wins.** A category from a store or the app's own metadata
-  always takes precedence; a model only fills what no source answered,
-  and outranks only Tuxery's own keyword heuristics.
-- **Every verdict carries a confidence** (high, medium, low) and the
-  model that produced it. Only a high-confidence "library" or "other"
-  verdict removes a package from the catalog.
-- **Verdicts are reviewed.** Low-confidence results are audited by hand;
-  corrections are committed with the reviewer's mark and an updated
-  confidence.
-- **Relations are never left to a model.** A model may suggest that two
-  apps are related; the link only appears once someone has reviewed it
-  and committed it to the config.
+- A category from a store or from the app's own details always wins. A
+  model only fills in what no source answered, and only outranks Tuxery's
+  own keyword rules.
+- Each answer is saved with a confidence level (high, medium or low) and
+  the model that gave it. A package is only removed from the catalog when
+  a model is highly confident it's a library or "other".
+- We check low-confidence answers by hand. Corrections are saved with the
+  reviewer's mark and an updated confidence.
+- A model may suggest that two apps are related, but the link only
+  appears once a person has reviewed it and added it to the config.
 
-Every verdict is public, in
+Every answer is public, in
 [`config/llm-classifications.json`](https://github.com/tuxery/catalog/blob/main/config/llm-classifications.json).
 
-## Settling conflicts between sources
+## When sources disagree
 
-When sources disagree about the same app, Tuxery keeps each one's answer
-where it is useful and picks one where a single value is needed:
+When sources disagree about an app, Tuxery keeps each source's answer
+where that helps you, and picks one where only one value fits:
 
-- **Install options and versions are per source**: Debian's version is
-  Debian's, Flathub's is Flathub's. Different versions across sources are
-  normal (stable distributions freeze them), not an error.
-- **Descriptions, screenshots, icons and licenses** come from the richest
-  metadata available — AppStream (Flathub, AppCenter, the distributions'
-  AppStream files) first, then the stores, then plain package indexes.
+- **Install options and versions** stay per source: Debian's version is
+  Debian's, Flathub's is Flathub's. It's normal for versions to differ,
+  because stable distributions freeze them.
+- **Descriptions, screenshots, icons and licenses** come from the most
+  complete details available: AppStream first (Flathub, AppCenter, the
+  distributions' AppStream files), then the stores, then plain package
+  lists.
 - **Ratings** are combined across sources, weighted by number of votes.
-- **The app's name and address** come from its default build: the plain
-  stable package, never a nightly or a patched build.
+- **The app's name and address** come from its default package: the plain
+  stable one, not a nightly or a patched one.
 
-## Trust signals mean one thing each
+## What the badges mean
 
-- **Verified** means a store checked who publishes the app (today:
-  Flathub's verified developers). It says nothing about the code.
-- **Official build** means the project built what you install; a
-  distribution build, that your distribution rebuilt it from source. When
-  the origin is unknown, no badge is shown — unknown is never presented as
-  official.
-- An unofficial build stays installable: Tuxery tells you who built it, it
-  doesn't decide for you.
+- **Verified** means a store checked who publishes the app (today, only
+  Flathub's verified developers). It doesn't mean anyone checked the
+  code.
+- **Official build** means the project built the files you install.
+  **Distribution build** means your distribution rebuilt them from the
+  project's code. When we don't know who built them, no badge is shown.
+- You can still install an unofficial build. Tuxery tells you who built
+  it and leaves the choice to you.
 
 ## What Tuxery doesn't do
 
-- **No installer.** Every button hands off to the real source; Tuxery
-  never hosts a package or runs installer code.
-- **No paid ranking.** Nothing on the site is sponsored placement. How
-  each list is ordered is explained in [how rankings work](/docs/rankings/).
-- **No tracking.** No analytics, no advertising, no account. Your settings
-  (theme, operating system, preferred formats) stay in your browser.
-- **No favorites among distributions.** Every source sits side by side.
+- It doesn't install anything. Every Install button sends you to the
+  store or site that provides the app. Tuxery hosts no packages and runs
+  no installer code.
+- It doesn't sell rankings. No place on the site is paid for.
+  [How rankings work](/docs/rankings/) explains how each list is ordered.
+- It doesn't track you. There are no analytics, ads or accounts, and your
+  settings (theme, operating system, preferred formats) stay in your
+  browser.
+- It doesn't favor a distribution. Every source is shown side by side.
 
-If something on the site breaks one of these rules, it's a bug —
+If something on the site breaks one of these rules, it's a bug: please
 [tell us](/docs/contribute/).

@@ -1,112 +1,114 @@
 ---
 title: Open data — Tuxery
-description: How to get Tuxery's data — per-source downloads today, the merged dataset and an API later — with formats, licenses and update frequency.
+description: How to download Tuxery's data, source by source, with its formats, licenses and update frequency. The merged catalog and an API come later.
 ---
 
 # Open data
 
-Everything Tuxery shows comes from public sources, and almost everything
-it gathers can be downloaded too: only a few sources are left out, each
-for its own reason (see [Not redistributed](#not-redistributed)).
-Here is what you can get today, and what is planned.
+Everything Tuxery shows comes from public sources, and you can download
+almost all of what it gathers. A few sources are left out, each for its
+own reason (see [Not redistributed](#not-redistributed)). This page is
+for people who want to reuse the data: what you can get today, and what
+is planned.
 
 ## Download, now
 
 ### Per-source data
 
-Each source's cleaned listing is committed to the catalog repository, one
-file per source:
+Each source's cleaned list is saved in the catalog repository, one file
+per source:
 [`src/sources/cache/`](https://github.com/tuxery/catalog/tree/main/src/sources/cache)
 on GitHub. Download a file from there, or clone the repository to get all
 of them (about 200 MB).
 
-- **Format**: [NDJSON](https://github.com/ndjson/ndjson-spec) — one JSON
+- **Format**: [NDJSON](https://github.com/ndjson/ndjson-spec), one JSON
   object per line, one line per package as the source lists it (before
   any merging). Each source keeps its own fields, described in
-  `src/sources/<source>/types.ts`; there is no shared schema across
-  sources, because upstream shapes differ.
-- **Metadata**: next to each `<source>.ndjson`, a `<source>.meta.json`
-  says when it was fetched (`fetchedAt`), from which URL, and how many
-  entries it holds.
+  `src/sources/<source>/types.ts`. No schema is shared across sources,
+  because each source shapes its data differently.
+- **About each file**: next to each `<source>.ndjson`, a
+  `<source>.meta.json` says when it was fetched (`fetchedAt`), from which
+  URL, and how many entries it holds.
 - **Biggest files**: the AUR (about 37 MB), Ubuntu (29 MB) and Debian
   (27 MB). Everything else is smaller.
-- **Update frequency**: every source is refetched weekly (Saturday,
-  04:00 UTC); the changes land through a pull request, so a file's
+- **Update frequency**: every source is fetched again weekly (Saturday,
+  04:00 UTC). The changes arrive through a pull request, so a file's
   `fetchedAt` is the date to trust.
 - **Licenses**: each file keeps its source's own terms. The AGPL that
-  covers Tuxery's code doesn't cover this data; check the source's terms
-  before reusing it. The notices to keep are listed in the
+  covers Tuxery's code doesn't cover this data, so check the source's
+  terms before reusing it. The notices to keep are listed in the
   [folder's README](https://github.com/tuxery/catalog/blob/main/src/sources/cache/README.md#licenses).
   In Arch's file, the `popularity` field is derived from
   [pkgstats](https://pkgstats.archlinux.de/) and stays under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ```sh
-# One source, straight from GitHub
+# One source, from GitHub
 curl -LO https://raw.githubusercontent.com/tuxery/catalog/main/src/sources/cache/deb-debian.ndjson
 ```
 
 ### Not redistributed
 
-Tuxery doesn't hand out these sources' data.
-Their files are kept privately, rebuilt from the source, and left out of
-every download here, the merged catalog included. The reasons differ:
+Tuxery doesn't pass on the data of the sources below. We keep their
+files private, rebuild them from the source, and leave them out of every
+download here, the merged catalog included. Each has its own reason:
 
 - **AppImageHub** (opendesktop.org): its apps' names, descriptions and
-  versions are written by its uploaders, and opendesktop.org allowed
-  Tuxery to use them on condition that they aren't redistributed. Every
-  app that comes from it links to its AppImageHub page, where to download
-  it.
+  versions are written by the people who upload them, and opendesktop.org
+  allowed Tuxery to use them on condition that they aren't redistributed.
+  Every app that comes from it links to its AppImageHub page, where you
+  download it.
 - **Flathub**: we read only the AppStream file Flathub publishes for
-  software centers, as Flathub asked, and stopped calling its API. Whether
-  a public copy of that file's data is fine was left unanswered, and
-  Flathub's site terms forbid copying any part of its service, so we keep
-  it to ourselves. Copies from before this choice remain in the catalog
+  software centers, as Flathub asked, and stopped calling its API.
+  Flathub didn't say whether a public copy of that file's data is fine,
+  and its site terms forbid copying any part of its service, so we keep
+  it private. Copies from before this choice remain in the catalog
   repository's git history.
-- **Snap Store**: our own precaution. Its robots.txt disallows automated
-  reading, its descriptions are written by publishers, and Canonical hasn't
-  answered our question yet. Copies from before this choice remain in the
-  catalog repository's git history.
+- **Snap Store**: our own precaution. Its robots.txt (a site's
+  instructions for automated readers) disallows automated reading, its
+  descriptions are written by publishers, and Canonical hasn't answered
+  our question yet. Copies from before this choice remain in the catalog
+  repository's git history.
 - **GOG**: its User Agreement forbids collecting its data, so we stopped
-  reading it and no longer show it. Copies from before this choice remain in
-  the catalog repository's git history.
+  reading it and no longer show it. Copies from before this choice remain
+  in the catalog repository's git history.
 
 ### Classifications
 
-The apps-or-games verdicts and categories Tuxery assigned with the help of
-language models (about 164,000 entries) are committed too:
+The app-or-game answers and the categories Tuxery assigned with the help
+of AI models (about 164,000 entries) are published too:
 [`config/llm-classifications.json`](https://github.com/tuxery/catalog/blob/main/config/llm-classifications.json).
-Each entry carries the model that produced it and a confidence level —
-see the [data philosophy](/docs/philosophy/#where-language-models-help)
-for how they are used and checked.
+Each entry names the model that produced it and a confidence level. The
+[data philosophy](/docs/philosophy/#where-ai-helps) explains how they are
+used and checked.
 
 ### The merged catalog
 
-The merged dataset — one record per app, with its packages, editions,
-add-ons and related apps, as the site shows them — is not downloadable
-yet. It is rebuilt from the files above by the catalog's pipeline, and
-where to publish it (GitHub Releases is the likely candidate) is still
-being decided. Until then, you can rebuild it yourself from the
-[catalog repository](https://github.com/tuxery/catalog#development), without
-the sources above.
+The merged data (one record per app, with its packages, editions, add-ons
+and related apps, as the site shows them) can't be downloaded yet. The
+catalog's code rebuilds it from the files above, and we haven't decided
+where to publish it (GitHub Releases is the likely choice). Until then,
+you can rebuild it yourself from the
+[catalog repository](https://github.com/tuxery/catalog#development),
+without the sources listed above.
 
 ## API, later
 
-There is no public API today. One is planned, but serving queries to
-everyone costs more than the free tiers Tuxery runs on, so it will come
-once that is funded — see [Status](/docs/status/). Tell us what you would
+There is no public API today. One is planned, but answering everyone's
+queries costs more than the free plans Tuxery runs on, so it will come
+once that is funded (see [Status](/docs/status/)). Tell us what you would
 use it for on the [catalog's issues](https://github.com/tuxery/catalog/issues):
-it shapes what gets built first.
+it helps decide what gets built first.
 
 ## Licenses
 
 - **Tuxery's code** (connectors, pipeline, this site) is
   [AGPL-3.0-or-later](/docs/license/).
-- **The data itself** comes from each source, and each source's own terms
-  still apply to it. AppStream metadata (Flathub, elementary AppCenter,
-  the distributions' AppStream files) is published under permissive
-  metadata licenses, usually CC0-1.0; distribution package indexes and
-  store APIs each have their own terms. Check the source's terms before
-  redistributing its data. Tuxery has not yet chosen a license for what
-  it adds on top (merges, classifications); until it does, ask before
-  reusing those in bulk.
+- **The data** comes from each source, and each source's own terms still
+  apply to it. AppStream data (Flathub, elementary AppCenter, the
+  distributions' AppStream files) is published under permissive licenses,
+  usually CC0-1.0. Distribution package indexes and store APIs each have
+  their own terms. Check the source's terms before redistributing its
+  data. Tuxery has not yet chosen a license for what it adds on top
+  (merges, classifications). Until it does, ask before reusing those in
+  bulk.

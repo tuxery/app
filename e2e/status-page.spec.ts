@@ -16,7 +16,7 @@ test("the status page shows a real catalog count and snapshot date, not the empt
   expect(Number(total.replace(/[^0-9]/g, ""))).toBeGreaterThan(0);
 
   const snapshot = await page
-    .locator(".stat", { hasText: "Catalog snapshot" })
+    .locator(".stat", { hasText: "Catalog last rebuilt" })
     .locator(".stat-value")
     .innerText();
   expect(snapshot.trim()).not.toBe("—");

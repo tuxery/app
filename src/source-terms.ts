@@ -67,23 +67,23 @@ export function recordsFor(
 /** Plain-words labels for the record's codes. */
 export const VERDICT_LABELS: Record<string, string> = {
   clear: "Clear: the terms allow our use",
-  "low-risk-no-terms": "Low risk: no terms found, a public index made for software",
-  "owner-review": "Under review: the terms restrict or don't settle our use",
+  "low-risk-no-terms": "Low risk: no terms found, and the index is published for software to read",
+  "owner-review": "Under review: the terms restrict our use, or don't settle it",
 };
 
 export const FETCH_LABELS: Record<string, string> = {
   allowed: "Allowed",
   "public-mirror-no-terms": "A public mirror, no terms found",
   discouraged: "Discouraged (robots.txt or terms)",
-  "forbidden-by-text": "Forbidden by its terms: paused",
+  "forbidden-by-text": "Forbidden by its terms, so we paused it",
   "not-applicable": "Not applicable (our own list)",
-  unverified: "Not verified",
+  unverified: "Not checked yet",
 };
 
 export const STORAGE_LABELS: Record<string, string> = {
   allowed: "Public: in our repository and the open-data downloads",
   "public-index":
     "Public: an index published for software to read, kept in our repository and removed on request",
-  forbidden: "Private: shown on Tuxery, never redistributed",
+  forbidden: "Private: shown on Tuxery, not redistributed",
   unclear: "Public, though no document settles it",
 };

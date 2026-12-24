@@ -91,7 +91,7 @@ const groups = [
     id: "pipeline",
     title: "Data pipeline",
     description:
-      "Run by tuxery/catalog to fetch, merge and publish the data — never sent to your browser.",
+      "Run by tuxery/catalog to fetch, merge and publish the data. None of it is sent to your browser.",
     packages: await describe(CATALOG_DIR, Object.keys(catalog.dependencies ?? {})),
   },
   {

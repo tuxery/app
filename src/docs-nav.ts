@@ -26,7 +26,7 @@ export const DOCS_SECTIONS: DocsSection[] = [
       { href: "/docs/", title: "About" },
       { href: "/docs/status/", title: "Status" },
       { href: "/docs/roadmap/", title: "Roadmap", markdown: mdx("roadmap") },
-      { href: "/docs/changelog/", title: "Changelog" },
+      { href: "/docs/changelog/", title: "What's new" },
     ],
   },
   {
