@@ -119,7 +119,7 @@ export const StoreList = component$(() => (
       ))}
     </ul>
     <h3 class="text-xs font-semibold uppercase tracking-wide text-base-content/70 px-2">
-      And the distributions' repositories
+      And from the distributions
     </h3>
     <ul class="grid grid-cols-2 gap-1">
       {DISTRO_SOURCES.map(({ id, logo }) => (

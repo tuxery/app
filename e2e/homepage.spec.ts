@@ -9,7 +9,7 @@ test("New games is sorted by release date, newest first, not a re-list of Trendi
   await heading.scrollIntoViewIfNeeded();
   // The block's own <section>: the innermost match.
   const section = page.locator("section", { has: heading }).last();
-  await expect(section.getByText("No release-date data available yet.")).toHaveCount(0);
+  await expect(section.getByText("No new games to show yet.")).toHaveCount(0);
 
   // Expected order comes from the same catalog DB the page reads, not a
   // pinned game name — a pinned name broke on every dataset refresh. Checks

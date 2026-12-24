@@ -115,9 +115,9 @@ export default component$(() => {
     return (
       <div class="flex flex-col gap-4 max-w-2xl">
         <h1 class="text-3xl font-bold flex items-center gap-3">
-          <LuCheckCircle class="text-success" /> Thank you!
+          <LuCheckCircle class="text-success" /> Thank you
         </h1>
-        <p>Your message reached us. Every one is read.</p>
+        <p>We got your message. We read every one.</p>
         <p class="flex gap-4">
           {from && (
             <a href={from} class="link link-primary">
@@ -125,7 +125,7 @@ export default component$(() => {
             </a>
           )}
           <a href="/feedback/" class="link link-primary">
-            Send another
+            Send another message
           </a>
         </p>
       </div>
@@ -139,9 +139,9 @@ export default component$(() => {
           <LuMessageSquare /> Send feedback
         </h1>
         <p class="text-base-content/70">
-          Tuxery is in a private beta: thank you for trying it. Tell us what's broken, what's wrong
-          in an app's data, or what you'd like to see. Messages are read by the person who builds
-          Tuxery and are never published.
+          Tuxery is in private beta, so thank you for trying it. Tell us what's broken, what's wrong
+          on an app's page, or what you'd like to see. Your message goes to the person who builds
+          Tuxery and is never published.
         </p>
       </div>
 
@@ -172,14 +172,14 @@ export default component$(() => {
         </fieldset>
 
         <fieldset class="fieldset">
-          <legend class="fieldset-legend">Page (optional)</legend>
+          <legend class="fieldset-legend">Which page is it about? (optional)</legend>
           <input
             type="text"
             name="page"
             value={from}
             class="input w-full"
-            aria-label="Page"
-            placeholder="/app/gimp/"
+            aria-label="Which page is it about?"
+            placeholder="Its address, for example /app/gimp/"
           />
         </fieldset>
 
@@ -191,10 +191,10 @@ export default component$(() => {
             maxLength={200}
             class="input w-full"
             aria-label="How to reach you"
-            placeholder="An email address or a handle, only if you want an answer"
+            placeholder="An email address or a username, only if you'd like a reply"
           />
           <p class="label whitespace-normal">
-            Kept with your message only, to answer you. See the{" "}
+            Only kept with your message, and only used to reply to you. See the{" "}
             <a href="/docs/legal/" class="link">
               privacy notice
             </a>
@@ -243,7 +243,7 @@ export const head: DocumentHead = {
     {
       name: "description",
       content:
-        "Tell Tuxery what's broken, what's wrong in an app's data, or what you'd like to see.",
+        "Tell Tuxery what's broken, what's wrong on an app's page, or what you'd like to see.",
     },
   ],
 };

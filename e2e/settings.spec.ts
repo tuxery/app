@@ -66,19 +66,19 @@ test("a pre-tri-state persisted payload (old boolean shown/activated shape) is d
   // Fresh defaults, not a broken merge of the old boolean shape — Snap (a
   // real current-shape group id) resolves Auto -> effectively shown (no OS
   // selected), not stuck hidden by an old-shape "shown: false" that no
-  // longer applies. Its setup ("snapd installed") only renders at all
+  // longer applies. Its setup ("Snap support (snapd)") only renders at all
   // when the group resolves shown, so its presence proves the group is
   // effectively shown.
   const snapAuto = page
     .getByRole("group", { name: "Show Snap" })
     .getByRole("button", { name: "Auto" });
   await expect(snapAuto).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("snapd installed", { exact: true })).toBeVisible();
+  await expect(page.getByText("Snap support (snapd)", { exact: true })).toBeVisible();
 });
 
 test("checking a special repo in Settings persists and is Auto by default", async ({ page }) => {
   await page.goto("/settings/?tab=sources");
-  const flathubRow = page.getByRole("group", { name: "Flathub activated" });
+  const flathubRow = page.getByRole("group", { name: "Flathub set up?" });
   await expect(flathubRow.getByRole("button", { name: "Auto" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -112,8 +112,8 @@ test("Auto says what it resolves to for the picked OS", async ({ page }) => {
     .getByRole("navigation", { name: "Settings sections" })
     .getByRole("link", { name: "Sources" })
     .click();
-  await expect(page.getByText("Auto: hidden — not used on Ubuntu").first()).toBeVisible();
-  await expect(page.getByText("Auto: done — Ubuntu comes with it")).toBeVisible();
+  await expect(page.getByText("Auto: hidden (not used on Ubuntu)").first()).toBeVisible();
+  await expect(page.getByText("Auto: done (Ubuntu comes with it)")).toBeVisible();
 });
 
 test("a setup command copies to the clipboard", async ({ page, context }) => {
@@ -146,12 +146,12 @@ test("Reset all settings forgets the OS and every choice, after confirming", asy
 
   await page.getByRole("button", { name: "Reset…" }).click();
   await page.getByRole("button", { name: "Yes, reset" }).click();
-  await expect(page.getByText("Done — back to the defaults.")).toBeVisible();
+  await expect(page.getByText("Done. Everything is back to the defaults.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Match system" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(page.getByRole("link", { name: "Select your OS" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Choose your system" })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("tuxery:settings")), { timeout: 15_000 })
     .not.toContain('"osId"');

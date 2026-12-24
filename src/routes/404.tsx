@@ -14,7 +14,7 @@ export default component$(() => {
         There's no page at <code class="break-all">{location.url.pathname}</code>. It may have
         moved, or the link may have a typo.
       </p>
-      <p>Search for what you were after, or start again from one of these:</p>
+      <p>Search for what you were looking for, or start from one of these:</p>
     </StatusPage>
   );
 });

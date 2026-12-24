@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-/** The listing's total, from its "Showing 1,234 apps across ..." line. */
+/** The listing's total, from its "Showing 1,234 results" line. */
 async function shownTotal(page: Page): Promise<number> {
   const text = await page.getByText(/^Showing [\d,]+/).innerText();
   return Number(/^Showing ([\d,]+)/.exec(text)?.[1]?.replaceAll(",", ""));
@@ -15,10 +15,10 @@ test("the Suitable for filter lists rated products only, each in a bracket at or
   const allGames = await shownTotal(page);
 
   await ageSelect.selectOption({ label: "12+" });
-  await page.getByRole("button", { name: "Filter" }).click();
+  await page.getByRole("button", { name: "Show results" }).click();
   await expect(page).toHaveURL(/[?&]age=12(&|$)/);
   await expect(page.getByLabel("Suitable for")).toHaveValue("12");
-  await expect(page.getByText(/lists products rated 12\+ or lower/)).toBeVisible();
+  await expect(page.getByText(/only lists apps and games rated 12\+ or lower/)).toBeVisible();
 
   // Far fewer than every game: unrated ones never match an age.
   const suitable = await shownTotal(page);

@@ -10,8 +10,12 @@ describe("projectLinks", () => {
         "vcs-browser": "https://code.example/",
       }),
     ).toEqual([
-      { type: "bugtracker", label: "Report a bug", href: "https://bugs.example/" },
-      { type: "vcs-browser", label: "Source code", href: "https://code.example/" },
+      {
+        type: "bugtracker",
+        label: "Report a bug to the developers",
+        href: "https://bugs.example/",
+      },
+      { type: "vcs-browser", label: "See the source code", href: "https://code.example/" },
       { type: "donation", label: "Donate", href: "https://donate.example/" },
     ]);
   });

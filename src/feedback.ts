@@ -8,8 +8,8 @@ export const FEEDBACK_REPO = "tuxery/beta-feedback";
 
 export const FEEDBACK_KINDS = [
   { id: "bug", label: "Something is broken" },
-  { id: "data", label: "Wrong or missing app data" },
-  { id: "idea", label: "An idea or a wish" },
+  { id: "data", label: "Wrong or missing information about an app" },
+  { id: "idea", label: "An idea or a request" },
   { id: "other", label: "Anything else" },
 ] as const;
 

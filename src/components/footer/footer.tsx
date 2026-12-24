@@ -31,9 +31,9 @@ export const Footer = component$<{ photo: HeroBackgroundPhoto | null }>(({ photo
               </span>
             </p>
             <p class="text-sm text-base-content/70">
-              Never installs anything itself.
+              Tuxery installs nothing itself.
               <br />
-              Every button leads straight to the real source.
+              Each Install button opens the store or site that provides the app.
             </p>
             <p class="text-sm text-base-content/70">
               <a href="/docs/license/" class="link link-hover">

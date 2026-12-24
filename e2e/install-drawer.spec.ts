@@ -82,7 +82,7 @@ test("Flatpak's install button is the appstream:// deep link, with a terminal co
     has: page.locator("summary", { hasText: "Flatpak" }),
   });
   await expect(flatpakSection.getByText("Flathub", { exact: false }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Click to install" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Open in your software center" })).toHaveAttribute(
     "href",
     "appstream://org.mozilla.firefox",
   );
@@ -105,13 +105,13 @@ test("a native distro package with a real apt: handler (Debian) shows it as the 
   await page.getByRole("button", { name: "Install" }).click();
   await page.locator("summary", { hasText: "Debian" }).click();
 
-  await expect(page.getByRole("link", { name: "Click to install" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Open in your software center" })).toHaveAttribute(
     "href",
     /^apt:/,
   );
 });
 
-test("AppImage shows a desktop-integration setup step and a Download button, not Click to install @private-caches", async ({
+test("AppImage shows a desktop-integration setup step and a Download button, not the software center one @private-caches", async ({
   page,
 }) => {
   await gotoDiscord(page);
@@ -122,7 +122,7 @@ test("AppImage shows a desktop-integration setup step and a Download button, not
   // each with its own setup step and download link: the first is enough.
   await expect(page.getByText("Gear Lever", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Download", exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Click to install" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open in your software center" })).toHaveCount(0);
 });
 
 test("a native-package-only app shows a copy-paste command, even when it has an informational homepage", async ({
@@ -175,19 +175,19 @@ test("activating a source's setup persists and hides the setup step on future vi
   await page.goto("/app/pacman-aur%3A0cc-famitracker/");
   await page.getByRole("button", { name: "Install" }).click();
   await page.locator("summary", { hasText: "Arch Linux" }).click();
-  await expect(page.getByText("One-time — the AUR itself needs a helper")).toBeVisible();
+  await expect(page.getByText("Installing from the AUR takes a helper")).toBeVisible();
 
   await page.getByRole("button", { name: "I've already done this" }).click();
-  await expect(page.getByText("One-time — the AUR itself needs a helper")).toHaveCount(0);
+  await expect(page.getByText("Installing from the AUR takes a helper")).toHaveCount(0);
 
   const stored = await page.evaluate(() => localStorage.getItem("tuxery:settings"));
-  expect(stored).toContain('"id":"arch-aur","label":"AUR","activated":"on"');
+  expect(stored).toContain('"id":"arch-aur","label":"AUR helper","activated":"on"');
 
   // Reload — the setup step should stay hidden (persisted, not just in-memory).
   await page.reload();
   await page.getByRole("button", { name: "Install" }).click();
   await page.locator("summary", { hasText: "Arch Linux" }).click();
-  await expect(page.getByText("One-time — the AUR itself needs a helper")).toHaveCount(0);
+  await expect(page.getByText("Installing from the AUR takes a helper")).toHaveCount(0);
   await expect(page.getByText("yay -S 0cc-famitracker")).toBeVisible();
 });
 

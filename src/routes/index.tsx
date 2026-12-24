@@ -89,7 +89,7 @@ const EXPLORE_TILES = 9;
 const DAILY_SHELVES = 3;
 
 const RECENTLY_UPDATED_TIP =
-  "Apps and games in turn, each sorted by the date of its newest release, as its AppStream metadata or its GitHub releases state it.";
+  "Apps and games, newest release first, by the date their developers give.";
 
 export default component$(() => {
   const stats = useStats();
@@ -285,7 +285,11 @@ export default component$(() => {
 
               {shelves.length > 0 && (
                 <section>
-                  <SectionHeader eyebrow="Popular in" title="Shelves of the day" level={2} />
+                  <SectionHeader
+                    eyebrow="Changes every day"
+                    title="Popular by category"
+                    level={2}
+                  />
                   <div class="grid gap-4 md:grid-cols-3">
                     {shelves.map((row) => (
                       <Shelf
@@ -333,7 +337,7 @@ export const head: DocumentHead = {
     {
       name: "description",
       content:
-        "Tuxery aggregates Flatpak, Snap, AppImage and native Linux packages into one unified, deduplicated search engine.",
+        "Search every Linux app and game in one place. Tuxery shows each way to install it on your system and sends you to the store that provides it.",
     },
   ],
 };

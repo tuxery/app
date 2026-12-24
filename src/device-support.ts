@@ -51,12 +51,12 @@ export function deviceBadges(requirements: string | undefined): DeviceBadge[] {
         ? {
             id: "phone",
             label: "Works on phones",
-            tip: `Fits a screen as small as ${px} px on its shortest side, a phone's.`,
+            tip: `Fits a screen as small as a phone's (${px} px on its shortest side).`,
           }
         : {
             id: "screen",
             label: `Screen ≥ ${px} px`,
-            tip: `Needs a screen at least ${px} px on its shortest side: a tablet or a computer, not a phone.`,
+            tip: `Needs a screen at least ${px} px on its shortest side. That's a tablet or a computer: a phone is too small.`,
           },
     );
   }
@@ -70,16 +70,20 @@ export function deviceBadges(requirements: string | undefined): DeviceBadge[] {
     badges.push({
       id: "online",
       label: "Needs internet",
-      tip: "Doesn't work without a connection.",
+      tip: "Needs an internet connection to work.",
     });
   } else if (Requires.includes("internet on first run")) {
     badges.push({
       id: "first-run",
       label: "Internet on first run",
-      tip: "Needs a connection the first time it runs, not after.",
+      tip: "Needs an internet connection the first time you open it, and not after that.",
     });
   } else if (all.has("offline use only")) {
-    badges.push({ id: "offline", label: "Works offline", tip: "Never needs a connection." });
+    badges.push({
+      id: "offline",
+      label: "Works offline",
+      tip: "Works without an internet connection.",
+    });
   }
   return badges;
 }

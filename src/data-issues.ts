@@ -51,7 +51,7 @@ function whyImprecise(license: string): string {
   if (name.startsWith("BSD"))
     return `"${license}" doesn't say how many clauses (BSD-2-Clause, BSD-3-Clause...).`;
   if (/^(APACHE|MPL)/.test(name)) return `"${license}" doesn't say which version.`;
-  return `"${license}" isn't a license id everyone reads the same way.`;
+  return `"${license}" isn't a standard license name, so people can read it differently.`;
 }
 
 export function dataIssues(app: IssueInput): DataIssue[] {
@@ -64,7 +64,7 @@ export function dataIssues(app: IssueInput): DataIssue[] {
       field: "License",
       title: "No license information",
       detail:
-        "None of the sources says under which license this is published. The project's LICENSE file or website usually does.",
+        "No source says which license this is published under. The project's website or its LICENSE file usually does.",
     });
   } else {
     // `licenseKind` is only set on a dataset that also computes `licenseSpdx`:
@@ -73,8 +73,8 @@ export function dataIssues(app: IssueInput): DataIssue[] {
       issues.push({
         id: "license-not-spdx",
         field: "License",
-        title: "License isn't a precise SPDX identifier",
-        detail: `${whyImprecise(app.license)} The exact SPDX id tells you precisely what you may do.`,
+        title: "The license isn't named precisely",
+        detail: `${whyImprecise(app.license)} The exact name tells you what you're allowed to do.`,
         current: app.license,
       });
     }
@@ -93,7 +93,7 @@ export function dataIssues(app: IssueInput): DataIssue[] {
       id: "license-conflict",
       field: "License",
       title: "Sources disagree on the license",
-      detail: "Two sources report licenses of different families: one of them is likely wrong.",
+      detail: "Two sources give licenses that don't go together. One of them is probably wrong.",
       current: app.license,
     });
   }
@@ -117,7 +117,7 @@ export function dataIssues(app: IssueInput): DataIssue[] {
     issues.push({
       id: "category-missing",
       field: "Category",
-      title: "Not categorized yet",
+      title: "No category yet",
       detail: "Which category fits it best?",
     });
   }
@@ -126,7 +126,7 @@ export function dataIssues(app: IssueInput): DataIssue[] {
       id: "icon-missing",
       field: "Icon or screenshots",
       title: "No icon",
-      detail: "A link to the project's official icon would do.",
+      detail: "A link to the project's official icon is enough.",
     });
   }
   // Screenshots only matter for an app with a window.
@@ -142,8 +142,9 @@ export function dataIssues(app: IssueInput): DataIssue[] {
     issues.push({
       id: "homepage-missing",
       field: "Homepage or other links",
-      title: "No project homepage",
-      detail: "Where does the project live? Its website or repository.",
+      title: "No website",
+      detail:
+        "Where can people find the project? Its website, or the page where its code is published.",
     });
   }
   return issues;

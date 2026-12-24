@@ -369,8 +369,8 @@ const PROVENANCE_LABELS: Record<Provenance, string> = {
 const PROVENANCE_TIPS: Record<Provenance, string> = {
   upstream: "Built by the project itself",
   distro: "Rebuilt from source by the distribution",
-  "community-repack": "The project's own binaries, repackaged by a community maintainer",
-  "community-patched": "Built by a community maintainer with extra patches",
+  "community-repack": "The project's own program, repackaged by a community member",
+  "community-patched": "Built by a community member with extra changes",
 };
 
 /** Short label and longer explanation for who built a package, when known. */

@@ -33,7 +33,7 @@ export const SITE_NAME = "Tuxery";
 
 /** What a shared link to a page without its own description says (the web manifest's description). */
 export const DEFAULT_DESCRIPTION =
-  "Search-first Linux app and game discovery — never installs anything itself, every button leads straight to the real source.";
+  "Find Linux apps and games, and see every way to install them. Tuxery installs nothing itself: each Install button opens the store that provides the app.";
 
 /** The image a shared link shows when its page has none of its own: public/og-image.jpg, at the size Open Graph and X recommend. */
 export const DEFAULT_SOCIAL_IMAGE = {

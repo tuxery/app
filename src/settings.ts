@@ -111,7 +111,7 @@ export const defaultInstallGroups = (): InstallFormatGroup[] => [
           kind: "command",
           command:
             "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo",
-          note: "One-time — adds the Flathub remote to Flatpak.",
+          note: "Flatpak has to know where Flathub is. Paste this in a terminal, once.",
         },
       },
       {
@@ -122,7 +122,7 @@ export const defaultInstallGroups = (): InstallFormatGroup[] => [
           kind: "command",
           command:
             "flatpak remote-add --if-not-exists appcenter https://flatpak.elementary.io/repo.flatpakrepo",
-          note: "One-time — adds elementary's own Flatpak remote.",
+          note: "Flatpak has to know where elementary's AppCenter is. Paste this in a terminal, once.",
         },
       },
     ],
@@ -138,12 +138,12 @@ export const defaultInstallGroups = (): InstallFormatGroup[] => [
       // repeated it.
       {
         id: "snap-store",
-        label: "snapd installed",
+        label: "Snap support (snapd)",
         activated: "auto",
         setup: {
           kind: "link",
           url: "https://snapcraft.io/docs/installing-snapd",
-          note: "One-time — Snap apps need snapd. The command depends on your distro, so this links to Snapcraft's own guide.",
+          note: "Snap apps need snapd, installed once. How to do it depends on your distribution: Snapcraft's guide covers them all.",
         },
       },
     ],
@@ -155,12 +155,12 @@ export const defaultInstallGroups = (): InstallFormatGroup[] => [
     specialRepos: [
       {
         id: "appimage-integration",
-        label: "Desktop integration",
+        label: "AppImage helper",
         activated: "auto",
         setup: {
           kind: "link",
           url: "https://flathub.org/apps/it.mijorus.gearlever",
-          note: "Most distros need a small helper to add AppImages to your app menu and keep them updated — Gear Lever (via Flatpak, so it works the same on any distro) is the actively maintained pick. Some setups already handle this on their own; skip it if yours does.",
+          note: "Most distributions need a small helper to add AppImages to your app menu and keep them updated. We suggest Gear Lever (a Flatpak, so it works on any distribution). Skip this if your system already handles AppImages.",
         },
       },
     ],
@@ -172,12 +172,13 @@ export const defaultInstallGroups = (): InstallFormatGroup[] => [
     specialRepos: [
       {
         id: "arch-aur",
-        label: "AUR",
+        label: "AUR helper",
         activated: "auto",
         setup: {
           kind: "command",
-          command: "# install an AUR helper first, e.g.: https://github.com/Jguer/yay#installation",
-          note: "One-time — the AUR itself needs a helper (yay, paru, ...), pacman alone can't reach it.",
+          command:
+            "# install an AUR helper first, for example yay: https://github.com/Jguer/yay#installation",
+          note: "Installing from the AUR takes a helper such as yay or paru. pacman can't do it alone.",
         },
       },
     ],
@@ -195,7 +196,7 @@ export const defaultInstallGroups = (): InstallFormatGroup[] => [
         setup: {
           kind: "command",
           command: "sudo add-apt-repository universe && sudo apt update",
-          note: "One-time — Universe (community-maintained) isn't enabled by default. Applies to some Ubuntu packages, not all — the catalog can't tell which yet.",
+          note: "Universe is the community-maintained part of Ubuntu's software, and it isn't turned on by default. Only some Ubuntu apps need it, and Tuxery can't tell which yet. Paste this in a terminal, once.",
         },
       },
     ],
@@ -213,7 +214,7 @@ export const defaultInstallGroups = (): InstallFormatGroup[] => [
           kind: "command",
           command:
             "sudo dnf install https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm",
-          note: "One-time — RPM Fusion is an addon repo, not enabled by default on Fedora.",
+          note: "RPM Fusion is an extra software source that Fedora doesn't turn on by default. Paste this in a terminal, once.",
         },
       },
     ],
@@ -230,7 +231,7 @@ export const defaultInstallGroups = (): InstallFormatGroup[] => [
         setup: {
           kind: "command",
           command: "sudo zypper mr -e repo-non-oss repo-update-non-oss",
-          note: "One-time — oss and update are enabled by default, non-oss and update-non-oss aren't. Applies to some openSUSE packages, not all — the catalog can't tell which yet. Repo alias can vary by version; run zypper lr if this doesn't match.",
+          note: "openSUSE turns on oss and update by default, but not non-oss and update-non-oss. Only some openSUSE apps need them, and Tuxery can't tell which yet. Paste this in a terminal, once. The names can change between versions: run zypper lr if the command doesn't match.",
         },
       },
     ],

@@ -132,7 +132,8 @@ export const FeaturedApp = component$<{ app: AppSummary; eyebrow: string }>(({ a
         <p class="mt-3 max-w-xl text-base-content/85 line-clamp-3">{app.shortDescription}</p>
         <div class="flex flex-wrap items-center gap-4 mt-5">
           <span class="btn btn-primary btn-sm">
-            View app <LuArrowRight aria-hidden="true" />
+            {app.contentType === "game" ? "View game" : "View app"}{" "}
+            <LuArrowRight aria-hidden="true" />
           </span>
           <PlatformStack sources={app.sources} verifiedSources={app.verifiedSources} />
           {app.rating && (

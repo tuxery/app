@@ -23,12 +23,12 @@ test("a short exact-name match ranks above longer names that merely contain the 
   expect(titles.slice(0, 3)).toContain("Zen");
 });
 
-test("Type filter offers Apps/Games, Interface offers GUI/CLI", async ({ page }) => {
+test("Type filter offers Apps/Games, Opens in offers a window or a terminal", async ({ page }) => {
   await page.goto("/browse/");
   await expect(page.getByRole("option", { name: "Apps" })).toBeAttached();
   await expect(page.getByRole("option", { name: "Games" })).toBeAttached();
-  await expect(page.getByRole("option", { name: "GUI" })).toBeAttached();
-  await expect(page.getByRole("option", { name: "CLI" })).toBeAttached();
+  await expect(page.getByRole("option", { name: "A window" })).toBeAttached();
+  await expect(page.getByRole("option", { name: "A terminal" })).toBeAttached();
 });
 
 test("Type + Category together scope to a real game genre, a category an app could never carry", async ({

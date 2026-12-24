@@ -98,13 +98,13 @@ const FLATHUB_SETUP = {
   kind: "command" as const,
   command:
     "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo",
-  note: "One-time — adds the Flathub remote to Flatpak.",
+  note: "Flatpak has to know where Flathub is. Paste this in a terminal, once.",
 };
 
 const APPIMAGE_SETUP = {
   kind: "link" as const,
   url: "https://flathub.org/apps/it.mijorus.gearlever",
-  note: "Most distros need a small helper to add AppImages to your app menu and keep them updated — Gear Lever (via Flatpak, so it works the same on any distro) is the actively maintained pick. Some setups already handle this on their own; skip it if yours does.",
+  note: "Most distributions need a small helper to add AppImages to your app menu and keep them updated. We suggest Gear Lever (a Flatpak, so it works on any distribution). Skip this if your system already handles AppImages.",
 };
 
 export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
@@ -132,7 +132,7 @@ export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
       kind: "command",
       command:
         "flatpak remote-add --if-not-exists appcenter https://flatpak.elementary.io/repo.flatpakrepo",
-      note: "One-time — adds elementary's own Flatpak remote.",
+      note: "Flatpak has to know where elementary's AppCenter is. Paste this in a terminal, once.",
     },
   },
   "snap-snapcraft": {
@@ -147,7 +147,7 @@ export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
     setup: {
       kind: "link",
       url: "https://snapcraft.io/docs/installing-snapd",
-      note: "One-time — installs snapd if it isn't already. The exact command depends on your distro (Snapcraft's own guide covers all of them, not just apt-based ones).",
+      note: "Snap (snapd) has to be installed, if it isn't already. How to do it depends on your distribution: Snapcraft's guide covers them all.",
     },
   },
   appimage: { kind: "link", setup: APPIMAGE_SETUP },
@@ -161,8 +161,9 @@ export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
     websiteLink: (pkg) => ({ url: `https://aur.archlinux.org/packages/${pkg.name}`, label: "AUR" }),
     setup: {
       kind: "command",
-      command: "# install an AUR helper first, e.g.: https://github.com/Jguer/yay#installation",
-      note: "One-time — the AUR itself needs a helper (yay, paru, ...), pacman alone can't reach it.",
+      command:
+        "# install an AUR helper first, for example yay: https://github.com/Jguer/yay#installation",
+      note: "Installing from the AUR takes a helper such as yay or paru. pacman can't do it alone.",
     },
   },
   "pacman-arch": {
@@ -215,7 +216,7 @@ export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
       kind: "command",
       command:
         "sudo dnf install https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm",
-      note: "One-time — RPM Fusion is an addon repo, not enabled by default on Fedora.",
+      note: "RPM Fusion is an extra software source that Fedora doesn't turn on by default. Paste this in a terminal, once.",
     },
   },
   "apk-alpine": { kind: "command", command: (pkg) => `sudo apk add ${pkg.name}` },
@@ -251,7 +252,7 @@ export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
       kind: "command",
       command:
         '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"',
-      note: "One-time — Homebrew isn't part of any distro. Its installer goes in /home/linuxbrew and needs build tools and curl; see docs.brew.sh/Homebrew-on-Linux.",
+      note: "Homebrew doesn't come with any distribution, so it has to be installed first. It goes in /home/linuxbrew and needs build tools and curl. Details: docs.brew.sh/Homebrew-on-Linux.",
     },
   },
   // The vendor's own install page, not an `apt install` line: the package
@@ -261,7 +262,7 @@ export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
     kind: "link",
     websiteLink: (pkg) => {
       const url = httpUrl(pkg.homepage);
-      return url ? { url, label: "Vendor" } : undefined;
+      return url ? { url, label: "the publisher's website" } : undefined;
     },
   },
 };

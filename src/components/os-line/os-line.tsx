@@ -13,7 +13,7 @@ export const QUICK_OS_IDS = ["ubuntu", "fedora", "linux-mint", "debian", "arch"]
  * depend on the visitor's system, so it's asked for right where they
  * start. With none picked yet, one button per common system and "Other…";
  * once picked, a single "Install options for <OS> · Change" line. The
- * choice is the same `osId` setting as the header's "Select your OS",
+ * choice is the same `osId` setting as the header's "Choose your system",
  * kept in the browser, so the edge-cached page stays the same for
  * everyone: the line is empty, at its own height, until the saved
  * settings are read.

@@ -144,5 +144,5 @@ export const OS_FAMILIES: { title: string; osIds: string[] }[] = [
   },
   { title: "Fedora and openSUSE", osIds: ["fedora", "opensuse-tumbleweed", "opensuse-leap"] },
   { title: "Arch based", osIds: ["arch", "manjaro"] },
-  { title: "Independent", osIds: ["alpine", "void", "slackware", "solus", "gentoo", "nixos"] },
+  { title: "Others", osIds: ["alpine", "void", "slackware", "solus", "gentoo", "nixos"] },
 ];

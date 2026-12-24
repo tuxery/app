@@ -1,12 +1,21 @@
 import { component$ } from "@qwik.dev/core";
 
 const STAGES = [
-  { name: "Fetch", detail: "~30 stores, distros and vendor repos", figure: "600k+ packages" },
-  { name: "Filter", detail: "drop libraries, fonts, docs, test packages", figure: "" },
+  {
+    name: "Fetch",
+    detail: "about 30 stores, distributions and publishers' own repositories",
+    figure: "600k+ packages",
+  },
+  {
+    name: "Filter",
+    detail: "leave out libraries, fonts, documentation and test packages",
+    figure: "",
+  },
   { name: "Match", detail: "group packages of the same app", figure: "" },
   {
     name: "Enrich",
-    detail: "categories, icons, ratings, editions, add-ons; an AI classifies what no source does",
+    detail:
+      "add categories, icons, ratings, editions and add-ons; an AI sorts what no source categorized",
     figure: "",
   },
   { name: "Publish", detail: "one card per app", figure: "~100k apps" },
@@ -39,7 +48,7 @@ export const MergePipeline = component$(() => (
       ))}
     </ol>
     <figcaption class="text-xs text-base-content/70 text-center mt-2">
-      The catalog pipeline, rerun each time sources are refreshed.
+      How the catalog is built. These steps run again each time the sources are refreshed.
     </figcaption>
   </figure>
 ));
