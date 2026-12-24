@@ -45,10 +45,12 @@ test("an app page shows an install-options drawer listing every source, each gro
   await page.getByRole("button", { name: "Install" }).click();
   const flatpakSummary = page.locator("summary", { hasText: "Flatpak" });
   await expect(flatpakSummary).toBeVisible();
-  await expect(page.getByRole("link", { name: "Click to install" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open in your software center" })).toHaveCount(0);
 
   await flatpakSummary.click();
-  await expect(page.getByRole("link", { name: "Click to install" }).first()).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Open in your software center" }).first(),
+  ).toBeVisible();
 });
 
 test("a single-source rated app's tooltip still prefixes the figure with its source @private-caches", async ({
@@ -100,12 +102,12 @@ test("a Flathub-verified app shows a Verified badge next to its developer, and o
 }) => {
   await page.goto(FIREFOX);
   await expect(
-    page.locator('[data-tip*="developer-identity-verified"]').getByText("Verified"),
+    page.locator('[data-tip="Flathub has checked who publishes this app"]').getByText("Verified"),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Install" }).click();
   await page.locator("summary", { hasText: "Flatpak" }).click();
-  await expect(page.locator('[data-tip="Developer-identity-verified on Flathub"]')).toBeVisible();
+  await expect(page.locator('[data-tip="Publisher checked by Flathub"]')).toBeVisible();
 });
 
 test("the platform stack leads with the recommended way to install, and colors the selected OS's platforms @private-caches", async ({
@@ -145,12 +147,12 @@ test("an unverified platform says nothing about verification @private-caches", a
   expect(await tipText(page, stack)).toBe("Flatpak (recommended)\nArch Linux\nHomebrew");
 });
 
-test("Claim this listing links to the claim explainer, personalized with the app's name, and back again @private-caches", async ({
+test('"Is this your app?" links to the claim explainer, personalized with the app\'s name, and back again @private-caches', async ({
   page,
 }) => {
   await page.goto(FIREFOX);
   // In the header, under Install (the info cards repeat it further down).
-  await page.getByRole("link", { name: "Claim this listing" }).first().click();
+  await page.getByRole("link", { name: "Is this your app?" }).first().click();
 
   await expect(page).toHaveURL("/claim/?app=firefox");
   await expect(page.getByRole("heading", { name: "Claim Firefox" })).toBeVisible();
@@ -162,14 +164,14 @@ test("Claim this listing links to the claim explainer, personalized with the app
 
 test("the claim page falls back to a generic heading with no ?app given", async ({ page }) => {
   await page.goto("/claim/");
-  await expect(page.getByRole("heading", { name: "Claim your listing" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Claim your app's page" })).toBeVisible();
 });
 
 test("suite navigation: main app lists its components, and a component links back @private-caches", async ({
   page,
 }) => {
   await page.goto(CALLIGRA_MAIN);
-  await expect(page.getByRole("heading", { name: "Suite components" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What's in Calligra" })).toBeVisible();
   await page.getByRole("link", { name: "Calligra Plan" }).click();
 
   await expect(page).toHaveURL(new RegExp(CALLIGRA_PLAN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -202,7 +204,7 @@ test("a product page lists its relations and add-ons, linking related products",
   const languagePacks = page.locator("summary", { hasText: /^Language packs \(\d+\)$/ });
   await expect(languagePacks).toBeVisible();
   await languagePacks.click();
-  await expect(page.getByText(/^The 100 most widely packaged of \d+\.$/)).toBeVisible();
+  await expect(page.getByText(/^The 100 found in the most sources, out of \d+\.$/)).toBeVisible();
 });
 
 test("Firefox's Edition and Version pickers switch to that release line's own page", async ({

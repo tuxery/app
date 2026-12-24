@@ -2,11 +2,11 @@
   {
     "slug": "baxyz",
     "name": "baxyz",
-    "tagline": "What I actually run day to day, by category — a real, static first cut.",
+    "tagline": "The apps I use every day, by category.",
     "blocks": [
       {
         "type": "text",
-        "body": "A snapshot of my own installed apps (deb/snap/flatpak), grouped by category. No authoring UI yet, so this is hand-maintained for now — see the Tuxery GitHub Project's influencer-page card."
+        "body": "The apps installed on my own computer, grouped by category. I keep this page up to date by hand for now."
       },
       {
         "type": "apps",
@@ -71,16 +71,16 @@
   {
     "slug": "example",
     "name": "Example Creator",
-    "tagline": "A demo page showing what an influencer page can look like.",
+    "tagline": "A sample page, to show what a creator's page can look like.",
     "blocks": [
       {
         "type": "text",
         "heading": "Welcome",
-        "body": "This is a placeholder page demonstrating the influencer-page block schema — a real author will replace this once the authoring flow exists. Blocks reference real apps by id, so this list always reflects the catalog's current data."
+        "body": "This is a sample page. A real creator's page will replace it once creators can write their own. The apps below come from the catalog, so they're always up to date."
       },
       {
         "type": "apps",
-        "heading": "My daily drivers",
+        "heading": "Apps I use every day",
         "appIds": ["firefox", "gimp", "pacman-aur:gog-firewatch"]
       }
     ]

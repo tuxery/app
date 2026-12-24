@@ -201,7 +201,7 @@ export const useDetailStats = routeLoader$(async (requestEvent) =>
 // point at the same leaf — the "do you have a desktop-integration tool"
 // question doesn't depend on which of the two AppImage feeds a package
 // came from.
-// The "Additional information" cards.
+// The "More details" cards.
 /** Size of the installs sparkline in the Project card. */
 const CHART = { width: 160, height: 32 };
 const INFO_CARD = "rounded-box border border-base-300 bg-base-100/70 p-4";
@@ -318,7 +318,7 @@ const Or = component$(() => (
 
 /**
  * One packaging source's install info, e.g. "AUR" within "Arch Linux" —
- * two labeled sub-sections: "Prerequisites" (only when this source needs
+ * two labeled sub-sections: "Do this once first" (only when this source needs
  * a one-time remote/helper setup first and the user hasn't confirmed it
  * yet — persisted, so it only shows once per source) and "Install
  * options" (up to three independent actions: a deep-link button when
@@ -366,14 +366,18 @@ const SourceInstallUnit = component$<{
   const websiteLink = installWebsiteLink(pkg);
   // Only worth its own row when it's not already what the button above points to.
   const showWebsiteFallback = websiteLink && websiteLink.url !== primaryLink;
+  // Named after what the button does: a deep link opens the software
+  // center, an AppImage is a file to download, anything else is a web page.
   const primaryLabel =
     pkg.source === "appimagehub"
       ? "Download on AppImageHub"
       : SOURCE_GROUP_MEMBERS.AppImage?.includes(pkg.source)
         ? "Download"
-        : "Click to install";
+        : primaryLink === deepLinkUrl
+          ? "Open in your software center"
+          : "Get it from the website";
   const installOptionCount = [primaryLink, command, showWebsiteFallback].filter(Boolean).length;
-  // A lone option under a "Prerequisites" heading still needs its own
+  // A lone option under a "Do this once first" heading still needs its own
   // label to read as a separate step — only skip it when there's nothing
   // above it *and* nothing else below it to group together.
   const showInstallOptionsLabel = needsSetup || installOptionCount > 1;
@@ -433,7 +437,7 @@ const SourceInstallUnit = component$<{
             <a
               href="/docs/glossary/#verified"
               class="tooltip badge badge-success badge-outline badge-xs gap-1"
-              data-tip="Developer-identity-verified on Flathub"
+              data-tip="Publisher checked by Flathub"
             >
               <LuBadgeCheck class="text-xs" />
               Verified
@@ -496,7 +500,7 @@ const SourceInstallUnit = component$<{
       {needsSetup && method.setup && (
         <div class="flex flex-col gap-1">
           <span class="text-xs font-semibold text-base-content/70 uppercase tracking-wide">
-            Prerequisites
+            Do this once first
           </span>
           <div class="bg-base-200 rounded-field p-2 flex flex-col gap-2 ml-3">
             <p class="text-xs text-base-content/70">{method.setup.note}</p>
@@ -548,8 +552,8 @@ const SourceInstallUnit = component$<{
                   </button>
                   {snapAttemptFailed.value && (
                     <p class="text-xs text-warning">
-                      Couldn't open the Snap Store app — make sure snapd is installed and running,
-                      or use the command below instead.
+                      Nothing opened? Check that Snap (snapd) is installed and running, or use the
+                      command below.
                     </p>
                   )}
                 </div>
@@ -565,7 +569,7 @@ const SourceInstallUnit = component$<{
                 </a>
               ))}
             {!primaryLink && method.kind === "link" && (
-              <p class="text-sm text-base-content/70">No direct link available yet.</p>
+              <p class="text-sm text-base-content/70">We don't have a link for this one yet.</p>
             )}
             {method.attribution && <p class="text-xs text-base-content/70">{method.attribution}</p>}
 
@@ -573,6 +577,9 @@ const SourceInstallUnit = component$<{
             {command && (
               <>
                 {primaryLink && <Or />}
+                <p class="text-xs text-base-content/70">
+                  Paste this in a terminal, then press Enter:
+                </p>
                 <div class="flex items-center gap-2 bg-neutral text-neutral-content rounded-field px-3 py-2">
                   <code class="text-xs font-mono break-all flex-1">{command}</code>
                   <button
@@ -580,7 +587,7 @@ const SourceInstallUnit = component$<{
                     class="btn btn-outline btn-sm w-fit shrink-0"
                     onClick$={() => navigator.clipboard.writeText(command)}
                   >
-                    Copy Command
+                    Copy
                   </button>
                 </div>
               </>
@@ -674,7 +681,7 @@ const COMPANION_KIND_LABELS: Record<CompanionKind, string> = {
   theme: "Themes",
   localization: "Language packs",
   data: "Data packs",
-  "native-host": "Native messaging hosts",
+  "native-host": "Helpers for browser extensions",
   config: "Configuration",
 };
 
@@ -732,8 +739,8 @@ export default component$(() => {
         </h1>
         <p class="text-base-content/70 mb-4">
           {catalogUnavailable
-            ? "The catalog is temporarily unavailable — please try again in a few minutes."
-            : "No app has this address. It may have been renamed or merged into another one."}
+            ? "Tuxery can't reach its catalog at the moment. Please try again in a few minutes."
+            : "There's no app at this address. It may have been renamed, or merged with another one."}
         </p>
         <a href="/" class="link link-primary">
           Back to search
@@ -999,7 +1006,7 @@ export default component$(() => {
               {hasVerifiedPackage && (
                 <span
                   class="tooltip inline-flex items-center gap-1 text-success"
-                  data-tip="This listing's Flathub package is from a developer-identity-verified publisher"
+                  data-tip="Flathub has checked who publishes this app"
                 >
                   <LuBadgeCheck class="text-sm" />
                   <span class="text-xs">Verified</span>
@@ -1023,7 +1030,7 @@ export default component$(() => {
                     "tooltip badge badge-outline gap-1",
                     licenseKind === "free" && "badge-success",
                   ]}
-                  data-tip={`License: ${a.license} — what it lets you do`}
+                  data-tip={`License: ${a.license}. See what it lets you do.`}
                 >
                   {licenseKind === "free" ? "Free software" : "Proprietary"}
                   {licenseKind === "free" && licenseShortName && <span>· {licenseShortName}</span>}
@@ -1143,7 +1150,7 @@ export default component$(() => {
               </button>
             ) : (
               <span class="btn btn-disabled btn-sm" aria-disabled="true">
-                No install source available
+                No install options yet
               </span>
             )}
           </div>
@@ -1161,7 +1168,7 @@ export default component$(() => {
               class="btn btn-ghost btn-sm gap-1.5"
             >
               <LuBadgeCheck class="text-base" />
-              Claim this listing
+              {a.contentType === "game" ? "Is this your game?" : "Is this your app?"}
             </a>
             <a href={fixUrl()} class="btn btn-ghost btn-sm gap-1.5" target="_blank" rel="noopener">
               <LuPencilLine class="text-base" />
@@ -1174,7 +1181,7 @@ export default component$(() => {
               rel="noopener"
             >
               <LuFlag class="text-base" />
-              Report this app
+              Report a problem
             </a>
           </div>
         </div>
@@ -1183,10 +1190,10 @@ export default component$(() => {
       {/* Suite main app: link out to each separately-installable component. */}
       {a.suite?.role === "main" && a.suite.components && a.suite.components.length > 0 && (
         <section>
-          <h2 class="text-lg font-semibold mb-1">Suite components</h2>
+          <h2 class="text-lg font-semibold mb-1">What's in {a.name}</h2>
           <p class="text-sm text-base-content/70 mb-3">
-            {a.name} bundles these into one install where a source offers it — each is also
-            separately installable on its own.
+            Some sources install {a.name} all at once. You can also install each of these on its
+            own.
           </p>
           <div class="flex flex-wrap gap-2">
             {a.suite.components.map((component) => (
@@ -1224,9 +1231,9 @@ export default component$(() => {
               </button>
             </div>
             <p class="text-sm text-base-content/70 -mt-2">
-              Not sure which to pick?{" "}
+              Not sure which one to pick?{" "}
               <a href="/docs/formats/" class="link link-primary">
-                Which format to choose
+                See how to choose
               </a>
             </p>
             {groupPackagesBySourceGroup(visiblePackages).map(([group, packages]) => (
@@ -1320,14 +1327,14 @@ export default component$(() => {
 
       {facts.changelog ? (
         <section>
-          <h2 class="text-lg font-semibold mb-2">Changelog</h2>
+          <h2 class="text-lg font-semibold mb-2">What's new</h2>
           <p class="whitespace-pre-line text-base-content/80">{facts.changelog}</p>
         </section>
       ) : null}
 
       {a.requirements ? (
         <section>
-          <h2 class="text-lg font-semibold mb-2">Required configuration</h2>
+          <h2 class="text-lg font-semibold mb-2">Requirements</h2>
           <p class="text-base-content/80">{a.requirements}</p>
         </section>
       ) : null}
@@ -1339,7 +1346,7 @@ export default component$(() => {
             {a.reviews.map((review) => (
               <li key={review.author} class="border border-base-300 rounded-box p-3">
                 <div class="text-sm font-medium">
-                  {review.author} — ★ {review.rating}
+                  {review.author} · ★ {review.rating}
                 </div>
                 <p class="text-sm text-base-content/70 mt-1">{review.text}</p>
               </li>
@@ -1352,7 +1359,7 @@ export default component$(() => {
           itself — instead of one long two-column table. Each row only
           shows when its data exists. */}
       <section>
-        <h2 class="text-lg font-semibold mb-3">Additional information</h2>
+        <h2 class="text-lg font-semibold mb-3">More details</h2>
         <div class="grid gap-4 md:grid-cols-3 items-start">
           <div class={INFO_CARD}>
             <h3 class={INFO_CARD_TITLE}>Project</h3>
@@ -1396,7 +1403,7 @@ export default component$(() => {
               {a.homepage && (
                 <div>
                   <dt class={INFO_LABEL}>
-                    {a.homepage === attribution?.url ? "Store page" : "Homepage"}
+                    {a.homepage === attribution?.url ? "Store page" : "Website"}
                   </dt>
                   <dd class="break-all">
                     <a href={a.homepage} class="link link-primary" target="_blank" rel="noopener">
@@ -1407,7 +1414,7 @@ export default component$(() => {
               )}
               {officialLinks.length > 0 && (
                 <div>
-                  <dt class={INFO_LABEL}>From the project</dt>
+                  <dt class={INFO_LABEL}>Useful links</dt>
                   <dd class="flex flex-wrap gap-x-3 gap-y-1">
                     {officialLinks.map((link) => (
                       <a
@@ -1465,7 +1472,7 @@ export default component$(() => {
                   <dd>
                     {accessibility.join(" · ")}
                     <span class="block text-xs text-base-content/70 mt-0.5">
-                      As the developer states it.
+                      According to the developer.
                     </span>
                   </dd>
                 </div>
@@ -1484,7 +1491,7 @@ export default component$(() => {
                       ))}
                     </ul>
                     <span class="block text-xs text-base-content/70 mt-0.5">
-                      As the developer states it.
+                      According to the developer.
                     </span>
                   </dd>
                 </div>
@@ -1511,7 +1518,8 @@ export default component$(() => {
                   <dd>
                     <span>{formatBytes(facts.approxSizeBytes)}</span>
                     <span class="block text-xs text-base-content/70">
-                      The app alone, without the runtime it shares with other Flatpaks.
+                      The app alone, as a Flatpak. The components it shares with other Flatpak apps
+                      aren't counted.
                     </span>
                   </dd>
                 </div>
@@ -1524,7 +1532,7 @@ export default component$(() => {
                       ? formatBytes(installed[0].bytes)
                       : `${formatBytes(installed[0].bytes)} to ${formatBytes(installed.at(-1)?.bytes ?? 0)}`}
                     <span class="block text-xs text-base-content/70">
-                      As each distro measures it, without dependencies.
+                      As each distribution measures it. Other software it needs isn't counted.
                     </span>
                     {installed.length > 1 && (
                       <details class="mt-1">
@@ -1548,7 +1556,7 @@ export default component$(() => {
               )}
               {archs.length > 0 && (
                 <div>
-                  <dt class={INFO_LABEL}>Architectures</dt>
+                  <dt class={INFO_LABEL}>Processor types</dt>
                   <dd>
                     {archs.join(", ")}
                     <span class="block text-xs text-base-content/70">
@@ -1563,7 +1571,7 @@ export default component$(() => {
                   <dd>
                     {runtimes.join(", ")}
                     <span class="block text-xs text-base-content/70">
-                      Shared libraries, installed once for every Flatpak that uses them.
+                      Shared components, installed once for all the Flatpak apps that use them.
                     </span>
                   </dd>
                 </div>
@@ -1614,7 +1622,7 @@ export default component$(() => {
                     {availableViaAll.length > availableVia.length && (
                       <details class="mt-1">
                         <summary class="link link-primary text-xs cursor-pointer w-fit">
-                          All {availableViaAll.length} packagings
+                          All {availableViaAll.length} packages
                         </summary>
                         <p class="text-xs text-base-content/70 mt-1">
                           {availableViaAll.join(", ")}
@@ -1678,7 +1686,7 @@ export default component$(() => {
               )}
               {stats.value.generatedAt && (
                 <div>
-                  <dt class={INFO_LABEL}>Catalog data as of</dt>
+                  <dt class={INFO_LABEL}>Catalog last updated</dt>
                   <dd>{formatReleaseDate(stats.value.generatedAt)}</dd>
                 </div>
               )}
@@ -1701,7 +1709,7 @@ export default component$(() => {
                 rel="noopener"
               >
                 <LuFlag class="text-base" />
-                Report this app
+                Report a problem
               </a>
               <a
                 href={`/claim/?app=${encodeURIComponent(a.id)}`}
@@ -1709,7 +1717,7 @@ export default component$(() => {
                 class="btn btn-ghost btn-sm gap-1.5"
               >
                 <LuBadgeCheck class="text-base" />
-                Claim this listing
+                {a.contentType === "game" ? "Is this your game?" : "Is this your app?"}
               </a>
             </div>
           </div>
@@ -1768,20 +1776,20 @@ export default component$(() => {
             class="collapse collapse-arrow bg-base-100/70 border border-base-300"
           >
             <summary class="collapse-title font-medium">
-              Known data issues ({issues.length})
+              What this page is missing ({issues.length})
             </summary>
             <div class="collapse-content flex flex-col gap-3">
               <p class="text-sm text-base-content/70">
-                Things this page is missing or isn't precise about. Know the answer? A fix takes one
-                click and a sentence, and the community picks it up from there.
+                Details this page doesn't have, or isn't sure about. If you know the answer, tell
+                us: it takes one click and one sentence.
               </p>
               <ul class="flex flex-col gap-2">
                 {issues.map((issue) => (
                   <li key={issue.id} class="flex items-start gap-2 text-sm">
                     <LuAlertTriangle class="text-warning shrink-0 mt-0.5" />
                     <div class="flex-1">
-                      <span class="font-medium">{issue.title}</span>
-                      <span class="text-base-content/70"> — {issue.detail}</span>
+                      <span class="font-medium">{issue.title}.</span>
+                      <span class="text-base-content/70"> {issue.detail}</span>
                     </div>
                     <a
                       href={fixUrl(issue.field, issue.current)}
@@ -1789,7 +1797,7 @@ export default component$(() => {
                       target="_blank"
                       rel="noopener"
                     >
-                      Help fix
+                      Help fix it
                     </a>
                   </li>
                 ))}
@@ -1800,7 +1808,7 @@ export default component$(() => {
                 target="_blank"
                 rel="noopener"
               >
-                Other things the catalog needs help with
+                Other ways to help the catalog
               </a>
             </div>
           </details>
@@ -1886,7 +1894,7 @@ export default component$(() => {
                   <div class="collapse-content">
                     {total > companions.length && (
                       <p class="text-xs text-base-content/70 mb-2">
-                        The {companions.length} most widely packaged of {total}.
+                        The {companions.length} found in the most sources, out of {total}.
                       </p>
                     )}
                     <ul class="flex flex-col gap-1 text-sm">
@@ -1894,7 +1902,7 @@ export default component$(() => {
                         <li key={companion.name}>
                           <span class="font-medium">{companion.name}</span>
                           {companion.description && (
-                            <span class="text-base-content/70"> — {companion.description}</span>
+                            <span class="text-base-content/70">: {companion.description}</span>
                           )}
                           <span class="text-xs text-base-content/70">
                             {" "}

@@ -77,7 +77,7 @@ export default component$(() => {
         </div>
         {apps.length === 0 ? (
           <div class="border border-dashed border-base-300 rounded-box p-6 text-sm text-base-content/70">
-            No trending data available yet.
+            No trending apps to show yet.
           </div>
         ) : (
           <div class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4">

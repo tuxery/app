@@ -14,11 +14,11 @@ export default component$(() => {
   return (
     <StatusPage
       code={status}
-      heading={isServerError ? "Something went wrong" : "This request can't be answered"}
+      heading={isServerError ? "Something went wrong" : "We couldn't handle that request"}
     >
       {isServerError ? (
         <p>
-          Tuxery couldn't show this page. It's on our side, not yours: try{" "}
+          Tuxery couldn't show this page. The problem is on our side. Try{" "}
           <a
             href={location.url.pathname + location.url.search}
             class="link link-primary"

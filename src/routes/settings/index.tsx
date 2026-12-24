@@ -106,7 +106,7 @@ const RepoActivatedControl = component$<{
   const value = repo?.activated ?? "auto";
   return (
     <fieldset class="join shrink-0">
-      <legend class="sr-only">{label} activated</legend>
+      <legend class="sr-only">{label} set up?</legend>
       {ACTIVATED_OPTIONS.map((option) => (
         <button
           key={option.value}
@@ -275,18 +275,19 @@ const SourcesTab = component$(() => {
   return (
     <section class="flex flex-col gap-3">
       <p class="text-sm text-base-content/70">
-        Choose which install methods Tuxery shows you, and which one-time setups you've already
+        A source is a place apps come from: a store like Flathub, or a distribution's own collection
+        of apps. Choose which ones Tuxery shows you, and mark the one-time setups you've already
         done. <strong>Auto</strong> follows your{" "}
         <a href="?tab=os" class="link link-primary">
           operating system
         </a>
-        {selectedOs ? ` (${selectedOs.label})` : ""}; any other choice always wins.
+        {selectedOs ? ` (${selectedOs.label})` : ""}.
         {!selectedOs && " With none picked, Auto shows everything and assumes nothing is set up."}
       </p>
       <div class="flex flex-col gap-8 mt-2">
         <InstallGroupList
-          title="Cross-distro formats"
-          description="Work the same on any distribution."
+          title="For any distribution"
+          description="Stores and formats that work the same on every Linux."
           groups={groupsWhere(settings.installGroups.value, (group) =>
             CROSS_DISTRO_GROUP_IDS.has(group.id),
           )}
@@ -295,8 +296,8 @@ const SourcesTab = component$(() => {
           osLabel={selectedOs?.label}
         />
         <InstallGroupList
-          title="Distro packages"
-          description="Each distribution's own repositories."
+          title="Distributions"
+          description="Each distribution's own collection of apps. You normally only need yours."
           groups={groupsWhere(
             settings.installGroups.value,
             (group) => !CROSS_DISTRO_GROUP_IDS.has(group.id),
@@ -322,8 +323,8 @@ const ResetSettings = component$(() => {
         <p class="font-medium text-sm">Reset all settings</p>
         <p class="text-xs text-base-content/70" aria-live="polite">
           {done.value
-            ? "Done — back to the defaults."
-            : "Forgets your operating system, your source choices and your theme, as on a first visit."}
+            ? "Done. Everything is back to the defaults."
+            : "Forgets your operating system, your source choices and your theme."}
         </p>
       </div>
       {confirming.value ? (
@@ -412,7 +413,7 @@ const DisplayTab = component$(() => {
           <ResetSettings />
         </ul>
         <p class="text-xs text-base-content/70 mt-2">
-          Every setting is saved in this browser only — never sent to Tuxery's server. See the{" "}
+          Your settings are saved in this browser only. They aren't sent to Tuxery. See the{" "}
           <a href="/docs/legal/#privacy" class="link link-primary">
             privacy policy
           </a>
@@ -441,7 +442,9 @@ const OsJumbo = component$<{ entry: OsCatalogEntry }>(({ entry }) => {
       <div class="hero bg-base-200 rounded-box py-10">
         <div class="hero-content text-center flex-col gap-3">
           <Logo slug={OS_LOGOS[entry.id]} class="w-12 h-12 text-base-content/70" />
-          <p class="text-xs font-semibold text-base-content/70 uppercase tracking-wide">Your OS</p>
+          <p class="text-xs font-semibold text-base-content/70 uppercase tracking-wide">
+            Your operating system
+          </p>
           <h2 class="text-3xl font-bold">{entry.label}</h2>
           <button
             type="button"
@@ -454,7 +457,8 @@ const OsJumbo = component$<{ entry: OsCatalogEntry }>(({ entry }) => {
       </div>
 
       <InstallGroupList
-        title="Recommended sources"
+        title={`Sources that work on ${entry.label}`}
+        description="Tuxery shows install options from these. You don't need to change anything."
         groups={groups}
         recommended={recommended}
         preActivated={preActivated}
@@ -501,11 +505,11 @@ const OsTileGrid = component$(() => {
         </section>
       ))}
       <p class="text-sm text-base-content/70">
-        Your distribution isn't listed?{" "}
+        Yours isn't listed?{" "}
         <a href={requestAdditionUrl()} target="_blank" rel="noopener" class="link link-primary">
-          Ask for it
-        </a>{" "}
-        — the closest one above usually works meanwhile.
+          Ask us to add it
+        </a>
+        . Until then, the closest one above usually works.
       </p>
     </div>
   );
@@ -518,12 +522,12 @@ const OsSelectorTab = component$(() => {
   return (
     <section class="flex flex-col gap-4">
       <p class="text-sm text-base-content/70">
-        Pick your operating system: Tuxery then shows the install methods that work on it, and knows
-        which setups it already comes with. It only fills in what you've left on "Auto" in{" "}
+        Pick the Linux you use. Tuxery then shows only the install options that work on it, and
+        skips the setup steps it already comes with. Anything you chose yourself in{" "}
         <a href="?tab=sources" class="link link-primary">
           Sources
-        </a>
-        .
+        </a>{" "}
+        stays as it is.
       </p>
       {entry ? <OsJumbo entry={entry} /> : <OsTileGrid />}
     </section>

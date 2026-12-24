@@ -34,8 +34,8 @@ export const StatusPage = component$<{ code: number; heading: string }>(({ code,
             type="search"
             name="q"
             minLength={SEARCH_MIN_WORD_LENGTH}
-            placeholder="Search for an app or a game…"
-            aria-label="Search for an app or a game"
+            placeholder="Search for an app or game…"
+            aria-label="Search for an app or game"
             class="grow"
           />
         </label>

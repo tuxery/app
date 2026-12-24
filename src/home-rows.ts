@@ -56,13 +56,13 @@ export interface HomeRow {
 }
 
 const TRENDING_TIP =
-  "Ranked by popularity across the sources that publish it (the AUR's usage ranking, Debian's popcon, Arch's pkgstats, Homebrew's install counts, the stars of the app's GitHub repository): apps popular in several of them come first.";
+  "Ranked by popularity, from the figures a few sources publish (Debian, Arch, the AUR, Homebrew and GitHub stars). Apps popular in several of them come first.";
 const NEW_GAMES_TIP =
-  "Sorted by each source's own newest-release date (Flathub/AppCenter's AppStream <releases> timestamp) — not every app has one, so this skews toward Flatpak-packaged games.";
+  "Newest release first. Not every game has a release date (Flathub and AppCenter give one), so most of these are Flatpaks.";
 const FAMILY_GAMES_TIP =
-  "Games rated for all ages (PEGI 3, or an AppStream content rating with nothing to declare), most popular first. Unrated games can't appear here.";
+  "Games rated for all ages (PEGI 3, or a content rating with nothing to declare), most popular first. Games without a rating aren't listed here.";
 const RECENTLY_UPDATED_TIP =
-  "Sorted by the date of the app's newest release, as its AppStream metadata (Flathub, AppCenter, Fedora, openSUSE, Arch) or its GitHub releases state it. Apps no source dates can't appear here.";
+  "Newest release first, by the date the app's developers give (on Flathub, AppCenter, Fedora, openSUSE, Arch or GitHub). Apps without a release date aren't listed here.";
 
 /** A row of one category's most popular apps (catalog's `categoryPreview:<category>`, 12 with an icon). */
 const categoryRow = (section: HomeSectionId, title: string, category: string): HomeRow => ({
@@ -90,13 +90,13 @@ export const HOME_ROWS: readonly HomeRow[] = [
     listing: "trending:app",
     href: "/browse/?type=app",
     tip: TRENDING_TIP,
-    emptyMessage: "No trending data available yet.",
+    emptyMessage: "No trending apps to show yet.",
   },
   {
     section: "apps",
     title: "Must-have apps",
     listing: MUST_HAVE,
-    emptyMessage: "No must-have apps catalogued yet.",
+    emptyMessage: "No must-have apps picked yet.",
   },
   {
     section: "apps",
@@ -104,7 +104,7 @@ export const HOME_ROWS: readonly HomeRow[] = [
     listing: "newApps:app",
     href: "/browse/?type=app",
     tip: RECENTLY_UPDATED_TIP,
-    emptyMessage: "No release-date data available yet.",
+    emptyMessage: "No recent releases to show yet.",
   },
   // Internet & communication
   categoryRow("apps", "Web browsers", "Web Browsers"),
@@ -130,7 +130,7 @@ export const HOME_ROWS: readonly HomeRow[] = [
     listing: "trending:game",
     href: "/browse/?type=game",
     tip: TRENDING_TIP,
-    emptyMessage: "No trending data available yet.",
+    emptyMessage: "No trending games to show yet.",
   },
   {
     section: "games",
@@ -138,7 +138,7 @@ export const HOME_ROWS: readonly HomeRow[] = [
     listing: "newApps:game",
     href: "/browse/?type=game",
     tip: NEW_GAMES_TIP,
-    emptyMessage: "No release-date data available yet.",
+    emptyMessage: "No new games to show yet.",
   },
   {
     section: "games",
@@ -146,7 +146,7 @@ export const HOME_ROWS: readonly HomeRow[] = [
     listing: FAMILY_GAMES,
     href: "/browse/?type=game&age=3",
     tip: FAMILY_GAMES_TIP,
-    blurb: "Rated for every age: games to play with the kids, most popular first.",
+    blurb: "Games rated for all ages, to play with the kids. Most popular first.",
   },
   // Around games (an app category, listed with the games)
   categoryRow("games", "Emulators & game tools", "Gaming Tools"),

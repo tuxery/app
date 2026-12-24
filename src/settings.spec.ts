@@ -27,7 +27,7 @@ describe("mergeInstallGroups", () => {
     expect(snap?.label).toBe("Snap");
     expect(snap?.shown).toBe("off");
     expect(snap?.specialRepos[0]).toMatchObject({
-      label: "snapd installed",
+      label: "Snap support (snapd)",
       activated: "on",
       setup: { url: "https://snapcraft.io/docs/installing-snapd" },
     });

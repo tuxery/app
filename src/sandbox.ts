@@ -44,8 +44,8 @@ const SOCKET_NOTES: Record<string, PermissionNote | null> = {
   pcsc: { weight: "info", text: "Talks to smart-card readers" },
   cups: { weight: "info", text: "Can print" },
   // Unfiltered access to the whole message bus: it can reach any service.
-  "session-bus": { weight: "broad", text: "Unrestricted access to other apps' services" },
-  "system-bus": { weight: "broad", text: "Unrestricted access to system services" },
+  "session-bus": { weight: "broad", text: "Can talk to any other app's services" },
+  "system-bus": { weight: "broad", text: "Can talk to any system service" },
   // Plumbing, or the fallback of an app that already speaks Wayland.
   wayland: null,
   "fallback-x11": null,
@@ -134,7 +134,7 @@ export function permissionNotes(finishArgs: readonly string[]): PermissionNote[]
           if (!wayland) {
             add({
               weight: "info",
-              text: "Uses the older X11 display system, which doesn't isolate windows from each other",
+              text: "Uses the older X11 display system, where apps can see each other's windows",
             });
           }
         } else {
@@ -147,7 +147,7 @@ export function permissionNotes(finishArgs: readonly string[]): PermissionNote[]
         } else if (value === "usb") {
           add({ weight: "notable", text: "Can access USB devices" });
         } else if (value === "input") {
-          add({ weight: "notable", text: "Can read game controllers and input devices" });
+          add({ weight: "notable", text: "Can read game controllers and other input devices" });
         } else if (value === "kvm") {
           add({ weight: "info", text: "Can run virtual machines" });
         }
@@ -164,7 +164,10 @@ export function permissionNotes(finishArgs: readonly string[]): PermissionNote[]
         break;
       case "allow":
         if (value === "devel") {
-          add({ weight: "broad", text: "Can inspect and debug other processes (developer tools)" });
+          add({
+            weight: "broad",
+            text: "Can inspect other running programs (for developer tools)",
+          });
         } else if (value === "bluetooth") {
           add({ weight: "notable", text: "Can use Bluetooth" });
         }
@@ -178,9 +181,9 @@ export function permissionNotes(finishArgs: readonly string[]): PermissionNote[]
 
 const EXPLANATIONS: Record<SandboxLevel, string> = {
   limited:
-    "Runs in a sandbox with no access to your personal files or devices beyond what's listed.",
+    "Runs in a sandbox. It can't reach your personal files or devices, apart from what's listed below.",
   some: "Runs in a sandbox, with access to some of your files or devices.",
-  wide: "Runs in a sandbox, but a broad part of it is open — typical for tools that need to manage your files or system. It shows what the app is able to do, not what it does.",
+  wide: "Runs in a sandbox, but a large part of it is open. That's usual for tools that manage your files or your system. This is what the app is able to reach, not what it does.",
 };
 
 const LABELS: Record<SandboxLevel, string> = {

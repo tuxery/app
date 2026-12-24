@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 
-test("header shows a rainbow-aura 'Select your OS' with none picked, and the plain OS label once one is", async ({
+test("header shows a rainbow-aura 'Choose your system' with none picked, and the plain OS label once one is", async ({
   page,
 }) => {
   await page.goto("/");
-  const selectButton = page.getByRole("link", { name: "Select your OS" });
+  const selectButton = page.getByRole("link", { name: "Choose your system" });
   await expect(selectButton).toBeVisible();
   await expect(selectButton).toHaveClass(/btn-primary/);
 
@@ -22,7 +22,7 @@ test("header shows a rainbow-aura 'Select your OS' with none picked, and the pla
   const osButton = page.locator("header").getByRole("link", { name: "Ubuntu", exact: true });
   await expect(osButton).toBeVisible();
   await expect(osButton).not.toHaveClass(/btn-primary/);
-  await expect(page.getByRole("link", { name: "Select your OS" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Choose your system" })).toHaveCount(0);
 });
 
 test("picking an OS on the tile grid switches to the jumbo, and Change goes back", async ({
@@ -33,7 +33,7 @@ test("picking an OS on the tile grid switches to the jumbo, and Change goes back
 
   await page.getByRole("button", { name: "Ubuntu", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Ubuntu", exact: true })).toBeVisible();
-  await expect(page.getByText("Recommended sources")).toBeVisible();
+  await expect(page.getByText("Sources that work on Ubuntu")).toBeVisible();
   // Ubuntu's own recommended list — its native group plus the six
   // cross-distro ones — not, say, Fedora's.
   await expect(page.getByText("Ubuntu", { exact: true }).first()).toBeVisible();
@@ -73,7 +73,7 @@ test("selecting an OS pre-fills Auto sources on the Sources tab without overridi
   await expect(
     page.getByRole("group", { name: "Show Fedora" }).getByRole("button", { name: "Hide" }),
   ).toHaveAttribute("aria-pressed", "true");
-  const snapStoreRow = page.getByRole("group", { name: "snapd installed activated" });
+  const snapStoreRow = page.getByRole("group", { name: "Snap support (snapd) set up?" });
   await expect(snapStoreRow.getByRole("button", { name: "Auto" })).toHaveAttribute(
     "aria-pressed",
     "true",

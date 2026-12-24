@@ -24,17 +24,17 @@ const PREREQUISITES = [
   {
     icon: LuUserCheck,
     title: "User accounts",
-    body: "Claiming has to be tied to a real, logged-in identity — there's no login system yet.",
+    body: "A claim has to belong to someone who is signed in, and Tuxery has no accounts yet.",
   },
   {
     icon: LuShieldCheck,
-    title: "A certification process",
-    body: "How to actually confirm someone is the real developer or publisher, not just someone who says so, is still an open question.",
+    title: "A way to check who you are",
+    body: "We haven't decided yet how to confirm that someone is the app's developer or publisher.",
   },
   {
     icon: LuPencilLine,
-    title: "Per-field editing",
-    body: "Today's source overrides are binary include/exclude/merge decisions on the whole listing — not a way for a developer to edit their own entry field by field.",
+    title: "Editing one detail at a time",
+    body: "Today we can only include, exclude or merge a whole page. A developer can't yet correct a single detail of their own page.",
   },
 ];
 
@@ -45,9 +45,12 @@ export default component$(() => {
   return (
     <div class="flex flex-col gap-8 max-w-2xl">
       <div>
-        <h1 class="text-3xl font-bold mb-2">{app ? `Claim ${app.name}` : "Claim your listing"}</h1>
+        <h1 class="text-3xl font-bold mb-2">
+          {app ? `Claim ${app.name}` : "Claim your app's page"}
+        </h1>
         <p class="text-base-content/70">
-          Not live yet — claiming a listing needs three things Tuxery doesn't have today.
+          Claiming a page will let an app's developers correct it themselves. It isn't available
+          yet: Tuxery still needs three things.
         </p>
       </div>
 
@@ -64,7 +67,7 @@ export default component$(() => {
       </ul>
 
       <p class="text-sm text-base-content/70">
-        Got a question, or a problem in the meantime?{" "}
+        Have a question or a problem in the meantime?{" "}
         <a href="/docs/contribute/" class="link link-primary">
           Get in touch
         </a>
@@ -81,11 +84,12 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = {
-  title: "Claim your listing — Tuxery",
+  title: "Claim your app's page — Tuxery",
   meta: [
     {
       name: "description",
-      content: "Claiming an app or game's listing isn't live yet — here's what's still needed.",
+      content:
+        "Developers can't claim their app's or game's page on Tuxery yet. Here's what's still needed.",
     },
   ],
 };

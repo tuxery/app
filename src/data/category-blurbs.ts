@@ -7,8 +7,7 @@
  */
 export const CATEGORY_BLURBS: Readonly<Record<string, string>> = {
   // Apps
-  "Web Browsers":
-    "Firefox, Chromium and the independent browsers, each from every source that packages it.",
+  "Web Browsers": "Firefox, Chromium and the independent browsers.",
   "Messaging & Calls": "Chat, voice and video clients, from Signal and Telegram to Matrix and IRC.",
   Email: "Mail clients for reading, sorting and sending email from the desktop.",
   "Social Media": "Desktop clients for Mastodon, Bluesky and other social networks.",
@@ -22,7 +21,7 @@ export const CATEGORY_BLURBS: Readonly<Record<string, string>> = {
   Productivity: "Office suites, notes, calendars and to-do lists.",
   Business: "Accounting, invoicing, project and customer management.",
   Finance: "Personal budgets, banking and cryptocurrency wallets.",
-  AI: "Chat assistants and tools to run language models on your own machine.",
+  AI: "Chat assistants and tools to run AI models on your own computer.",
   Education: "Apps to learn languages, maths, typing and more, for children and adults.",
   Science: "Calculators, astronomy, chemistry, statistics and lab tools.",
   "Books & Reference": "E-book readers, dictionaries and offline encyclopedias.",
@@ -51,7 +50,5 @@ export const CATEGORY_BLURBS: Readonly<Record<string, string>> = {
 
 /** The category's sentence, or a generic one naming it. */
 export function categoryBlurb(category: string, title: string): string {
-  return (
-    CATEGORY_BLURBS[category] ?? `The most popular ${title.toLowerCase()}, across every source.`
-  );
+  return CATEGORY_BLURBS[category] ?? `The most popular ${title.toLowerCase()}, from every source.`;
 }

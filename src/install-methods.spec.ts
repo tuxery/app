@@ -35,7 +35,10 @@ const brave = {
 describe("vendor-repos install method", () => {
   it("links to the vendor's install page instead of an apt command", () => {
     expect(installCommand(brave)).toBeUndefined();
-    expect(installWebsiteLink(brave)).toEqual({ url: "https://brave.com/linux/", label: "Vendor" });
+    expect(installWebsiteLink(brave)).toEqual({
+      url: "https://brave.com/linux/",
+      label: "the publisher's website",
+    });
   });
 
   it("shows no link when the vendor has no homepage", () => {

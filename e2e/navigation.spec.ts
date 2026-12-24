@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 // The glitches on navigation (2026-10-16): every internal link reloaded the
 // whole page, and on each load the header showed defaults before the
-// visitor's own settings — "Select your OS" before their OS, the light
+// visitor's own settings — "Choose your system" before their OS, the light
 // theme before the dark one they chose. See the click handlers in
 // src/routes/layout.tsx and `hydrated` in src/settings.ts.
 
@@ -70,7 +70,7 @@ test("a link opened in a new tab or with a modifier is left to the browser", asy
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("a returning visitor never sees the default theme or 'Select your OS' first", async ({
+test("a returning visitor never sees the default theme or 'Choose your system' first", async ({
   page,
 }) => {
   await returningVisitor(page);
@@ -81,6 +81,6 @@ test("a returning visitor never sees the default theme or 'Select your OS' first
 
   const states = await seen(page);
   expect(states).not.toContain("theme:nord");
-  expect(states).not.toContain("os:Select your OS");
+  expect(states).not.toContain("os:Choose your system");
   expect(states).toContain("os:Fedora");
 });

@@ -19,14 +19,14 @@ export type ProjectLinkType =
 export type ProjectLinks = Partial<Record<ProjectLinkType, string>>;
 
 const LABELS: [ProjectLinkType, string][] = [
-  ["bugtracker", "Report a bug"],
-  ["vcs-browser", "Source code"],
-  ["contribute", "Contribute"],
+  ["bugtracker", "Report a bug to the developers"],
+  ["vcs-browser", "See the source code"],
+  ["contribute", "Contribute to the project"],
   ["translate", "Help translate"],
   ["donation", "Donate"],
-  ["help", "Documentation"],
-  ["faq", "FAQ"],
-  ["contact", "Contact"],
+  ["help", "User guide"],
+  ["faq", "Common questions"],
+  ["contact", "Contact the developers"],
 ];
 
 export function projectLinks(

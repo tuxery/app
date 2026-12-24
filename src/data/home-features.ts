@@ -56,7 +56,7 @@ export const HOME_FEATURES: readonly ScheduledFeature[] = [
     feature: {
       kind: "guide",
       title: "How Tuxery decides what's trending",
-      teaser: "The popularity sources behind every Top 10, and how they're combined.",
+      teaser: "Where the figures behind each Top 10 come from, and how we combine them.",
       href: "/docs/rankings/",
       logos: ["debian", "archlinux", "homebrew"],
     },
@@ -106,7 +106,7 @@ export function featureView(feature: HomeFeature, creator?: CreatorPreview): Fea
       return {
         kind: "creator",
         title: `What does ${creator?.name ?? "a Linux creator"} really install?`,
-        teaser: creator?.tagline ?? "The apps Linux creators actually use, by category.",
+        teaser: creator?.tagline ?? "The apps Linux creators use themselves, by category.",
         href: creator ? `/creators/${creator.slug}/` : "/creators/",
         external: false,
         action: creator ? `See all ${creator.count} apps` : "See their picks",

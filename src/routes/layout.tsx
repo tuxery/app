@@ -244,7 +244,7 @@ export default component$(() => {
           <a
             href={`/feedback/?from=${encodeURIComponent(location.url.pathname)}`}
             class="badge badge-sm badge-soft badge-primary hover:badge-outline lg:hidden xl:inline-flex"
-            title="Tuxery is in a private beta: tell us what you think"
+            title="Tuxery is still in private beta. Tell us what you think."
           >
             Beta
           </a>
@@ -266,7 +266,7 @@ export default component$(() => {
                 name="q"
                 minLength={SEARCH_MIN_WORD_LENGTH}
                 placeholder="Search…"
-                aria-label="Search for an app"
+                aria-label="Search Tuxery"
                 class="grow"
               />
             </label>
@@ -276,7 +276,7 @@ export default component$(() => {
         <div class="navbar-end gap-1">
           {!settings.hydrated.value ? (
             // Until the stored OS is read: the button's place, nothing in it,
-            // so neither "Select your OS" nor its aura flashes first.
+            // so neither "Choose your system" nor its aura flashes first.
             <span
               aria-hidden="true"
               class="btn btn-soft invisible hidden sm:inline-flex min-w-28"
@@ -289,7 +289,7 @@ export default component$(() => {
           ) : (
             <div class="aura aura-sm aura-rainbow hidden sm:inline-block">
               <a href="/settings/?tab=os" class="btn btn-soft btn-primary">
-                Select your OS
+                Choose your system
               </a>
             </div>
           )}
@@ -344,7 +344,7 @@ export default component$(() => {
             <div>
               <p class="font-semibold">The catalog is temporarily unavailable.</p>
               <p class="text-sm">
-                Apps and games can't be loaded right now — please try again in a few minutes.
+                Apps and games can't be loaded right now. Please try again in a few minutes.
               </p>
             </div>
           </div>

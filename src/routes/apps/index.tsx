@@ -36,11 +36,11 @@ export default component$(() => {
       <div>
         <h1 class="text-3xl font-bold mb-2">Apps</h1>
         <p class="text-base-content/70">
-          Every Linux app, deduplicated across sources — everything not confirmed as a game. See{" "}
+          Every Linux app, one page each. Here are the popular ones;{" "}
           <a href="/browse/?type=app" class="link link-primary">
-            the full apps list
+            the full list of apps
           </a>{" "}
-          for everything, not just what's trending.
+          has them all.
         </p>
       </div>
 
@@ -63,7 +63,7 @@ export const head: DocumentHead = {
   meta: [
     {
       name: "description",
-      content: "Browse Linux apps on Tuxery — trending picks and category browsing.",
+      content: "Browse Linux apps on Tuxery: what's trending, and every category.",
     },
   ],
 };

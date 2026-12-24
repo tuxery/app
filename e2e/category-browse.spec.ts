@@ -29,7 +29,7 @@ test("the To Classify category shows a 'suggest a category' banner, not shown on
   page,
 }) => {
   await page.goto("/browse/?category=To+Classify");
-  const banner = page.getByText("isn't a real category");
+  const banner = page.getByText("holds everything that has no category yet");
   await expect(banner).toBeVisible();
   await expect(page.getByRole("link", { name: "Suggest a category" })).toHaveAttribute(
     "href",

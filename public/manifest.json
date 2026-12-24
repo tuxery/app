@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/web-manifest-combined.json",
   "name": "Tuxery",
   "short_name": "Tuxery",
-  "description": "Search-first Linux app and game discovery — never installs anything itself, every button leads straight to the real source.",
+  "description": "Find Linux apps and games, and see every way to install them. Tuxery installs nothing itself: each Install button opens the store that provides the app.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#fff",

@@ -34,13 +34,12 @@ export default component$(() => {
       <header class="flex flex-col gap-2">
         <h1 class="text-3xl font-bold">Categories</h1>
         <p class="text-base-content/70 max-w-3xl">
-          Every app and game, filed by what it's for. Pick a category for its top 10 and everything
-          in it, or go straight to one of its subcategories. Apps without a confident category yet
-          wait in{" "}
+          Every app and game, sorted by what it's for. Pick a category to see its top 10 and
+          everything in it, or go to one of its subcategories. Apps we couldn't sort yet are in{" "}
           <a href="/browse/?category=To+Classify" class="link link-primary">
             To Classify
-          </a>{" "}
-          rather than being filed in the wrong place.
+          </a>
+          .
         </p>
         {directory.length > 1 && (
           <nav aria-label="Category groups" class="flex flex-wrap gap-2 mt-2">
@@ -54,7 +53,7 @@ export default component$(() => {
       </header>
 
       {directory.length === 0 ? (
-        <p class="text-base-content/70">No category data loaded yet.</p>
+        <p class="text-base-content/70">No categories to show yet.</p>
       ) : (
         directory.map(({ group, items }) => (
           <section

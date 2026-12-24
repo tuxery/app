@@ -44,11 +44,11 @@ export default component$(() => {
       <div>
         <h1 class="text-3xl font-bold mb-2">Games</h1>
         <p class="text-base-content/70">
-          Every Linux game, deduplicated across sources — only titles confirmed as games. See{" "}
+          Every Linux game, one page each. Here are the popular ones;{" "}
           <a href="/browse/?type=game" class="link link-primary">
-            the full games list
+            the full list of games
           </a>{" "}
-          for everything, not just what's trending.
+          has them all.
         </p>
       </div>
 
@@ -71,7 +71,7 @@ export const head: DocumentHead = {
   meta: [
     {
       name: "description",
-      content: "Browse confirmed Linux games on Tuxery, including what's trending.",
+      content: "Browse Linux games on Tuxery: what's trending, new releases and every genre.",
     },
   ],
 };

@@ -88,7 +88,7 @@ export const head: DocumentHead = ({ resolveValue }) => {
       ? [
           {
             name: "description",
-            content: `${page.count.toLocaleString()} ${page.subcategory.toLowerCase()} ${unitOf(page.isGame)} for Linux, from every source that packages them.`,
+            content: `${page.count.toLocaleString()} ${page.subcategory.toLowerCase()} ${unitOf(page.isGame)} for Linux, with every way to install them.`,
           },
         ]
       : [],

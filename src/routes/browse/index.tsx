@@ -255,18 +255,18 @@ export default component$(() => {
     <div id="top" class="flex flex-col gap-6">
       <div>
         <h1 class="text-3xl font-bold mb-2">Browse</h1>
-        <p class="text-base-content/70">Every app and game in the catalog.</p>
+        <p class="text-base-content/70">Every app and game on Tuxery.</p>
       </div>
 
       <form action="/browse" method="get" class="glass-card flex flex-wrap gap-3 items-end p-4">
         <label class="form-control flex-1 min-w-[12rem]">
-          <span class="label-text text-sm mb-1">Name</span>
+          <span class="label-text text-sm mb-1">Search</span>
           <input
             type="search"
             name="q"
             value={query}
             minLength={SEARCH_MIN_WORD_LENGTH}
-            placeholder="Search by name, id, or description…"
+            placeholder="A name or a few words…"
             class="input input-sm w-full"
           />
         </label>
@@ -287,16 +287,16 @@ export default component$(() => {
         </label>
 
         <label class="form-control min-w-[9rem]">
-          <span class="label-text text-sm mb-1">Interface</span>
+          <span class="label-text text-sm mb-1">Opens in</span>
           <select name="interface" class="select select-sm w-full">
             <option value="all" selected={interfaceFilter === "all"}>
-              All
+              Any
             </option>
             <option value="gui" selected={interfaceFilter === "gui"}>
-              GUI
+              A window
             </option>
             <option value="cli" selected={interfaceFilter === "cli"}>
-              CLI
+              A terminal
             </option>
           </select>
         </label>
@@ -335,7 +335,7 @@ export default component$(() => {
           <span class="label-text text-sm mb-1">Sort</span>
           <select name="sort" class="select select-sm w-full">
             <option value="relevance" selected={sort === "relevance"}>
-              {!query && category ? "Popular first" : "Relevance"}
+              {!query && category ? "Popular first" : "Best match"}
             </option>
             <option value="name-asc" selected={sort === "name-asc"}>
               Name (A–Z)
@@ -363,7 +363,7 @@ export default component$(() => {
         {subcategory && <input type="hidden" name="sub" value={subcategory} />}
 
         <button type="submit" class="btn btn-primary btn-sm">
-          Filter
+          Show results
         </button>
       </form>
 
@@ -413,15 +413,14 @@ export default component$(() => {
       )}
 
       <p class="text-sm text-base-content/70">
-        "Games" is a confirmed match, "Apps" its complement — a rare undetected game may still show
-        up as an app. "GUI"/"CLI" is a separate best-effort split by desktop-file detection, not a
-        guarantee.
+        Tuxery works out by itself what is a game and what opens in a terminal. It gets a few wrong.
         {age !== undefined && (
           <>
             {" "}
-            "Suitable for {formatAgeBracket(age)}" lists products rated {formatAgeBracket(age)}
-            {age === 3 ? "" : " or lower"} by Flathub, the distributions' app catalogs or a rating
-            board. Most of the catalog has no rating and never shows under an age:{" "}
+            "Suitable for {formatAgeBracket(age)}" only lists apps and games rated{" "}
+            {formatAgeBracket(age)}
+            {age === 3 ? "" : " or lower"}. Most of the catalog has no age rating, so it's left out.
+            See{" "}
             <a href="/docs/glossary/#age-rating" class="link">
               what the ages mean
             </a>
@@ -433,9 +432,8 @@ export default component$(() => {
       {category === "To Classify" && (
         <div class="border border-dashed border-base-300 rounded-box p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
           <p class="text-sm text-base-content/70">
-            "To Classify" isn't a real category — it's everything with no category signal yet. Only
-            Flathub and elementary AppCenter's own metadata carries one today, so most of the
-            catalog lands here rather than a guess. Know what one of these actually is?
+            "To Classify" holds everything that has no category yet. Know where one of these
+            belongs?
           </p>
           <a
             href={reportDataProblemUrl()}
@@ -454,23 +452,23 @@ export default component$(() => {
         </p>
       ) : browse.value.apps.length === 0 ? (
         <p class="text-center text-base-content/70 mt-4">
-          No apps found{query ? ` for "${query}"` : ""}.
+          {query
+            ? `Nothing found for "${query}". Check the spelling, or try fewer words.`
+            : "Nothing matches these filters."}
         </p>
       ) : (
         <>
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <p class="text-sm text-base-content/70">
               Showing {browse.value.total.toLocaleString()}
-              {browse.value.totalCapped ? "+" : ""} apps across{" "}
-              {Math.max(1, Math.ceil(browse.value.total / BROWSE_PAGE_SIZE)).toLocaleString()}
-              {browse.value.totalCapped ? "+" : ""} pages
+              {browse.value.totalCapped ? "+" : ""} results
             </p>
             <a
               href="#top"
               class="link link-hover text-sm text-base-content/70 flex items-center gap-1"
             >
               <LuArrowUp aria-hidden="true" />
-              Top
+              Back to top
             </a>
           </div>
 
@@ -484,7 +482,7 @@ export default component$(() => {
                     <span class="flex-1 border-t border-base-300" />
                     <a href="#top" class="link link-hover flex items-center gap-1">
                       <LuArrowUp aria-hidden="true" />
-                      Top
+                      Back to top
                     </a>
                   </div>
                 )}
@@ -497,7 +495,7 @@ export default component$(() => {
 
           {hasMore.value && (
             <div ref={sentinelRef} class="flex justify-center py-6 text-base-content/70">
-              <LuLoader2 class="animate-spin text-xl" aria-label="Loading more apps" />
+              <LuLoader2 class="animate-spin text-xl" aria-label="Loading more results" />
             </div>
           )}
         </>
@@ -511,7 +509,7 @@ export const head: DocumentHead = {
   meta: [
     {
       name: "description",
-      content: "Browse every app and game in the Tuxery catalog, with filters.",
+      content: "Search and filter every app and game on Tuxery.",
     },
   ],
 };
