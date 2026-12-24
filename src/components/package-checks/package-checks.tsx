@@ -43,7 +43,7 @@ const Verdict = component$<{ check: PackageCheck; state: CheckState }>(({ check,
   return (
     <span class="badge badge-sm badge-ghost gap-1">
       <Icon />
-      {state === "pending" ? "Automated review, human check pending" : "Reviewed another version"}
+      {state === "pending" ? "Automated review, human check pending" : "Not this version"}
     </span>
   );
 });
@@ -71,7 +71,7 @@ export const PackageChecks = component$<{
         ? "text-success"
         : "text-base-content/70";
   return (
-    <details class="group" open={summary.state === "issue"}>
+    <details class="group" open={summary.open}>
       <summary class="text-sm cursor-pointer inline-flex items-center gap-1.5">
         <SummaryIcon class={tone} />
         <span class="font-medium">{summary.text}</span>
