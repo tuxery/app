@@ -3,6 +3,7 @@ import { ALL_SOURCE_GROUPS, SOURCE_GROUP_MEMBERS, type PackageSourceId } from "~
 import { HoverTip, type TipPlacement } from "~/components/hover-tip/hover-tip";
 import { Logo } from "~/components/logo/logo";
 import { INSTALL_GROUP_LOGOS } from "~/data/logos";
+import { recommendedGroup } from "~/install-recommendation";
 import { findOsEntry, recommendedGroupIds } from "~/os-catalog";
 import { useSettings } from "~/settings";
 
@@ -18,21 +19,8 @@ export interface PlatformStackProps {
   focusable?: boolean;
 }
 
-/**
- * The way to install an app this page recommends, among the platform
- * groups it's on: the selected OS's own packages (its package manager,
- * nothing to set up), else Flatpak (works on every distribution), else
- * the first group the OS uses, else the first one listed.
- */
-export function recommendedGroup(
-  present: string[],
-  osGroup: string | undefined,
-  usedByOs: Set<string> | undefined,
-): string | undefined {
-  if (osGroup && present.includes(osGroup)) return osGroup;
-  if (present.includes("Flatpak")) return "Flatpak";
-  return present.find((group) => usedByOs?.has(group)) ?? present[0];
-}
+// The rule lives in `~/install-recommendation`, shared with the install drawer.
+export { recommendedGroup };
 
 /**
  * Where an app can be installed, as a stack of overlapping platform logos

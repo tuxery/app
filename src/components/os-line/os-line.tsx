@@ -62,6 +62,9 @@ export const OsLine = component$<{ align?: "center" | "start" }>(({ align = "cen
           <a href="/settings/?tab=os" class="btn btn-ghost btn-xs h-7 rounded-full font-normal">
             Other…
           </a>
+          <a href="/docs/start/#which-linux-do-i-have" class="link link-hover text-base-content/70">
+            Not sure which one you have?
+          </a>
         </>
       )}
     </div>

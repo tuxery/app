@@ -2,7 +2,7 @@ import { $, component$, Fragment, useSignal, useVisibleTask$ } from "@qwik.dev/c
 import { routeLoader$, server$, useLocation } from "@qwik.dev/router";
 import type { DocumentHead, RequestEventBase, RequestHandler } from "@qwik.dev/router";
 import { LuArrowUp, LuLoader2 } from "@qwikest/icons/lucide";
-import { reportDataProblemUrl } from "~/contribute-links";
+import { feedbackUrl } from "~/feedback";
 import { AppCardLink } from "~/components/app-card/app-card";
 import {
   browseApps,
@@ -436,9 +436,11 @@ export default component$(() => {
             belongs?
           </p>
           <a
-            href={reportDataProblemUrl()}
-            target="_blank"
-            rel="noopener"
+            href={feedbackUrl({
+              from: `${location.url.pathname}${location.url.search}`,
+              kind: "data",
+              topic: "category",
+            })}
             class="btn btn-sm btn-outline shrink-0"
           >
             Suggest a category
@@ -451,11 +453,34 @@ export default component$(() => {
           Type at least {SEARCH_MIN_WORD_LENGTH} characters to search.
         </p>
       ) : browse.value.apps.length === 0 ? (
-        <p class="text-center text-base-content/70 mt-4">
-          {query
-            ? `Nothing found for "${query}". Check the spelling, or try fewer words.`
-            : "Nothing matches these filters."}
-        </p>
+        <div class="text-center text-base-content/70 mt-4 flex flex-col gap-2">
+          <p>
+            {query
+              ? `Nothing found for "${query}". Check the spelling, or try fewer words.`
+              : "Nothing matches these filters."}
+          </p>
+          {query && (
+            <p class="text-sm">
+              An edition or an add-on is listed on its main app's page, so search for the main app.
+              You can also look through the{" "}
+              <a href="/categories/" class="link link-primary">
+                categories
+              </a>
+              , or{" "}
+              <a
+                href={feedbackUrl({
+                  from: `${location.url.pathname}${location.url.search}`,
+                  kind: "idea",
+                  topic: "app",
+                })}
+                class="link link-primary"
+              >
+                tell us it's missing
+              </a>
+              .
+            </p>
+          )}
+        </div>
       ) : (
         <>
           <div class="flex items-center justify-between gap-3 flex-wrap">

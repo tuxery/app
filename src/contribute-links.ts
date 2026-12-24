@@ -1,6 +1,8 @@
 // Links that open a GitHub issue already filled in as far as we can, so
 // contributing takes one click and a sentence, not a hunt for the right
-// repo and form. GitHub issue forms prefill a field from the query
+// repo and form. For contributors (/docs/contribute/): everywhere else the
+// site sends people to its own form, which needs no account
+// (`feedbackUrl` in ~/feedback). GitHub issue forms prefill a field from the query
 // parameter named after its `id` — the ids below mirror the forms in
 // tuxery/catalog's and tuxery/app's `.github/ISSUE_TEMPLATE/`; rename a
 // field there and its link here stops prefilling (the form still opens).
@@ -17,31 +19,9 @@ function withParams(base: string, params: Record<string, string | undefined>): s
   return `${base}?${query.toString()}`;
 }
 
-/** catalog's "Report a data problem" form, optionally about one app page. */
-export function reportDataProblemUrl(app?: { name: string; pageUrl: string }): string {
-  return withParams(CATALOG_NEW_ISSUE, {
-    template: "report-problem.yml",
-    title: app ? `[data] ${app.name}` : undefined,
-    link: app?.pageUrl,
-  });
-}
-
-/** catalog's "Suggest a fix" form — gentler than a report: something could be better, and anyone who knows can help. */
-export function suggestFixUrl(app: {
-  name: string;
-  pageUrl: string;
-  /** A value of the form's "What could be better?" dropdown. */
-  field?: string;
-  /** What the page shows today. */
-  current?: string;
-}): string {
-  return withParams(CATALOG_NEW_ISSUE, {
-    template: "suggest-fix.yml",
-    title: `[fix] ${app.name}${app.field ? `: ${app.field.toLowerCase()}` : ""}`,
-    link: app.pageUrl,
-    field: app.field,
-    current: app.current,
-  });
+/** catalog's "Report a data problem" form. */
+export function reportDataProblemUrl(): string {
+  return withParams(CATALOG_NEW_ISSUE, { template: "report-problem.yml" });
 }
 
 /** catalog's "Add a distro, source, or app/game" form. */

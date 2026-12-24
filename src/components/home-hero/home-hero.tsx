@@ -6,7 +6,8 @@ import { SEARCH_MIN_WORD_LENGTH } from "~/search-fts";
 /**
  * The top of the homepage, kept to a slim band so the featured entry and
  * the charts start right below it: the title, the search (the catalog's
- * size in its placeholder) and the OS line.
+ * size in its placeholder), one sentence saying what Tuxery does, and the
+ * OS line.
  */
 export const HomeHero = component$<{ total: number }>(({ total }) => (
   <section class="rounded-box bg-base-200/60 border border-base-300 px-4 py-4 sm:px-6">
@@ -32,6 +33,10 @@ export const HomeHero = component$<{ total: number }>(({ total }) => (
         </label>
       </form>
     </div>
+    <p class="mt-3 text-sm text-base-content/70">
+      Pick an app, and Tuxery shows how to install it on your Linux. The Install button opens your
+      software center or the store that provides the app.
+    </p>
     <OsLine align="start" />
   </section>
 ));

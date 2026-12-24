@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { recommendInstallOption } from "./install-recommendation";
+import { findOsEntry } from "./os-catalog";
+
+const os = (id: string) => {
+  const entry = findOsEntry(id);
+  if (!entry) throw new Error(`unknown OS ${id}`);
+  return entry;
+};
+
+describe("recommendInstallOption", () => {
+  it("recommends nothing without a selected system, or without any option", () => {
+    expect(
+      recommendInstallOption([{ group: "Flatpak", sources: ["flatpak-flathub"] }], undefined),
+    ).toBeUndefined();
+    expect(recommendInstallOption([], os("ubuntu"))).toBeUndefined();
+  });
+
+  it("prefers the system's own packages, and says they update with it", () => {
+    expect(
+      recommendInstallOption(
+        [
+          { group: "Flatpak", sources: ["flatpak-flathub"] },
+          { group: "Ubuntu", sources: ["deb-ubuntu"] },
+        ],
+        os("ubuntu"),
+      ),
+    ).toEqual({
+      group: "Ubuntu",
+      badge: "Recommended for Ubuntu",
+      reason: "It comes from Ubuntu itself and updates with the rest of your system.",
+    });
+  });
+
+  it("names the system by its own label when it shares its group's name", () => {
+    expect(
+      recommendInstallOption(
+        [{ group: "openSUSE", sources: ["rpm-opensuse"] }],
+        os("opensuse-tumbleweed"),
+      )?.reason,
+    ).toBe("It comes from openSUSE Tumbleweed itself and updates with the rest of your system.");
+    expect(
+      recommendInstallOption([{ group: "Nixpkgs", sources: ["nix-nixpkgs"] }], os("nixos"))?.reason,
+    ).toBe("It comes from NixOS itself and updates with the rest of your system.");
+  });
+
+  it("says which distribution the packages are made for on a system based on another", () => {
+    expect(
+      recommendInstallOption([{ group: "Ubuntu", sources: ["deb-ubuntu"] }], os("zorin")),
+    ).toEqual({
+      group: "Ubuntu",
+      badge: "Recommended for Zorin OS",
+      reason:
+        "It's made for Ubuntu, which Zorin OS is based on, and updates with the rest of your system.",
+    });
+  });
+
+  it("gives no reason when the system's group only has community sources", () => {
+    expect(
+      recommendInstallOption([{ group: "Arch Linux", sources: ["pacman-aur"] }], os("arch")),
+    ).toEqual({ group: "Arch Linux", badge: "Recommended for Arch Linux" });
+    expect(
+      recommendInstallOption(
+        [{ group: "Arch Linux", sources: ["pacman-aur", "pacman-arch"] }],
+        os("arch"),
+      )?.reason,
+    ).toBe("It comes from Arch Linux itself and updates with the rest of your system.");
+  });
+
+  it("falls back to Flatpak when the system doesn't have the app", () => {
+    const groups = [
+      { group: "Snap", sources: ["snap-snapcraft"] as const },
+      { group: "Flatpak", sources: ["flatpak-flathub"] as const },
+    ];
+    expect(recommendInstallOption(groups, os("fedora"))).toEqual({
+      group: "Flatpak",
+      badge: "Recommended for Fedora",
+      reason: "Fedora doesn't provide this app itself. Flatpak works on every distribution.",
+    });
+    // Fedora has another edition of it, or the visitor hid Fedora's packages.
+    expect(recommendInstallOption(groups, os("fedora"), true)?.reason).toBe(
+      "Flatpak works on every distribution.",
+    );
+  });
+
+  it("recommends the first option the system uses when neither is there, without a reason", () => {
+    expect(
+      recommendInstallOption(
+        [
+          { group: "Debian", sources: ["deb-debian"] },
+          { group: "Snap", sources: ["snap-snapcraft"] },
+        ],
+        os("fedora"),
+      ),
+    ).toEqual({ group: "Snap", badge: "Recommended for Fedora" });
+  });
+});

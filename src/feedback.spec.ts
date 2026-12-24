@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { buildFeedbackIssue, MESSAGE_MAX, normalizePage, parseFeedback } from "./feedback";
+import {
+  buildFeedbackIssue,
+  FEEDBACK_TOPICS,
+  feedbackUrl,
+  findFeedbackKind,
+  findFeedbackTopic,
+  MESSAGE_MAX,
+  normalizePage,
+  parseFeedback,
+} from "./feedback";
 
 describe("parseFeedback", () => {
   it("accepts a message and trims every field", () => {
@@ -156,5 +165,88 @@ describe("buildFeedbackIssue", () => {
     // A page that got here without going through `parseFeedback`.
     expect(pageLine("/app/gimp/\n\n@octocat")).toBe("**Page:** not given  ");
     expect(pageLine("//example.org/")).toBe("**Page:** not given  ");
+  });
+});
+
+describe("feedback topics", () => {
+  it("keeps a topic from the list and drops anything else", () => {
+    expect(
+      parseFeedback({ kind: "data", topic: "license", message: "It's under the MIT license." }),
+    ).toMatchObject({ ok: true, input: { kind: "data", topic: "license" } });
+    for (const topic of ["nope", "License", "**Contact:** forged", "<script>", "", 3, undefined]) {
+      const parsed = parseFeedback({ topic, message: "A message long enough." });
+      expect(parsed).toMatchObject({ ok: true });
+      expect(parsed.ok && parsed.input.topic).toBeUndefined();
+    }
+  });
+
+  it("gives every topic a label and a hint, with ids safe in a URL", () => {
+    for (const topic of FEEDBACK_TOPICS) {
+      expect(topic.id).toMatch(/^[a-z]+$/);
+      expect(topic.label.length).toBeGreaterThan(3);
+      expect(topic.hint.length).toBeGreaterThan(3);
+    }
+    expect(new Set(FEEDBACK_TOPICS.map((topic) => topic.id)).size).toBe(FEEDBACK_TOPICS.length);
+  });
+
+  it("reads a kind or a topic only when it is a known id", () => {
+    expect(findFeedbackKind("idea")).toBe("idea");
+    expect(findFeedbackKind("Idea")).toBeUndefined();
+    expect(findFeedbackKind(null)).toBeUndefined();
+    expect(findFeedbackTopic("category")?.label).toBe("the category");
+    expect(findFeedbackTopic("categories")).toBeUndefined();
+    expect(findFeedbackTopic(null)).toBeUndefined();
+  });
+
+  it("names the topic in the issue, by its own label", () => {
+    const issue = buildFeedbackIssue({
+      kind: "data",
+      topic: "category",
+      message: "It's a text editor.",
+      page: "/app/gedit/",
+    });
+    expect(issue.body).toContain("**Topic:** the category");
+    expect(issue.labels).toEqual(["feedback", "data"]);
+    expect(issue.title).toBe("[data] It's a text editor.");
+    expect(buildFeedbackIssue({ kind: "bug", message: "The page is blank." }).body).not.toContain(
+      "**Topic:**",
+    );
+  });
+});
+
+describe("feedbackUrl", () => {
+  it("links to the form alone when it knows nothing", () => {
+    expect(feedbackUrl()).toBe("/feedback/");
+    expect(feedbackUrl({})).toBe("/feedback/");
+  });
+
+  it("carries the page, the kind and the topic", () => {
+    expect(feedbackUrl({ from: "/app/gimp/", kind: "data", topic: "license" })).toBe(
+      "/feedback/?from=%2Fapp%2Fgimp%2F&kind=data&topic=license",
+    );
+    expect(feedbackUrl({ from: "/settings/?tab=os", kind: "idea", topic: "distribution" })).toBe(
+      "/feedback/?from=%2Fsettings%2F%3Ftab%3Dos&kind=idea&topic=distribution",
+    );
+  });
+
+  it("leaves out a page on another site and ids it doesn't know", () => {
+    expect(
+      feedbackUrl({
+        from: "https://example.org/x",
+        kind: "nope" as never,
+        topic: "nope" as never,
+      }),
+    ).toBe("/feedback/");
+    expect(feedbackUrl({ from: "//example.org", kind: "bug" })).toBe("/feedback/?kind=bug");
+  });
+
+  it("comes back out of the form's own checks unchanged", () => {
+    const url = new URL(
+      feedbackUrl({ from: "/browse/?category=To+Classify", kind: "data", topic: "category" }),
+      "https://tuxery.store",
+    );
+    expect(normalizePage(url.searchParams.get("from"))).toBe("/browse/?category=To+Classify");
+    expect(findFeedbackKind(url.searchParams.get("kind"))).toBe("data");
+    expect(findFeedbackTopic(url.searchParams.get("topic"))?.id).toBe("category");
   });
 });

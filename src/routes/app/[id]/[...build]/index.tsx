@@ -12,7 +12,8 @@ import {
   LuHistory,
   LuPackage,
   LuAlertTriangle,
-  LuPencilLine,
+  LuThumbsUp,
+  LuWallet,
 } from "@qwikest/icons/lucide";
 import {
   compactCount,
@@ -28,11 +29,15 @@ import { deviceBadges } from "~/device-support";
 import { architectures, flatpakRuntimes, installedSizes } from "~/technical-details";
 import { brandBorderAttributes, brandBorders } from "~/brand-colors";
 import { classifyLicense, licenseInfoHref } from "~/license";
+import { appCostNotes, sourceCostNote } from "~/cost-notes";
+import { recommendInstallOption, type InstallRecommendation } from "~/install-recommendation";
 import { isCatalogUnavailable, queryFailedDuringRequest } from "~/catalog-status";
 import { useCatalogUnavailable } from "~/routes/layout";
-import { labelledIssuesUrl, reportDataProblemUrl, suggestFixUrl } from "~/contribute-links";
-import { dataIssues } from "~/data-issues";
+import { labelledIssuesUrl } from "~/contribute-links";
+import { dataIssues, FIX_TOPICS, type FixField } from "~/data-issues";
+import { feedbackUrl } from "~/feedback";
 import { projectLinks } from "~/project-links";
+import { httpUrl } from "~/safe-url";
 import { sandboxSummary } from "~/sandbox";
 import { sparkline } from "~/sparkline";
 import { getAppById, getAppIdAlias, getAppsByCategory, getAppsByIds, getStats } from "~/catalog";
@@ -356,6 +361,7 @@ const SourceInstallUnit = component$<{
   const needsSetup =
     method.setup && !(sourceOption && isRepoEffectivelyActivated(sourceOption, preActivated));
   const warning = compatWarnings?.find((w) => w.source === pkg.source);
+  const costNote = sourceCostNote(pkg.source);
 
   const deepLinkUrl = installDeepLink(pkg);
   const homepageLink = pkg.homepage ?? appHomepage;
@@ -542,6 +548,12 @@ const SourceInstallUnit = component$<{
           )}
 
           <div class="flex flex-col gap-2 ml-3">
+            {costNote && (
+              <p class="flex items-start gap-1.5 text-xs text-base-content/70">
+                <LuWallet class="text-sm shrink-0 mt-0.5" aria-hidden="true" />
+                {costNote}
+              </p>
+            )}
             {/* (1) A clickable install button — the deep link when this source has a real one, otherwise (link-kind sources only) the homepage itself. */}
             {primaryLink &&
               (method.deepLink?.needsIframeDetection && primaryLink === deepLinkUrl ? (
@@ -557,7 +569,10 @@ const SourceInstallUnit = component$<{
                   {snapAttemptFailed.value && (
                     <p class="text-xs text-warning">
                       Nothing opened? Check that Snap (snapd) is installed and running, or use the
-                      command below.
+                      command below.{" "}
+                      <a href="/docs/install/#nothing-happened" class="link">
+                        More help
+                      </a>
                     </p>
                   )}
                 </div>
@@ -619,24 +634,46 @@ const SourceInstallUnit = component$<{
   );
 });
 
-/** One collapsible per platform/distro group, closed by default (a popular app can have a dozen-plus groups — open by default would be a wall of commands, not a scannable list) using daisyUI's `collapse` on a native `<details>` for real keyboard/accessibility support rather than a hand-rolled toggle. */
+/**
+ * One collapsible per platform/distro group, closed by default (a popular app can have a dozen-plus groups — open by default would be a wall of commands, not a scannable list) using daisyUI's `collapse` on a native `<details>` for real keyboard/accessibility support rather than a hand-rolled toggle.
+ *
+ * The one exception is the group recommended for the visitor's system
+ * (`recommendation`, see `recommendInstallOption`): it says so in its
+ * heading, gives its reason and starts open.
+ */
 const SourceGroupSection = component$<{
   group: string;
   packages: SourcedPackage[];
   appHomepage: string | undefined;
   compatWarnings: CatalogApp["compatibilityWarnings"];
-}>(({ group, packages, appHomepage, compatWarnings }) => {
+  recommendation?: InstallRecommendation;
+}>(({ group, packages, appHomepage, compatWarnings, recommendation }) => {
   const bySource = groupBySource(packages);
 
   return (
-    <details class="collapse collapse-arrow bg-base-100 border border-base-300">
+    <details
+      open={recommendation !== undefined}
+      class={[
+        "collapse collapse-arrow bg-base-100 border",
+        recommendation ? "border-primary" : "border-base-300",
+      ]}
+    >
       <summary class="collapse-title min-h-0 py-3 font-medium text-sm">
         {group}
         {packages.length > 1 && (
           <span class="text-base-content/70 font-normal"> ({packages.length})</span>
         )}
+        {recommendation && (
+          <span class="badge badge-primary badge-sm gap-1 ml-2 align-middle">
+            <LuThumbsUp class="text-xs" aria-hidden="true" />
+            {recommendation.badge}
+          </span>
+        )}
       </summary>
       <div class="collapse-content">
+        {recommendation?.reason && (
+          <p class="text-sm text-base-content/70 mb-3">{recommendation.reason}</p>
+        )}
         <div class="flex flex-col gap-4">
           {bySource.map(([source, sourcePackages]) => (
             <SourceInstallUnit
@@ -805,8 +842,14 @@ export default component$(() => {
   const devices = deviceBadges(a.requirements);
   const officialLinks = projectLinks(a.links);
   const attribution = pageAttribution(a.packages);
-  const fixUrl = (field?: string, current?: string) =>
-    suggestFixUrl({ name: a.name, pageUrl: location.url.href, field, current });
+  // The site's own form, told which page and which detail it's about: no
+  // GitHub account needed.
+  const fixUrl = (field?: FixField) =>
+    feedbackUrl({
+      from: location.url.pathname,
+      kind: "data",
+      topic: field && FIX_TOPICS[field],
+    });
   const picks = storePicks(a.storeCollections);
   // "Available via", one entry per platform ("AUR (14)" for 14 builds),
   // the full list of packagings one click away.
@@ -862,6 +905,30 @@ export default component$(() => {
     ),
   );
   const sourceSummary = summarizeSources(visiblePackages);
+  // The drawer's groups, the one recommended for the selected system first.
+  const visibleGroups = groupPackagesBySourceGroup(visiblePackages);
+  const recommendation = recommendInstallOption(
+    visibleGroups.map(([group, packages]) => ({
+      group,
+      sources: packages.map((pkg) => pkg.source),
+    })),
+    selectedOs,
+    // The system has this product in a group that isn't shown: hidden in
+    // the settings, or only as another edition or version.
+    selectedOs !== undefined &&
+      a.packages.some((pkg) =>
+        SOURCE_GROUP_MEMBERS[selectedOs.distroGroupId]?.includes(pkg.source),
+      ),
+  );
+  const drawerGroups = [
+    ...visibleGroups.filter(([group]) => group === recommendation?.group),
+    ...visibleGroups.filter(([group]) => group !== recommendation?.group),
+  ];
+  const costs = appCostNotes({
+    licenseKind,
+    homepage: a.homepage,
+    inAppPurchases: a.inAppPurchases,
+  });
   // Platforms that only have other editions/versions of this product
   // (Debian ships Firefox ESR, not Firefox) — linked from the drawer so
   // landing on the default page never reads as "not on Debian".
@@ -1158,6 +1225,22 @@ export default component$(() => {
               </span>
             )}
           </div>
+          {visiblePackages.length === 0 && hiddenGroups.length === 0 && elsewhere.length === 0 && (
+            <p class="text-xs text-base-content/70 max-w-64 md:text-right">
+              No source Tuxery reads provides this one.{" "}
+              {httpUrl(a.homepage) ? (
+                <>
+                  Check{" "}
+                  <a href={httpUrl(a.homepage)} class="link" target="_blank" rel="noopener">
+                    the project's website
+                  </a>
+                  .
+                </>
+              ) : (
+                "Check the project's website."
+              )}
+            </p>
+          )}
           {/* Starter version of the claim flow — a button and a static
             explainer page, not the mechanism itself (that needs user
             accounts, an ownership-verification process, and a real
@@ -1174,16 +1257,7 @@ export default component$(() => {
               <LuBadgeCheck class="text-base" />
               {a.contentType === "game" ? "Is this your game?" : "Is this your app?"}
             </a>
-            <a href={fixUrl()} class="btn btn-ghost btn-sm gap-1.5" target="_blank" rel="noopener">
-              <LuPencilLine class="text-base" />
-              Suggest a fix
-            </a>
-            <a
-              href={reportDataProblemUrl({ name: a.name, pageUrl: location.url.href })}
-              class="btn btn-ghost btn-sm gap-1.5"
-              target="_blank"
-              rel="noopener"
-            >
+            <a href={fixUrl()} class="btn btn-ghost btn-sm gap-1.5">
               <LuFlag class="text-base" />
               Report a problem
             </a>
@@ -1240,13 +1314,39 @@ export default component$(() => {
                 See how to choose
               </a>
             </p>
-            {groupPackagesBySourceGroup(visiblePackages).map(([group, packages]) => (
+            {settings.hydrated.value && !selectedOs && (
+              <p class="text-sm text-base-content/70 -mt-2">
+                <a href="/settings/?tab=os" class="link link-primary">
+                  Choose your system
+                </a>{" "}
+                and Tuxery will tell you which option fits best.
+              </p>
+            )}
+            {costs.map((note) => {
+              const [before, after] = note.link ? note.text.split(note.link.phrase) : [note.text];
+              return (
+                <p key={note.id} class="flex items-start gap-1.5 text-sm text-base-content/70">
+                  <LuWallet class="text-base shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    {before}
+                    {note.link && (
+                      <a href={note.link.url} class="link" target="_blank" rel="noopener">
+                        {note.link.phrase}
+                      </a>
+                    )}
+                    {after}
+                  </span>
+                </p>
+              );
+            })}
+            {drawerGroups.map(([group, packages]) => (
               <SourceGroupSection
                 key={group}
                 group={group}
                 packages={packages}
                 appHomepage={a.homepage}
                 compatWarnings={a.compatibilityWarnings}
+                recommendation={group === recommendation?.group ? recommendation : undefined}
               />
             ))}
 
@@ -1291,6 +1391,13 @@ export default component$(() => {
                 ))}
               </div>
             )}
+
+            <p class="text-sm text-base-content/70">
+              Not sure what to do?{" "}
+              <a href="/docs/install/" class="link link-primary">
+                See how to install an app
+              </a>
+            </p>
           </div>
         </div>
       )}
@@ -1697,20 +1804,9 @@ export default component$(() => {
             </dl>
             <div class="flex flex-col items-start mt-3 -ml-3">
               <a
+                // A data problem: the feedback form, with this page filled in.
                 href={fixUrl()}
                 class="btn btn-ghost btn-sm gap-1.5"
-                target="_blank"
-                rel="noopener"
-              >
-                <LuPencilLine class="text-base" />
-                Suggest a fix
-              </a>
-              <a
-                // A data problem: catalog's form, with this page's link filled in.
-                href={reportDataProblemUrl({ name: a.name, pageUrl: location.url.href })}
-                class="btn btn-ghost btn-sm gap-1.5"
-                target="_blank"
-                rel="noopener"
               >
                 <LuFlag class="text-base" />
                 Report a problem
@@ -1795,12 +1891,7 @@ export default component$(() => {
                       <span class="font-medium">{issue.title}.</span>
                       <span class="text-base-content/70"> {issue.detail}</span>
                     </div>
-                    <a
-                      href={fixUrl(issue.field, issue.current)}
-                      class="link link-primary whitespace-nowrap"
-                      target="_blank"
-                      rel="noopener"
-                    >
+                    <a href={fixUrl(issue.field)} class="link link-primary whitespace-nowrap">
                       Help fix it
                     </a>
                   </li>

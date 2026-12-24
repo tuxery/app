@@ -33,7 +33,7 @@ test("the To Classify category shows a 'suggest a category' banner, not shown on
   await expect(banner).toBeVisible();
   await expect(page.getByRole("link", { name: "Suggest a category" })).toHaveAttribute(
     "href",
-    "https://github.com/tuxery/catalog/issues/new?template=report-problem.yml",
+    "/feedback/?from=%2Fbrowse%2F%3Fcategory%3DTo%2BClassify&kind=data&topic=category",
   );
 
   await page.goto("/browse/?category=Productivity");
