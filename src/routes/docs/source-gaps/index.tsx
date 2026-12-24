@@ -26,8 +26,7 @@ export default component$(() => {
         <p class="text-base-content/70">
           What Tuxery gets from each source, detail by detail, and why a detail is missing when it
           is: the source doesn't publish it, asked us not to collect it, or nobody has built it yet.
-          The last column says where each source's maintainers stand on our use of their data. How
-          each source is read is on{" "}
+          The last column says what our use of their data rests on. How each source is read is on{" "}
           <a href="/docs/sources/" class="link link-primary">
             Sources
           </a>
@@ -113,7 +112,24 @@ export default component$(() => {
           ))}
           A distribution's row includes the AppStream metadata it publishes next to its package
           index (icons, screenshots, descriptions). Ratings come from GNOME's ODRS for Flathub and
-          AppCenter apps, and from GOG for its games.
+          AppCenter apps.
+        </p>
+      </section>
+
+      <section aria-labelledby="asking" class="text-sm text-base-content/80 flex flex-col gap-2">
+        <h2 id="asking" class="text-lg font-semibold text-base-content">
+          When we ask first
+        </h2>
+        <p>
+          The people who maintain these sources are few and get too much mail, so we read a source's
+          terms before writing to anyone. When its license covers our use, we follow the license and
+          don't write. When there's no license but the source publishes an index for software to
+          download ("Public index"), we read it about once a week, keep facts, short descriptions
+          and AppStream metadata, and remove it on request.
+        </p>
+        <p>
+          We ask first when a source's terms or robots.txt rule out what we'd do, or when reading it
+          would weigh on its servers. What we read, and when, is on each source's own page.
         </p>
       </section>
 
@@ -188,7 +204,7 @@ export const head: DocumentHead = {
     {
       name: "description",
       content:
-        "What Tuxery gets from each source, detail by detail, why a detail is missing, and where each source's maintainers stand on our use of their data.",
+        "What Tuxery gets from each source, detail by detail, why a detail is missing, and what our use of its data rests on.",
     },
   ],
 };

@@ -18,7 +18,7 @@ export const PERMISSION_CLASS: Record<Permission, string> = {
   agreed: "badge-success",
   limited: "badge-warning",
   asked: "badge-info",
-  "not-asked": "badge-ghost",
+  "public-index": "badge-ghost",
   "not-needed": "badge-ghost",
 };
 
