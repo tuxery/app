@@ -5,6 +5,8 @@ import {
   buildFeedbackIssue,
   FEEDBACK_KINDS,
   FEEDBACK_REPO,
+  findFeedbackKind,
+  findFeedbackTopic,
   MESSAGE_MAX,
   MESSAGE_MIN,
   normalizePage,
@@ -109,6 +111,11 @@ export default component$(() => {
   // `?from=` is whatever the link that led here says: only a path on this
   // site becomes the "back" link's `href` and the form's prefilled page.
   const from = normalizePage(loc.url.searchParams.get("from")) ?? "";
+  // `?kind=` and `?topic=` come from the link too ("Help fix it" next to a
+  // missing license, "Ask us to add it" in the settings): only the ids
+  // ~/feedback lists get through, never text from the address.
+  const presetKind = findFeedbackKind(loc.url.searchParams.get("kind"));
+  const topic = findFeedbackTopic(loc.url.searchParams.get("topic"));
   const result = action.value;
 
   if (result?.sent) {
@@ -140,8 +147,16 @@ export default component$(() => {
         </h1>
         <p class="text-base-content/70">
           Tuxery is in private beta, so thank you for trying it. Tell us what's broken, what's wrong
-          on an app's page, or what you'd like to see. Your message goes to the person who builds
-          Tuxery and is never published.
+          on an app's page, or what you'd like to see.
+        </p>
+        <p class="text-sm text-base-content/70 mt-2">
+          You don't need an account. Your message goes to the person who builds Tuxery, with the
+          page it's about and the version of the site. It's kept as a private note and never
+          published. Details in the{" "}
+          <a href="/docs/legal/#feedback-messages" class="link">
+            privacy notice
+          </a>
+          .
         </p>
       </div>
 
@@ -150,11 +165,17 @@ export default component$(() => {
           <legend class="fieldset-legend">What is it about?</legend>
           <select name="kind" class="select w-full" aria-label="What is it about?">
             {FEEDBACK_KINDS.map((kind) => (
-              <option key={kind.id} value={kind.id}>
+              <option key={kind.id} value={kind.id} selected={kind.id === presetKind}>
                 {kind.label}
               </option>
             ))}
           </select>
+          {topic && (
+            <p class="label whitespace-normal">
+              About: {topic.label}
+              <input type="hidden" name="topic" value={topic.id} />
+            </p>
+          )}
         </fieldset>
 
         <fieldset class="fieldset">
@@ -167,7 +188,7 @@ export default component$(() => {
             rows={7}
             class="textarea w-full"
             aria-label="Your message"
-            placeholder="What happened, on which page, what you expected…"
+            placeholder={topic?.hint ?? "What happened, on which page, what you expected…"}
           />
         </fieldset>
 
@@ -194,11 +215,8 @@ export default component$(() => {
             placeholder="An email address or a username, only if you'd like a reply"
           />
           <p class="label whitespace-normal">
-            Only kept with your message, and only used to reply to you. See the{" "}
-            <a href="/docs/legal/" class="link">
-              privacy notice
-            </a>
-            .
+            Kept with your message and only used to reply to you. We read every message, but we
+            can't promise how quickly we'll answer.
           </p>
         </fieldset>
 

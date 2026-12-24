@@ -2,7 +2,7 @@ import { component$, useSignal, type Signal } from "@qwik.dev/core";
 import { useLocation } from "@qwik.dev/router";
 import type { DocumentHead } from "@qwik.dev/router";
 import { LuCheck, LuCopy, LuMonitor, LuMoon, LuSun } from "@qwikest/icons/lucide";
-import { requestAdditionUrl } from "~/contribute-links";
+import { feedbackUrl } from "~/feedback";
 import { Logo } from "~/components/logo/logo";
 import { INSTALL_GROUP_LOGOS, OS_LOGOS } from "~/data/logos";
 import {
@@ -150,6 +150,17 @@ const CommandBlock = component$<{ command: string }>(({ command }) => {
   );
 });
 
+/** What each "for any distribution" source is, in one line, for someone who has never met its name. */
+const GROUP_HINTS: Record<string, string> = {
+  Flatpak: "Apps from Flathub and elementary's AppCenter. They work on any distribution.",
+  Snap: "Apps from the Snap Store, run by the company behind Ubuntu.",
+  AppImage: "Apps that come as a single file you download and open.",
+  GOG: "A store that sells games.",
+  Lutris: "A game launcher with ready-made installers.",
+  "GitHub Releases": "Files that developers publish themselves on GitHub.",
+  Homebrew: "An installer you use from a terminal, mostly for developer tools.",
+};
+
 type TabId = "os" | "sources" | "display";
 
 function parseTab(value: string | null): TabId {
@@ -200,6 +211,9 @@ const InstallGroupList = component$<InstallGroupListProps>(
                     </span>
                     <div class="min-w-0">
                       <p class="font-medium text-sm">{group.label}</p>
+                      {GROUP_HINTS[group.id] && (
+                        <p class="text-xs text-base-content/70">{GROUP_HINTS[group.id]}</p>
+                      )}
                       {group.shown === "auto" && (
                         <p class="text-xs text-base-content/70">
                           {autoShownNote(group.id, recommended, osLabel)}
@@ -275,14 +289,21 @@ const SourcesTab = component$(() => {
   return (
     <section class="flex flex-col gap-3">
       <p class="text-sm text-base-content/70">
-        A source is a place apps come from: a store like Flathub, or a distribution's own collection
-        of apps. Choose which ones Tuxery shows you, and mark the one-time setups you've already
-        done. <strong>Auto</strong> follows your{" "}
+        You can leave everything here on <strong>Auto</strong>: Tuxery then follows your{" "}
         <a href="?tab=os" class="link link-primary">
           operating system
         </a>
         {selectedOs ? ` (${selectedOs.label})` : ""}.
         {!selectedOs && " With none picked, Auto shows everything and assumes nothing is set up."}
+      </p>
+      <p class="text-sm text-base-content/70">
+        A source is a place apps come from: a store like Flathub, or a distribution's own collection
+        of apps. Change a row to hide a source you don't want, or to tell Tuxery about a setup step
+        you've already done. Not sure what these are? See{" "}
+        <a href="/docs/formats/" class="link link-primary">
+          which format to choose
+        </a>
+        .
       </p>
       <div class="flex flex-col gap-8 mt-2">
         <InstallGroupList
@@ -506,7 +527,10 @@ const OsTileGrid = component$(() => {
       ))}
       <p class="text-sm text-base-content/70">
         Yours isn't listed?{" "}
-        <a href={requestAdditionUrl()} target="_blank" rel="noopener" class="link link-primary">
+        <a
+          href={feedbackUrl({ from: "/settings/?tab=os", kind: "idea", topic: "distribution" })}
+          class="link link-primary"
+        >
           Ask us to add it
         </a>
         . Until then, the closest one above usually works.

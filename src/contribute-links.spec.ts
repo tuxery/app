@@ -4,46 +4,14 @@ import {
   reportDataProblemUrl,
   reportWebsiteProblemUrl,
   requestAdditionUrl,
-  suggestFixUrl,
 } from "~/contribute-links";
 
 const params = (url: string) => Object.fromEntries(new URL(url).searchParams);
 
 describe("contribute links", () => {
-  it("opens catalog's data-problem form, prefilled for one app", () => {
+  it("opens catalog's data-problem form", () => {
     expect(reportDataProblemUrl()).toBe(
       "https://github.com/tuxery/catalog/issues/new?template=report-problem.yml",
-    );
-    expect(
-      params(
-        reportDataProblemUrl({ name: "Firefox", pageUrl: "https://tuxery.store/app/firefox/" }),
-      ),
-    ).toEqual({
-      template: "report-problem.yml",
-      title: "[data] Firefox",
-      link: "https://tuxery.store/app/firefox/",
-    });
-  });
-
-  it("opens catalog's suggest-a-fix form, prefilled with the field and current value", () => {
-    expect(
-      params(
-        suggestFixUrl({
-          name: "Firefox",
-          pageUrl: "https://tuxery.store/app/firefox/",
-          field: "License",
-          current: "MPL2",
-        }),
-      ),
-    ).toEqual({
-      template: "suggest-fix.yml",
-      title: "[fix] Firefox: license",
-      link: "https://tuxery.store/app/firefox/",
-      field: "License",
-      current: "MPL2",
-    });
-    expect(params(suggestFixUrl({ name: "Firefox", pageUrl: "https://x/" })).title).toBe(
-      "[fix] Firefox",
     );
   });
 

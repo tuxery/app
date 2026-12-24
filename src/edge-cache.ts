@@ -40,7 +40,7 @@ export const PAGE_QUERY_PARAMS: Readonly<Record<string, readonly string[]>> = {
     "type",
   ],
   "/claim/": ["app"],
-  "/feedback/": ["from"],
+  "/feedback/": ["from", "kind", "topic"],
   "/settings/": ["tab"],
 };
 

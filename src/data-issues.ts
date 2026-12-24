@@ -1,13 +1,14 @@
 // What we know is missing or imprecise on an app's page, as a short list
-// anyone can help fix — each entry links catalog's "Suggest a fix" form,
-// prefilled. Only gaps the data itself proves: a field that's absent, a
+// anyone can help fix — each entry links the feedback form, already told
+// what it is about (`FIX_TOPICS`). Only gaps the data itself proves: a field that's absent, a
 // license that isn't a precise SPDX id, sources that contradict each
 // other. Pure, unit-tested in data-issues.spec.ts.
 
 import type { CatalogApp } from "~/catalog-types";
+import type { FeedbackTopic } from "~/feedback";
 import { classifyLicense } from "~/license";
 
-/** Values of the "What could be better?" dropdown in catalog's `suggest-fix.yml`. */
+/** The part of the page an issue is about. */
 export type FixField =
   | "License"
   | "Name"
@@ -16,13 +17,23 @@ export type FixField =
   | "Icon or screenshots"
   | "Homepage or other links";
 
+/** The feedback form's topic for each field ("Help fix it" opens the form on it). */
+export const FIX_TOPICS: Record<FixField, FeedbackTopic> = {
+  License: "license",
+  Name: "name",
+  Description: "description",
+  Category: "category",
+  "Icon or screenshots": "icon",
+  "Homepage or other links": "links",
+};
+
 export interface DataIssue {
   id: string;
   field: FixField;
   title: string;
   /** Why it matters, or what would help. */
   detail: string;
-  /** What the page shows today, for the form's "What Tuxery shows today". */
+  /** What the page shows today. */
   current?: string;
 }
 
