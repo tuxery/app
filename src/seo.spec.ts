@@ -137,11 +137,13 @@ describe("socialMeta", () => {
 
   it("falls back to the site's description, and keeps a title that doesn't end with the site's name", () => {
     const tags = socialMeta({
-      title: "Tuxery — the unified Linux App Store",
+      title: "Tuxery — every Linux app and game, and how to install it",
       url: "https://tuxery.store/",
       metas: [],
     });
-    expect(content(tags, "og:title")).toBe("Tuxery — the unified Linux App Store");
+    expect(content(tags, "og:title")).toBe(
+      "Tuxery — every Linux app and game, and how to install it",
+    );
     expect(content(tags, "og:description")).toBe(DEFAULT_DESCRIPTION);
   });
 
