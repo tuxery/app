@@ -69,6 +69,13 @@
     },
   ],
   /**
+   * The background photo of the day (src/unsplash.ts), one for every isolate,
+   * so Unsplash is asked about once a day. Previews share it on purpose
+   * (repeated in their block below): they share the Unsplash quota too.
+   * `wrangler dev` uses a local copy, never this one.
+   */
+  "kv_namespaces": [{ "binding": "HERO_BACKGROUND_KV", "id": "acb86ab5973a4d839f5303882bf09329" }],
+  /**
    * Worker Previews — every pull request gets its own Preview of this same
    * Worker at <name>.preview.tuxery.store, and on workers.dev
    * (`preview_urls`) as long as the domain above isn't set up — `wrangler
@@ -83,6 +90,9 @@
    */
   "preview_urls": true,
   "previews": {
+    "kv_namespaces": [
+      { "binding": "HERO_BACKGROUND_KV", "id": "acb86ab5973a4d839f5303882bf09329" },
+    ],
     "observability": {
       "logs": {
         "enabled": true,
