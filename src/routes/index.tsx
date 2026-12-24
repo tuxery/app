@@ -332,7 +332,7 @@ export default component$(() => {
 });
 
 export const head: DocumentHead = {
-  title: "Tuxery — the unified Linux App Store",
+  title: "Tuxery — every Linux app and game, and how to install it",
   meta: [
     {
       name: "description",

@@ -120,14 +120,14 @@ publishes the app on that store. It doesn't mean anyone audited the code.
 
 Outside reviews of what a package's recipe does when it installs, shown
 in the install options as a line such as "1 check, no issue". Today that
-is [VAUR](https://vaur.butterfly.so)'s review of AUR recipes: language
-models read each recipe, and a person at VAUR confirms the verdict before
+is [VAUR](https://vaur.butterfly.so)'s review of AUR recipes: AI models
+read each recipe, and a person at VAUR confirms the result before
 publishing it.
 
 - **No issue**: the reviewer found nothing that stopped it publishing the
   recipe. Its severity (None, Low...) says how much it noticed anyway.
 - **Issue**: the reviewer refused to publish this recipe, and says why.
-  Not always dangerous: a recipe that no longer builds is refused too.
+  It isn't always dangerous: a recipe that no longer builds is refused too.
   The severity (Low, Medium, High, Critical) tells them apart.
 - **Human check pending**: the automated review is done, the person's
   isn't yet.
@@ -137,9 +137,9 @@ publishing it.
   itself moves on every day. If that other version had an issue, the line
   says so: it is likely to be there still.
 
-A check reads the recipe, not the program it downloads: it says nothing
-about the app's own code. No check shown means nobody reviewed that
-package, not that it is unsafe.
+A check reads the recipe, not the program it downloads, so it says
+nothing about the app's own code. When no check is shown, nobody reviewed
+that package. That doesn't mean it's unsafe.
 
 ### Official
 

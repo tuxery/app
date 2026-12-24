@@ -40,7 +40,7 @@ export const DEFAULT_SOCIAL_IMAGE = {
   path: "/og-image.jpg",
   width: 1200,
   height: 630,
-  alt: "Tuxery, the unified Linux app store",
+  alt: "Tuxery: every Linux app and game, and how to install it",
 } as const;
 
 /**
