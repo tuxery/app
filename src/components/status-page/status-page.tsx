@@ -1,5 +1,6 @@
 import { component$, Slot } from "@qwik.dev/core";
 import { LuSearch } from "@qwikest/icons/lucide";
+import { GUIDES_HREF } from "~/docs-nav";
 import { SEARCH_MIN_WORD_LENGTH } from "~/search-fts";
 
 /** The places a lost visitor most likely wanted: the same doors as the header. */
@@ -8,7 +9,7 @@ const WAYS_ON = [
   { href: "/apps/", label: "Apps" },
   { href: "/games/", label: "Games" },
   { href: "/categories/", label: "Categories" },
-  { href: "/docs/faq/", label: "Guides" },
+  { href: GUIDES_HREF, label: "Guides" },
 ];
 
 /**

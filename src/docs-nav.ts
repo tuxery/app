@@ -32,6 +32,8 @@ export const DOCS_SECTIONS: DocsSection[] = [
   {
     title: "Guides",
     pages: [
+      { href: "/docs/start/", title: "New to Linux? Start here", markdown: mdx("start") },
+      { href: "/docs/install/", title: "How to install an app", markdown: mdx("install") },
       { href: "/docs/faq/", title: "FAQ", markdown: mdx("faq") },
       { href: "/docs/formats/", title: "Which format to choose", markdown: mdx("formats") },
       { href: "/docs/rankings/", title: "How rankings work", markdown: mdx("rankings") },
@@ -76,7 +78,7 @@ export const DOCS_PAGES: DocsPage[] = DOCS_SECTIONS.flatMap((section) => section
  * its data, legal). Same section and sidebar behind both.
  */
 export const GUIDES_SECTION = "Guides";
-export const GUIDES_HREF = "/docs/faq/";
+export const GUIDES_HREF = "/docs/start/";
 
 /** Which header door a docs URL belongs to, `undefined` outside `/docs/`. */
 export function docsDoorOf(pathname: string): "guides" | "about" | undefined {

@@ -34,8 +34,9 @@ describe("docs nav", () => {
   it("links prev/next across section boundaries, none past either end", () => {
     expect(adjacentDocsPages("/docs/").prev).toBeUndefined();
     expect(adjacentDocsPages("/docs/").next?.href).toBe("/docs/status/");
-    // Changelog ends "About Tuxery", FAQ starts "Guides".
-    expect(adjacentDocsPages("/docs/changelog/").next?.href).toBe("/docs/faq/");
+    // Changelog ends "About Tuxery", the beginner's guide starts "Guides".
+    expect(adjacentDocsPages("/docs/changelog/").next?.href).toBe("/docs/start/");
+    expect(adjacentDocsPages("/docs/faq/").prev?.href).toBe("/docs/install/");
     expect(adjacentDocsPages(DOCS_PAGES.at(-1)?.href ?? "").next).toBeUndefined();
     expect(adjacentDocsPages("/elsewhere/")).toEqual({});
   });

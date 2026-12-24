@@ -1,6 +1,6 @@
 ---
 title: FAQ — Tuxery
-description: Common questions about Tuxery, such as missing apps, apps shown twice, versions that differ, ratings, updates, privacy and what to do if you make an app.
+description: Common questions about Tuxery, such as whether installing is safe, what to do when nothing happens, missing apps, versions that differ, ratings, privacy and what to do if you make an app.
 ---
 
 # FAQ
@@ -13,36 +13,37 @@ that provides the app: Flathub, the Snap Store, your system's software
 center or the developer's website. Tuxery doesn't host or install
 anything itself.
 
-## Why isn't my app listed?
+## Is it safe to install from here?
 
-Usually for one of these reasons:
+Tuxery installs nothing itself, so an app is as safe as the place you get
+it from. Tuxery doesn't test or audit apps. It shows you what is known
+about each install option:
 
-- It's only available somewhere Tuxery doesn't read yet. See the
-  [list of sources](/docs/sources/).
-- Tuxery took it for something that isn't an app. Libraries, fonts,
-  documentation, plugins and test packages are left out on purpose, and
-  the rules sometimes get it wrong.
-- It's on another app's page. Editions, other builds and add-ons are
-  shown on their main app's page, so search for the main app.
+- Your distribution's own packages are built and checked by the people
+  who maintain your distribution.
+- **Verified** means the store checked who publishes the app.
+- **Official build** means the app's own developers built it.
+- A **sandbox** (Flatpak, Snap) keeps the app apart from the rest of your
+  system.
 
-If it should be there, [tell us on GitHub](https://github.com/tuxery/catalog/issues/new)
-(you need a free account) or with the [feedback form](/feedback/) (no
-account needed). Give the app's name and where it can be installed from.
+Be more careful with the AUR, where nobody reviews the recipes, and with
+files downloaded from a website. If in doubt, choose an official build or
+your distribution's own package. The [glossary](/docs/glossary/#provenance)
+explains the badges, and [which format to choose](/docs/formats/)
+compares the options.
 
-## Two apps are shown as one, or one app shows up twice. How do I report it?
+## I clicked Install and nothing happened
 
-Use the report link on the app's page, or
-[tell us on GitHub](https://github.com/tuxery/catalog/issues/new) with the
-address of the page and what looks wrong. We fix it with a rule that a
-person reviews, so it stays fixed.
-[How sources are merged](/docs/merging/) explains why these mistakes
-happen.
+Not every system knows how to open your software center from a web page.
+Use the command or the store link shown in the same install option
+instead. [Nothing happened?](/docs/install/#nothing-happened) covers the
+other cases.
 
-## The category is wrong. Can I fix it?
+## How do I update or remove an app?
 
-Yes, report it the same way. A category comes from the app's own details
-when it has some. Otherwise Tuxery works it out with rules and AI, which
-can be wrong. More in the [data philosophy](/docs/philosophy/).
+From your software center, like any other app on your system. Tuxery
+isn't involved once the app is installed. See
+[updating and removing an app](/docs/install/#updating-and-removing-an-app).
 
 ## Why do versions differ between sources?
 
@@ -66,28 +67,6 @@ By figures the sources publish. Nobody can pay to appear in a list.
 [How rankings work](/docs/rankings/) has the details, and explains why an
 app might not be trending.
 
-## How often is the data updated?
-
-Every week. The date of the data you're looking at is on the
-[Status](/docs/status/) page.
-
-## I'm the developer of an app. How do I fix its page?
-
-Most of what Tuxery shows comes from the details your app publishes about
-itself in its AppStream file: name, description, screenshots, categories,
-license, release dates. Fix it there and it's fixed on Flathub, in
-software centers and, at the next weekly update, on Tuxery. For anything
-else (a wrong merge, a missing source, an edition shown the wrong way),
-[tell us on GitHub](https://github.com/tuxery/catalog/issues/new). A way
-to claim your app's page is planned: see [claim](/claim/).
-
-## Can I submit an app or game?
-
-Not through the site yet. A submission form is planned. For now,
-[tell us on GitHub](https://github.com/tuxery/catalog/issues/new). The
-best way in the long run is to get the app into a source Tuxery reads,
-such as Flathub, a distribution or the AUR.
-
 ## Does Tuxery track me?
 
 No. Tuxery has no analytics, no ads and no accounts. Your settings
@@ -95,6 +74,54 @@ No. Tuxery has no analytics, no ads and no accounts. Your settings
 browser and aren't sent anywhere. Like any website, the server that hosts
 it (Cloudflare) keeps technical request logs, for at most 7 days. The
 [privacy policy](/docs/legal/#privacy) has the details.
+
+## Is Tuxery free? Who is behind it? How do I contact you?
+
+Tuxery is free to use, with no ads and no account, and nobody can pay to
+appear in it. Its code is open source, under the
+[AGPL-3.0-or-later](/docs/license/) license.
+
+It's published by a private individual and not by a company. The
+[legal notice](/docs/legal/) has the details.
+
+To reach us, use the [feedback form](/feedback/) (no account needed) or
+write to [info@tuxery.store](mailto:info@tuxery.store).
+
+## Why isn't my app listed?
+
+Usually for one of these reasons:
+
+- It's only available somewhere Tuxery doesn't read yet. See the
+  [list of sources](/docs/sources/).
+- Tuxery took it for something that isn't an app. Libraries, fonts,
+  documentation, plugins and test packages are left out on purpose, and
+  the rules sometimes get it wrong.
+- It's on another app's page. Editions, other builds and add-ons are
+  shown on their main app's page, so search for the main app.
+
+If it should be there, [tell us on GitHub](https://github.com/tuxery/catalog/issues/new)
+(you need a free account) or with the [feedback form](/feedback/?kind=idea&topic=app) (no
+account needed). Give the app's name and where it can be installed from.
+
+## Two apps are shown as one, or one app shows up twice. How do I report it?
+
+Use the report link on the app's page, or
+[tell us on GitHub](https://github.com/tuxery/catalog/issues/new) with the
+address of the page and what looks wrong. We fix it with a rule that a
+person reviews, so it stays fixed.
+[How sources are merged](/docs/merging/) explains why these mistakes
+happen.
+
+## The category is wrong. Can I fix it?
+
+Yes, report it the same way. A category comes from the app's own details
+when it has some. Otherwise Tuxery works it out with rules and AI, which
+can be wrong. More in the [data philosophy](/docs/philosophy/).
+
+## How often is the data updated?
+
+Every week. The date of the data you're looking at is on the
+[Status](/docs/status/) page.
 
 ## Where does the data come from?
 
@@ -113,12 +140,6 @@ make your apps complete on Tuxery and lighten the load on your servers.
 You'd be very welcome:
 [get in touch](https://github.com/tuxery/catalog/issues/new).
 
-## Can I reuse Tuxery's data?
-
-Almost all of it, and the code that gathers it is open source. A few
-sources can't be passed on: [open data](/docs/open-data/) names them and
-says why.
-
 ## Does Tuxery use AI?
 
 Yes, in two places, and a person checks the result:
@@ -132,6 +153,29 @@ Yes, in two places, and a person checks the result:
 
 AI doesn't write the descriptions, screenshots or ratings you see. Those
 come from the sources.
+
+## Can I reuse Tuxery's data?
+
+Almost all of it, and the code that gathers it is open source. A few
+sources can't be passed on: [open data](/docs/open-data/) names them and
+says why.
+
+## I'm the developer of an app. How do I fix its page?
+
+Most of what Tuxery shows comes from the details your app publishes about
+itself in its AppStream file: name, description, screenshots, categories,
+license, release dates. Fix it there and it's fixed on Flathub, in
+software centers and, at the next weekly update, on Tuxery. For anything
+else (a wrong merge, a missing source, an edition shown the wrong way),
+[tell us on GitHub](https://github.com/tuxery/catalog/issues/new). A way
+to claim your app's page is planned: see [claim](/claim/).
+
+## Can I submit an app or game?
+
+Not through the site yet. A submission form is planned. For now,
+[tell us on GitHub](https://github.com/tuxery/catalog/issues/new). The
+best way in the long run is to get the app into a source Tuxery reads,
+such as Flathub, a distribution or the AUR.
 
 ## How can I help?
 

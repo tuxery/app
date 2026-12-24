@@ -27,7 +27,7 @@ test("the header's Guides and About entries lead into the docs, each highlighted
   await page.goto("/");
   const header = page.getByRole("banner");
   await header.getByRole("link", { name: "Guides" }).click();
-  await expect(page).toHaveURL(/\/docs\/faq\/$/);
+  await expect(page).toHaveURL(/\/docs\/start\/$/);
   await expect(header.getByRole("link", { name: "Guides" })).toHaveAttribute(
     "aria-current",
     "true",
