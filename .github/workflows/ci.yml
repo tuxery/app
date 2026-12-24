@@ -87,8 +87,8 @@ jobs:
   #
   # Deliberately no UNSPLASH_ACCESS_KEY here, unlike local `pnpm serve`'s
   # .dev.vars: the test only cares about catalog data, and every run spins
-  # up a fresh `wrangler dev` — getHeroBackgroundPhoto()'s in-process cache
-  # (unsplash.ts) never survives between runs, so a real key here would
+  # up a fresh `wrangler dev` — getHeroBackgroundPhoto()'s stored photo
+  # (unsplash.ts, a local KV there) never survives between runs, so a real key here would
   # mean burning one real Unsplash API call per CI run against the same
   # 50-req/hour demo-tier quota production shares with real visitors.
   # unsplash.ts already degrades to no background with no key set — that's

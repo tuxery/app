@@ -112,7 +112,11 @@ export const useCatalogUnavailable = routeLoader$(({ sharedMap }) =>
 // credit without a second fetch: Qwik Router resolves one loader instance
 // per request however many components call it.
 export const useHeroBackground = routeLoader$(async (requestEvent) => {
-  return getHeroBackgroundPhoto(resolveServerEnv(requestEvent.platform));
+  // No `platform.ctx` in `pnpm dev`: background work just runs on there.
+  const ctx = requestEvent.platform?.ctx;
+  return getHeroBackgroundPhoto(resolveServerEnv(requestEvent.platform), (work) =>
+    ctx?.waitUntil(work),
+  );
 });
 
 // The footer's "Catalog · Sources" versions (`~/build-info`). Skipped, not
@@ -140,8 +144,8 @@ const NAV_LINKS = [
 export default component$(() => {
   const settings = useProvideSettings();
   // The first photo, kept for the whole visit: the loader runs again on every
-  // client-side navigation, and each Worker isolate caches its own random
-  // photo, so the background could swap from one page to the next.
+  // client-side navigation, so the background could swap from one page to
+  // the next when the photo of the day changes.
   const bg = useSignal(useHeroBackground().value).value;
   const navigate = useNavigate();
 

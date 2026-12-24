@@ -25,6 +25,7 @@ export type ServerEnv = Partial<
     | "TURSO_DB_URL"
     | "TURSO_DB_AUTH_TOKEN"
     | "UNSPLASH_ACCESS_KEY"
+    | "HERO_BACKGROUND_KV"
     | "FEEDBACK_GITHUB_TOKEN"
     | "TURNSTILE_SITE_KEY"
     | "TURNSTILE_SECRET_KEY"
