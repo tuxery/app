@@ -44,10 +44,21 @@ async function isolate() {
   const pending: Promise<unknown>[] = [];
   return {
     get: (env: ServerEnv) => getHeroBackgroundPhoto(env, (work) => void pending.push(work)),
-    settle: async () => {
-      while (pending.length > 0) await pending.shift();
+    /** Waits for the background work, and for what that work started itself. */
+    settle: async function settle(): Promise<void> {
+      if (pending.length === 0) return;
+      await Promise.all(pending.splice(0));
+      await settle();
     },
   };
+}
+
+/** One page served by a new isolate, background work included: its photographer. */
+async function visitColdIsolate(kv: ReturnType<typeof fakeKv>) {
+  const { get, settle } = await isolate();
+  const photo = await get(envWith(kv));
+  await settle();
+  return photo?.photographerName;
 }
 
 const fetchMock = vi.fn<(url: string | URL | Request) => Promise<Response>>();
@@ -74,11 +85,9 @@ describe("getHeroBackgroundPhoto", () => {
   it("asks Unsplash once for every isolate", async () => {
     answer("a");
     const kv = fakeKv();
-    for (let i = 0; i < 3; i++) {
-      const { get, settle } = await isolate();
-      expect((await get(envWith(kv)))?.photographerName).toBe("a");
-      await settle();
-    }
+    expect(await visitColdIsolate(kv)).toBe("a");
+    expect(await visitColdIsolate(kv)).toBe("a");
+    expect(await visitColdIsolate(kv)).toBe("a");
     expect(randomCalls()).toBe(1);
   });
 
@@ -107,11 +116,9 @@ describe("getHeroBackgroundPhoto", () => {
   it("keeps the last photo when Unsplash refuses, and tells every isolate to wait", async () => {
     refuse();
     const kv = fakeKv({ photo: stored("old"), refreshAt: START - 1 });
-    for (let i = 0; i < 3; i++) {
-      const { get, settle } = await isolate();
-      expect((await get(envWith(kv)))?.photographerName).toBe("old");
-      await settle();
-    }
+    expect(await visitColdIsolate(kv)).toBe("old");
+    expect(await visitColdIsolate(kv)).toBe("old");
+    expect(await visitColdIsolate(kv)).toBe("old");
     expect(randomCalls()).toBe(1);
     expect(kv.value()).toEqual({ photo: stored("old"), refreshAt: START + HOUR / 2 });
   });
