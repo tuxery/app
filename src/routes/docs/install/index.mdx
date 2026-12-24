@@ -1,0 +1,89 @@
+---
+title: How to install an app — Tuxery
+description: Installing an app from a Tuxery page, step by step. What each install option does, how to use a terminal, and what to do when nothing happens.
+---
+
+# How to install an app
+
+Tuxery doesn't install anything itself. It shows you the ways to get an
+app and sends you to the place that provides it. Here is how that goes.
+
+## Step by step
+
+1. **Tell Tuxery which Linux you use.** Pick it once in the
+   [settings](/settings/?tab=os). Not sure which one you have? See
+   [which Linux do I have?](/docs/start/#which-linux-do-i-have)
+2. **Open the app's page** and click **Install**. A panel opens with the
+   install options, grouped by where the app comes from: your
+   distribution, Flatpak, Snap and so on.
+3. **Use the option marked "Recommended for" your system.** It's listed
+   first and already open. To compare the others, read
+   [which format to choose](/docs/formats/).
+4. **Use the button or the command** shown there. The next section says
+   what each one does.
+
+## What each option does
+
+- **Open in your software center**: your
+  [software center](/docs/start/#what-is-a-software-center) opens on the
+  app's page. Click its Install button, and type your password if it asks.
+- **Download**: for an AppImage, which is a single file. Once it's
+  downloaded, allow it to run (right-click the file, then Properties, then
+  Permissions) and double-click it. There's nothing else to install.
+- **Get it from the website**: the store's or the publisher's page opens.
+  Follow the instructions there. Some stores sell what they offer and ask
+  you to create an account.
+- **A command**: a line of text to paste in a terminal. See
+  [using a terminal](#using-a-terminal).
+- **Do this once first**: some stores need a short setup the first time
+  you use them. Do it, then click "I've already done this" so Tuxery stops
+  showing it.
+
+## Using a terminal
+
+A terminal is a window where you type commands. It can look intimidating,
+but here you only paste one line.
+
+1. Open it. Look for **Terminal** (or **Konsole**) in your app menu. On
+   many systems, Ctrl+Alt+T opens it too.
+2. On Tuxery, click **Copy** next to the command.
+3. Paste it in the terminal with **Ctrl+Shift+V** (Ctrl+V usually doesn't
+   work there), or right-click and choose Paste.
+4. Press Enter.
+
+If the command starts with `sudo`, the terminal asks for your password.
+On most systems nothing shows while you type it, not even dots. That's
+normal: type it and press Enter.
+
+A command can change your system, so only paste commands from a place you
+trust.
+
+## Nothing happened?
+
+- **The button didn't open anything.** Not every system knows how to open
+  these links. Use the command shown under the button, or the "View on…"
+  link to the store's page.
+- **Flatpak or Snap isn't set up.** Look for the "Do this once first" step
+  in the install option, and do it before trying again.
+- **The terminal says it can't find the app or the command.** The option
+  may be for another distribution. Check the system chosen in the
+  [settings](/settings/?tab=os).
+
+Still stuck? [Tell us](/feedback/?kind=data&topic=install) which app and which option, and we'll
+look into it.
+
+## Updating and removing an app
+
+Apps installed from your software center, or with a command for your
+distribution, Flatpak or Snap, update with the rest of your system. Your
+software center has an Updates page for that.
+
+To remove one, open your software center, find the app in the list of
+installed apps and click Remove or Uninstall.
+
+An AppImage is different: nothing was installed, so you remove it by
+deleting the file. To update it, download the new version, unless a
+helper tool does it for you.
+
+For an app that came from its publisher's website, follow the
+instructions on that website.

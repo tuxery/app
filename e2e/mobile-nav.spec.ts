@@ -11,7 +11,7 @@ const DESTINATIONS = [
   { label: "Apps", url: /\/apps\/?$/, heading: "Apps" },
   { label: "Games", url: /\/games\/?$/, heading: "Games" },
   { label: "Categories", url: /\/categories\/?$/, heading: "Categories" },
-  { label: "Guides", url: /\/docs\/faq\/?$/, heading: "FAQ" },
+  { label: "Guides", url: /\/docs\/start\/?$/, heading: "New to Linux? Start here" },
   { label: "About", url: /\/docs\/?$/, heading: "About Tuxery" },
 ] as const;
 

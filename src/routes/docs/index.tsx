@@ -56,7 +56,15 @@ export default component$(() => {
         <h2 class="text-lg font-semibold mb-2">Where to go next</h2>
         <ul class="list-disc list-inside text-base-content/80 flex flex-col gap-1">
           <li>
-            New to Linux apps? Read{" "}
+            New to Linux?{" "}
+            <a href="/docs/start/" class="link link-primary">
+              Start here
+            </a>
+            , then see{" "}
+            <a href="/docs/install/" class="link link-primary">
+              how to install an app
+            </a>
+            ,{" "}
             <a href="/docs/formats/" class="link link-primary">
               which format to choose
             </a>{" "}
