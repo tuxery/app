@@ -10,6 +10,7 @@
 // that merely stopped building there — so a problem always comes with its
 // severity and the checker's own findings.
 
+import { unique } from "helpers4/array";
 import type { PackageCheck, PackageCheckerId } from "~/catalog-types";
 
 /**
@@ -52,22 +53,50 @@ export function checkState(check: PackageCheck, listedVersion: string | undefine
 const SEVERITY_ORDER: Severity[] = ["Unscored", "None", "Low", "Medium", "High", "Critical"];
 
 export interface ChecksSummary {
-  /** The line shown closed: "1 check, no issue", "2 checks, 1 issue (Medium)". */
+  /** The line shown closed: "1 check, no issue", "2 checks, 1 issue (Medium)", "Not reviewed for this version". */
   text: string;
-  /** The worst state, for the summary's icon and color. */
+  /** The summary's icon and color: the worst state among the checks that cover this version. */
   state: CheckState;
-  /** Whether the worst issue is Medium or above. */
+  /** Whether the issue it names is Medium or above. */
   severe: boolean;
+  /** Whether the list starts open: only when an issue is named. */
+  open: boolean;
 }
 
+/**
+ * The summary line. Only checks of the listed version count: a review of
+ * another version says nothing about this one (the AUR moves on daily), so
+ * when none covers it the line says so instead of "1 check". An issue the
+ * checker found in that other version is still named — it's likely to be
+ * there still.
+ */
 export function summarizeChecks(
   checks: PackageCheck[],
   listedVersion: string | undefined,
 ): ChecksSummary | undefined {
   if (checks.length === 0) return undefined;
-  const count = `${checks.length} ${checks.length === 1 ? "check" : "checks"}`;
   const states = checks.map((check) => checkState(check, listedVersion));
-  const issues = checks.filter((_, i) => states[i] === "issue");
+  const current = checks.filter((_, i) => states[i] !== "other-version");
+  if (current.length === 0) {
+    const flagged = checks.filter((check) => check.status === "unsafe");
+    if (flagged.length === 0)
+      return {
+        text: "Not reviewed for this version",
+        state: "other-version",
+        severe: false,
+        open: false,
+      };
+    const versions = unique(flagged.map((check) => check.version).filter(Boolean)).join(", ");
+    return {
+      text: `Not reviewed for this version · issue found in ${versions}`,
+      state: "issue",
+      severe: flagged.some((check) => isSevere(check.score)),
+      open: true,
+    };
+  }
+  const count = `${current.length} ${current.length === 1 ? "check" : "checks"}`;
+  const currentStates = current.map((check) => checkState(check, listedVersion));
+  const issues = current.filter((_, i) => currentStates[i] === "issue");
   if (issues.length > 0) {
     const worst = issues
       .map((check) => severityOf(check.score))
@@ -77,11 +106,10 @@ export function summarizeChecks(
       text: `${count}, ${label} (${worst})`,
       state: "issue",
       severe: issues.some((check) => isSevere(check.score)),
+      open: true,
     };
   }
-  if (states.includes("pending"))
-    return { text: `${count}, human review pending`, state: "pending", severe: false };
-  if (states.every((state) => state === "other-version"))
-    return { text: `${count}, for another version`, state: "other-version", severe: false };
-  return { text: `${count}, no issue`, state: "ok", severe: false };
+  if (currentStates.includes("pending"))
+    return { text: `${count}, human review pending`, state: "pending", severe: false, open: false };
+  return { text: `${count}, no issue`, state: "ok", severe: false, open: false };
 }

@@ -124,9 +124,11 @@ publishing it.
   The severity (Low, Medium, High, Critical) tells them apart.
 - **Human check pending**: the automated review is done, the person's
   isn't yet.
-- **Reviewed another version**: the review covers an older or newer
-  version than the one listed. VAUR reviews each update by hand, so it can
-  be up to a day behind the AUR.
+- **Not reviewed for this version**: the only review covers an older or
+  newer version than the one listed, so it doesn't count as a check. VAUR
+  reviews each update by hand and can be up to a day behind the AUR, which
+  itself moves on every day. If that other version had an issue, the line
+  says so: it is likely to be there still.
 
 A check reads the recipe, not the program it downloads: it says nothing
 about the app's own code. No check shown means nobody reviewed that
