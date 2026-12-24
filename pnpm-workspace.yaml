@@ -19,7 +19,10 @@ minimumReleaseAgeExclude:
 #   forcing a patched version is safe.
 # - brace-expansion@1 (via glob@7 > minimatch@3, under vite's stylus peer;
 #   GHSA-qhr7-859c-m2p7/GHSA-6j4f-fj2g-mc7p) and probe-image-size (via
-#   vite's less peer; GHSA-gjj5-9665-rwrc).
+#   vite's less peer; GHSA-gjj5-9665-rwrc/GHSA-gvwc-5hr5-44p8).
+# - domutils >=4.0.3 (CPU exhaustion on nested documents,
+#   GHSA-42h4-gpjh-8xhf), no fix on 3.x: css-select (via
+#   @qwik.dev/router > svgo, build time only) asks for ^3.
 # - source-map-js >=1.2.2 (event-loop DoS, GHSA-68fv-2mgg-jv7q): css-tree@2
 #   (via @qwik.dev/router > svgo > csso) still allows ^1.0.1.
 # - shell-quote >=1.11.0 (quote() command injection): launch-editor (a
@@ -48,7 +51,8 @@ overrides:
   "@builder.io/qwik": "npm:@qwik.dev/core@2.0.0-rc.6"
   sharp: ">=0.35.5"
   brace-expansion@1: "^1.1.20"
-  probe-image-size: ">=7.3.1"
+  probe-image-size: ">=7.4.1"
+  domutils: "^4.0.3"
   source-map-js: ">=1.2.2"
   shell-quote: ">=1.11.0"
   zod: "^4.6.6"
