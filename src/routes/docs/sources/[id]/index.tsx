@@ -88,7 +88,7 @@ const TermsRecord = component$<{ id: string; record: SourceTermsRecord; titled: 
                 {evidence.url}
               </a>
               <span class="text-base-content/70">
-                {evidence.read ? "" : "Not read (blocked or missing): "}
+                {evidence.read ? "" : "We couldn't read this page (blocked or missing): "}
                 {evidence.finding}
               </span>
             </li>
@@ -129,7 +129,7 @@ export default component$(() => {
         <h1 class="text-3xl font-bold mb-2">{SOURCE_LABELS[id]}</h1>
         <p class="text-base-content/70">
           How Tuxery reads {SOURCE_LABELS[id]}, what it gets from it, where that data is kept, and
-          the source's terms as we apply them.
+          how we follow the source's terms.
         </p>
         <div class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-sm">
           <a href={`/browse/?source=${encodeURIComponent(id)}`} class="link link-primary">
@@ -166,7 +166,7 @@ export default component$(() => {
             ))}
           </ul>
           <p class="text-sm text-base-content/70 mt-3 flex flex-wrap items-center gap-2">
-            What our use rests on:{" "}
+            Permission:{" "}
             <span class={["badge badge-sm", PERMISSION_CLASS[row.permission]]}>
               {PERMISSIONS[row.permission]}
             </span>
@@ -199,14 +199,14 @@ export default component$(() => {
         <div>
           <h2 class="text-lg font-semibold mb-1">Its terms, as we apply them</h2>
           <p class="text-sm text-base-content/70">
-            {checkedOn ? `Checked on ${checkedOn}, updated as answers come in. ` : ""}
-            Our own reading, not legal advice and not the source's word: the terms we follow, as we
-            understand them. Tuxery's AGPL license covers our code, not the source's data.
+            {checkedOn ? `Checked on ${checkedOn}, and updated as answers come in. ` : ""}
+            This is how we understand the terms we follow. It isn't legal advice, and it isn't the
+            source's own statement. Tuxery's AGPL license covers our code, not the source's data.
           </p>
         </div>
         {records.length === 0 ? (
           <p class="text-sm text-base-content/70">
-            Not available right now: the record comes with each catalog publish.
+            Not available right now. This record is published with each catalog update.
           </p>
         ) : (
           records.map(({ id: recordId, record }) => (
@@ -217,7 +217,7 @@ export default component$(() => {
       </section>
 
       <div class="border border-base-300 rounded-box p-6 text-sm text-base-content/70">
-        Maintain this source and want something changed, corrected or removed? See{" "}
+        Do you maintain this source and want something changed, corrected or removed? See{" "}
         <a href="/docs/contribute/" class="link link-primary">
           How to contribute
         </a>
@@ -225,7 +225,7 @@ export default component$(() => {
         <a href="https://github.com/tuxery/catalog/issues" class="link link-primary">
           tuxery/catalog
         </a>
-        : we answer, and remove a source's data on request.
+        . We answer, and we remove a source's data on request.
       </div>
     </div>
   );
@@ -240,7 +240,7 @@ export const head: DocumentHead = ({ resolveValue }) => {
       ? [
           {
             name: "description",
-            content: `How Tuxery reads ${label}, what it gets from it, where that data is kept, and its terms as we apply them.`,
+            content: `How Tuxery reads ${label}, what it gets from it, where that data is kept, and how we follow its terms.`,
           },
         ]
       : [],

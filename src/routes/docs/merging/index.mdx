@@ -1,127 +1,138 @@
 ---
 title: How sources are merged — Tuxery
-description: How Tuxery turns 600,000+ packages from about thirty sources into one card per app — fetching, filtering, matching, enriching — with real examples and known limits.
+description: How Tuxery turns 600,000+ packages from about thirty sources into one card per app, step by step, with examples and known limits.
 ---
 
 import { MergePipeline } from "../../../components/merge-pipeline/merge-pipeline";
 
 # How sources are merged
 
-Firefox is packaged by Flathub, the Snap Store, Debian, Ubuntu, Fedora,
-Arch, the AUR, Nixpkgs and a dozen more — plus its beta, nightly and
-ESR builds, and hundreds of extensions and language packs. On Tuxery it
-is one card. Here is how.
+Firefox is offered by Flathub, the Snap Store, Debian, Ubuntu, Fedora,
+Arch, the AUR, Nixpkgs and a dozen more. Add its Beta, Nightly and ESR
+releases, and hundreds of extensions and language packs. On Tuxery it's
+one card.
+
+In short: every week we read each source's list, drop what isn't an app,
+group what is the same app, and fill in each app's details. The five
+steps below give the exact rules.
 
 <MergePipeline />
 
 ## 1. Fetch
 
-About thirty sources are read on a weekly schedule: universal stores
-(Flathub, the Snap Store, the AppImage feed), the package repositories of
-some twenty distributions, game storefronts (GOG, Lutris), vendors' own
-repositories (Chrome, VS Code, Brave...) and GitHub releases. A few more
-sources don't list apps but add details to them: the AppStream metadata
-distributions publish, GNOME's rating service and Flathub's download
-statistics. Each source is read the way its own tools read it — the same
-index file `apt` or `dnf` downloads, the same feed a store's client uses.
-The full list is on the [sources](/docs/sources/) page.
+About thirty sources are read once a week: stores that work on any
+distribution (Flathub, the Snap Store, the AppImage feed), the package
+lists of some twenty distributions, game stores (GOG, Lutris), software
+publishers' own repositories (Chrome, VS Code, Brave...) and GitHub
+releases. A few more sources list no apps but add details to them: the
+AppStream files distributions publish (icons, screenshots and
+descriptions made for software centers), GNOME's rating service and
+Flathub's download statistics. Each source is read the way its own tools
+read it: the same index file `apt` or `dnf` downloads, the same feed a
+store's app uses. The full list is on the [sources](/docs/sources/) page.
 
-That is more than 600,000 packages. Most of them are not apps.
+That makes more than 600,000 packages, and most of them aren't apps.
 
 ## 2. Filter
 
-Distributions package everything a system needs: libraries, development
-headers, documentation, fonts, language modules, kernel drivers. The
-filter drops those, using what each source says about its packages (a
-Debian `Section: libs`, an openSUSE `System/Libraries` group, a Gentoo
-category) and naming conventions (`lib*`, `-dev`, `-doc`, `-dkms`).
+Distributions package everything a system needs, not only apps: shared
+code (libraries), files for developers, documentation, fonts, language
+modules, hardware drivers. The filter drops those. It uses what each
+source says about its packages (a Debian `Section: libs`, an openSUSE
+`System/Libraries` group, a Gentoo category) and how packages are named
+(`lib*`, `-dev`, `-doc`, `-dkms`).
 
-Each rule is checked against real data before it is used, because
-patterns lie: `lib*` would drop LibreOffice, and Debian's `python`
-section is full of real tools. Exceptions are kept by name, each with its
-reason. On Debian, Fedora and Ubuntu the filter removes about half the
-packages; on Nixpkgs, 80%.
+Each rule is tested on the data before we use it, because name patterns
+catch too much: `lib*` would drop LibreOffice, and Debian's `python`
+section holds plenty of tools people use. Exceptions are listed by name,
+each with its reason. The filter removes about half the packages on
+Debian, Fedora and Ubuntu, and 80% on Nixpkgs.
 
 ## 3. Match
 
 What remains is grouped into apps, from the strongest evidence to the
 weakest:
 
-- **Hand-reviewed decisions** — forced merges and forbidden ones, each
-  with its reason.
-- **Shared identifiers** — the same Flatpak or AppStream id, or a package
-  that declares itself a drop-in build of another (an AUR `firefox-bin`
-  that `provides` and `conflicts` with `firefox`, and whose description is
-  about Firefox).
-- **The same name**, normalized, except generic names (Calculator,
-  Weather, Notes, Clock...), which unrelated programs share.
+- **Decisions reviewed by hand**: merges we force and merges we forbid,
+  each with its reason.
+- **Shared identifiers**: the same Flatpak or AppStream id, or a package
+  that declares it stands in for another (the AUR's `firefox-bin`
+  `provides` and `conflicts` with `firefox`, and its description is about
+  Firefox).
+- **The same name**, once differences in spelling are evened out. Generic
+  names (Calculator, Weather, Notes, Clock...) are left out, because
+  unrelated programs share them.
 
-There is no fuzzy matching: two packages with similar names and no shared
-signal stay separate. Missing a merge is better than inventing one.
+Names that only look alike don't count: two packages with similar names
+and nothing else in common stay separate. We'd rather miss a merge than
+make a wrong one.
 
-Builds of the same app are then sorted into [editions, versions and other
+The packages of one app are then sorted into [editions, versions and other
 builds](/docs/glossary/#apps-and-their-variants), and add-ons are attached
-to their app through what they declare (an AppStream `<extends>`, a
-`firefox-extension-` prefix on an existing app's name).
+to their app through what they declare (an AppStream `<extends>` line, or
+a `firefox-extension-` prefix on an existing app's name).
 
 ## 4. Enrich
 
 Each app gets its details from the best source that has them:
 descriptions, screenshots, icons, licenses and categories from AppStream
-metadata first, then stores, then package indexes. Ratings are combined
-across sources; popularity figures come from the sources that publish
-them.
+files first, then stores, then package lists. Ratings are combined across
+sources. Popularity figures come from the sources that publish them.
 
-**This is the step where an AI is called.** Apps that no source
-categorizes go first through keyword rules; those still left go to a
-language model, which says whether each is an app, a game, a library or
-something else, and suggests a category, from its name and description.
-It never writes the text you read and never overrides a category a source
-gives. Every verdict records its model and its confidence, and only a
-high-confidence "library" or "other" removes a package. The constraints are
-in the [data philosophy](/docs/philosophy/#where-language-models-help).
+**This is the step where AI comes in.** Apps that no source categorizes
+first go through keyword rules. Those still left go to an AI model, which
+reads the name and description, says whether it's an app, a game, a
+library or something else, and suggests a category. The model doesn't
+write any text you read, and it doesn't override a category a source
+gives. Each answer is saved with its model and its confidence, and a
+package is only removed when the model is highly confident it's a library
+or "other". The full rules are in the
+[data philosophy](/docs/philosophy/#where-ai-helps).
 
-Which packages are the same app (step 3) stays with rules and people: an
-AI may give a first opinion on a merge flagged as suspect, next to the
-reviewers' own, but never merges or splits anything on its own.
+Deciding which packages are the same app (step 3) stays with rules and
+people. When a merge is flagged as doubtful, an AI model may give a first
+opinion next to the reviewers' own, but it can't merge or split anything
+by itself.
 
 ## 5. Publish
 
-The result — about 100,000 apps — is written to the database the site
-reads, along with precomputed lists (trending, new, per category) so
-pages stay fast.
+The result, about 100,000 apps, is written to the database the site
+reads, along with ready-made lists (trending, new, per category) so pages
+load fast.
 
 ## Examples
 
-- **Firefox**: 61 search results before editions and add-ons existed,
-  one card now. The AUR's `firefox-bin`, `-vaapi` and `-pure` became other
-  builds; Firefox ESR and Developer Edition, editions; Beta and Nightly,
-  versions; 609 extensions, language packs and helpers, add-ons.
+- **Firefox** was 61 search results before editions and add-ons existed,
+  and is one card now. The AUR's `firefox-bin`, `-vaapi` and `-pure`
+  became other builds. Firefox ESR and Developer Edition became editions,
+  Beta and Nightly became versions, and 609 extensions, language packs
+  and helpers became add-ons.
 - **GNOME Calendar** is `org.gnome.Calendar` on Flathub and
   `gnome-calendar` on Debian and Fedora. The distributions' own AppStream
   files say that their `gnome-calendar` package is the app
-  `org.gnome.Calendar`, so all three land on one card — and Debian's
-  version is still shown as Debian's.
-- **Zen Browser** shows both failure modes. Flathub calls it "Zen", and an
-  unrelated AUR package is literally named `zen`: they were merged by
-  name until "zen" joined the generic-name blocklist. The real Zen
+  `org.gnome.Calendar`, so all three land on one card. Debian's version
+  is still shown as Debian's.
+- **Zen Browser** shows both ways a merge can go wrong. Flathub calls it
+  "Zen", and an unrelated AUR package is named `zen`: the two were merged
+  by name until "zen" joined the list of generic names. The Zen Browser
   packages on the AUR (`zen-browser`) share no identifier with Flathub's,
-  so a hand-reviewed rule joins them.
+  so a rule reviewed by hand joins them.
 
 ## Known limits
 
-- **Some merges are missed.** Two packagings with no shared identifier and
-  different names stay two cards, until someone adds a rule.
-- **Some sources are partial.** The Snap Store has no full listing to
-  download; the AppImage feed only lists what its community submits;
-  some sources are fetched from their rolling branch only. Planned
-  fixes are on the [roadmap](/docs/roadmap/).
-- **Categories are uneven.** Apps from the big stores have upstream
-  categories; the long tail relies on rules and language models, and
-  some apps are still "To Classify".
-- **Versions differ between sources** — on purpose: each source's version
-  is what you'll actually get from it.
+- Some merges are missed. Two packages of the same app with different
+  names and no shared identifier stay two cards until someone adds a
+  rule.
+- Some sources are incomplete. The Snap Store has no full list to
+  download, the AppImage feed only lists what its community submits, and
+  some sources are fetched from their rolling branch only. Planned fixes
+  are on the [roadmap](/docs/roadmap/).
+- Categories are uneven. Apps from the big stores come with categories.
+  Lesser-known ones rely on rules and AI models, and some are still
+  "To Classify".
+- Versions differ between sources, on purpose: each source's version is
+  the one you'd get from it.
 
-Spotted a wrong merge or a missing one?
-[Report it](https://github.com/tuxery/catalog/issues/new) with the app's
-address on Tuxery.
+Found a wrong merge, or two cards that should be one?
+[Report it](https://github.com/tuxery/catalog/issues/new) with the
+address of the app's page on Tuxery.

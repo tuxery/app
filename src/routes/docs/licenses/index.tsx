@@ -21,10 +21,10 @@ const SERVICES = [
   },
   {
     name: "GitHub",
-    role: "code, issues, CI and the source caches",
+    role: "code, issues, automated checks and the saved copy of each source",
     url: "https://github.com/tuxery",
   },
-  { name: "Unsplash", role: "the header's background photos", url: "https://unsplash.com" },
+  { name: "Unsplash", role: "the background photos", url: "https://unsplash.com" },
 ];
 
 export default component$(() => {
@@ -33,9 +33,10 @@ export default component$(() => {
       <div>
         <h1 class="text-3xl font-bold mb-2">Third-party licenses</h1>
         <p class="text-base-content/70">
-          The open source software Tuxery is built with — this website, the data pipeline behind it,
-          and the tools used to develop both — with each project's license. Only direct dependencies
-          are listed; theirs come with their own license files. Tuxery's own license is on the{" "}
+          The open-source software Tuxery is built with, and each project's license. It covers this
+          website, the data pipeline behind it and the tools used to develop both. Only the software
+          Tuxery uses directly is listed. What that software depends on comes with its own license
+          files. Tuxery's own license is on the{" "}
           <a href="/docs/license/" class="link link-primary">
             License
           </a>{" "}
@@ -91,8 +92,8 @@ export default component$(() => {
               class="link link-primary"
             >
               Simple Icons
-            </a>{" "}
-            — CC0-1.0. The logos remain their owners' trademarks.
+            </a>
+            , under CC0-1.0. The logos remain their owners' trademarks.
           </li>
         </ul>
       </section>
@@ -100,15 +101,15 @@ export default component$(() => {
       <section class="flex flex-col gap-2">
         <h2 class="text-lg font-semibold">Services</h2>
         <p class="text-sm text-base-content/70">
-          Not software Tuxery ships, but services it runs on.
+          Services Tuxery runs on. They aren't part of its software.
         </p>
         <ul class="list-disc pl-5 text-base-content/80 flex flex-col gap-1">
           {SERVICES.map((service) => (
             <li key={service.name}>
               <a href={service.url} target="_blank" rel="noopener" class="link link-primary">
                 {service.name}
-              </a>{" "}
-              — {service.role}
+              </a>
+              : {service.role}
             </li>
           ))}
         </ul>
@@ -123,7 +124,7 @@ export const head: DocumentHead = {
     {
       name: "description",
       content:
-        "The open source libraries and tools behind Tuxery's website and data pipeline, and their licenses.",
+        "The open-source libraries and tools behind Tuxery's website and data pipeline, and their licenses.",
     },
   ],
 };

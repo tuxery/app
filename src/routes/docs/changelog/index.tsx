@@ -12,19 +12,19 @@ function monthLabel(month: string): string {
 
 const HISTORY = [
   { label: "site", href: "https://github.com/tuxery/app/commits/main" },
-  { label: "data pipeline", href: "https://github.com/tuxery/catalog/commits/main" },
+  { label: "data", href: "https://github.com/tuxery/catalog/commits/main" },
 ];
 
 export default component$(() => (
   <div class="flex flex-col gap-8">
     <div class="flex flex-col gap-2">
-      <h1 class="text-3xl font-bold">Changelog</h1>
+      <h1 class="text-3xl font-bold">What's new</h1>
       <p class="text-base-content/70">
-        What changed on the site and in the data, month by month. Version numbers for the site and
-        the catalog are coming; until then, every change is in the commit history of the{" "}
+        What changed on the site and in the data, month by month. The complete list of changes is on
+        GitHub, for the{" "}
         {HISTORY.map((repo, index) => (
           <span key={repo.href}>
-            {index > 0 && " and the "}
+            {index > 0 && " and for the "}
             <a href={repo.href} target="_blank" rel="noopener" class="link link-primary">
               {repo.label}
             </a>
@@ -64,7 +64,7 @@ export default component$(() => (
 ));
 
 export const head: DocumentHead = {
-  title: "Changelog — Tuxery",
+  title: "What's new — Tuxery",
   meta: [
     {
       name: "description",

@@ -12,7 +12,7 @@ test("the catalog loads through the real Worker bundle, not just Vite dev", asyn
   expect(Number(total.replace(/[^0-9]/g, ""))).toBeGreaterThan(0);
 
   const snapshot = await page
-    .locator(".stat", { hasText: "Catalog snapshot" })
+    .locator(".stat", { hasText: "Catalog last rebuilt" })
     .locator(".stat-value")
     .innerText();
   expect(snapshot.trim()).not.toBe("—");

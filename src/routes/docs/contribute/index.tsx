@@ -34,30 +34,31 @@ interface Way {
 // Every link opens the right GitHub form already filled in where it can
 // be (see `~/contribute-links`), so nobody has to work out which repo or
 // template a report belongs to.
-const GROUPS: { title: string; intro?: string; ways: Way[] }[] = [
+const GROUPS: { title: string; intro?: string; feedbackForm?: boolean; ways: Way[] }[] = [
   {
     title: "Tell us what's wrong or missing",
     intro:
-      "The most useful help there is, and it takes a minute: each link opens a short form on GitHub (a free account is needed).",
+      "This is the most useful help, and it takes a minute. Each link opens a short form on GitHub (you need a free account).",
+    feedbackForm: true,
     ways: [
       {
         icon: LuFlag,
-        title: "Report bad data",
-        body: 'Wrong merge, wrong category, outdated info, an app shown twice. Quicker from the app\'s own page: its "Report this app" link fills in which app.',
+        title: "Report a mistake about an app",
+        body: "Two apps shown as one, a wrong category, outdated details, an app shown twice. It's quicker from the app's own page: its report link already says which app.",
         href: reportDataProblemUrl(),
-        cta: "Report a data problem",
+        cta: "Report a mistake",
       },
       {
         icon: LuPackagePlus,
-        title: "Suggest an app, source or distro",
-        body: "An app Tuxery doesn't list, or a store, repository or distribution it doesn't read yet.",
+        title: "Suggest an app, a source or a distribution",
+        body: "An app Tuxery doesn't list, or a store or distribution it doesn't read yet.",
         href: requestAdditionUrl(),
         cta: "Suggest an addition",
       },
       {
         icon: LuBug,
         title: "Report a website problem",
-        body: "A page that breaks, something confusing, or hard to use with a keyboard, screen reader or zoom.",
+        body: "A page that breaks, something confusing, or something hard to use with a keyboard, a screen reader or zoom.",
         href: reportWebsiteProblemUrl(),
         cta: "Report a website problem",
       },
@@ -65,26 +66,26 @@ const GROUPS: { title: string; intro?: string; ways: Way[] }[] = [
   },
   {
     title: "Help build it",
-    intro: "Tuxery is open source: the data pipeline and this site alike.",
+    intro: "Tuxery is open source: both this site and the code that gathers the data.",
     ways: [
       {
         icon: LuSprout,
         title: "Start with a small task",
-        body: 'Issues labelled "good first issue" are scoped for a first contribution.',
+        body: 'Issues labelled "good first issue" are small enough for a first contribution.',
         href: labelledIssuesUrl("good first issue"),
         cta: "See good first issues",
       },
       {
         icon: LuPuzzle,
         title: "Fill a gap in a source",
-        body: "What Tuxery gets from each source, detail by detail, and why the rest is missing. Some gaps only wait for someone to build them.",
+        body: "What Tuxery gets from each source, detail by detail, and why the rest is missing. Some gaps are only waiting for someone to fill them.",
         href: "/docs/source-gaps/",
         cta: "See what each source is missing",
       },
       {
         icon: LuCode,
         title: "Contribute code",
-        body: 'Source connectors and data curation live in tuxery/catalog, the website in tuxery/app. Issues labelled "help wanted" are open for anyone to take.',
+        body: 'The code that reads the sources and cleans the data is in tuxery/catalog. The website is in tuxery/app. Issues labelled "help wanted" are open to anyone.',
         href: labelledIssuesUrl("help wanted"),
         cta: "See help-wanted issues",
       },
@@ -95,8 +96,8 @@ const GROUPS: { title: string; intro?: string; ways: Way[] }[] = [
     ways: [
       {
         icon: LuHeartHandshake,
-        title: "Support financially",
-        body: "No sponsorship platform is set up yet — for now, reach out directly and we'll figure it out.",
+        title: "Support Tuxery with money",
+        body: "There's no donation page yet. For now, write to us and we'll work it out.",
         href: `mailto:${SPONSOR_EMAIL}`,
         cta: SPONSOR_EMAIL,
       },
@@ -110,18 +111,28 @@ export default component$(() => {
       <div>
         <h1 class="text-3xl font-bold mb-2">How to contribute</h1>
         <p class="text-base-content/70">
-          Tuxery is a small, open project. Here's what you can actually do today — see{" "}
-          <a href="/docs/" class="link link-primary">
-            About
-          </a>{" "}
-          for the philosophy behind it.
+          Tuxery is a small, open project. Here's how you can help today.
         </p>
       </div>
 
       {GROUPS.map((group) => (
         <section key={group.title} class="flex flex-col gap-3">
           <h2 class="text-lg font-semibold">{group.title}</h2>
-          {group.intro && <p class="text-sm text-base-content/70 -mt-1">{group.intro}</p>}
+          {group.intro && (
+            <p class="text-sm text-base-content/70 -mt-1">
+              {group.intro}
+              {group.feedbackForm && (
+                <>
+                  {" "}
+                  No account? Use the{" "}
+                  <a href="/feedback/" class="link link-primary">
+                    feedback form
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+          )}
           <div class="grid gap-4 sm:grid-cols-2">
             {group.ways.map((way) => {
               // Only links leaving the site open a new tab.
@@ -158,9 +169,9 @@ export default component$(() => {
       ))}
 
       <div class="border border-dashed border-base-300 rounded-box p-6 text-sm text-base-content/70">
-        A few forms of contribution are planned but don't exist yet: an in-app "propose a merge" /
-        "flag a match" flow, an app/game submission form, and a developer claim-a-page flow. Until
-        those ship, the GitHub forms above are the way in for all of it.
+        Planned, but not there yet: reporting or proposing a merge from an app's page, a form to
+        submit an app or game, and a way for developers to claim their app's page. Until then, use
+        the GitHub forms above.
       </div>
 
       <a
@@ -182,7 +193,7 @@ export const head: DocumentHead = {
     {
       name: "description",
       content:
-        "How to get involved with Tuxery — report data or website problems, suggest apps and sources, contribute code.",
+        "How to help Tuxery: report mistakes about an app or problems on the website, suggest apps and sources, contribute code.",
     },
   ],
 };

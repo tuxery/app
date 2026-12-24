@@ -30,16 +30,16 @@ export const AVAILABILITY: Record<Availability, { label: string; description: st
   },
   waiting: {
     label: "Waiting",
-    description: "The source is working on it, or we've asked and wait for an answer.",
+    description: "The source is working on it, or we've asked and are waiting for an answer.",
   },
   todo: {
     label: "Not built yet",
-    description: "Available and allowed; nobody has built it yet. Help welcome.",
+    description: "Available and allowed, but nobody has built it yet. Help is welcome.",
   },
   "kept-private": {
     label: "Kept private",
     description:
-      "Shown on Tuxery, but left out of the open-data downloads, by the source's request or our own caution.",
+      "Shown on Tuxery, but left out of the open-data downloads, at the source's request or as our own precaution.",
   },
   "not-applicable": {
     label: "n/a",
@@ -94,7 +94,7 @@ export interface SourceRow {
 const APPSTREAM = { icon: "yes", screenshots: "yes", description: "yes" } as const;
 
 const API_REFUSED =
-  "Only published through Flathub's API, which Flathub asked us not to scrape (2026-11-10).";
+  "Only published through Flathub's API, which Flathub asked us not to read (2026-11-10).";
 
 export const SOURCE_ROWS: SourceRow[] = [
   {
@@ -155,7 +155,7 @@ export const SOURCE_ROWS: SourceRow[] = [
       {
         what: "Release date",
         availability: "yes",
-        note: "The date each channel's revision was released to the store.",
+        note: "The date each release was published to the store.",
       },
     ],
   },
@@ -183,7 +183,7 @@ export const SOURCE_ROWS: SourceRow[] = [
       {
         what: "Icon and license",
         availability: "waiting",
-        note: "Their API doesn't expose them yet; opendesktop.org is working on it. Meanwhile the first preview image, usually the icon, stands in.",
+        note: "Their API doesn't provide them yet, and opendesktop.org is working on it. Until then we show the first preview image, which is usually the icon.",
       },
       {
         what: "Open data",
@@ -343,7 +343,7 @@ export const SOURCE_ROWS: SourceRow[] = [
     id: "lutris",
     permission: "agreed",
     permissionNote:
-      "Lutris's founder answered (2026-11-10): reading its API is fine. Its genres come partly from IGDB, one of several import channels.",
+      "Lutris's founder answered (2026-11-10): reading its API is fine. Its genres come partly from IGDB, one of the places it imports from.",
     fields: { icon: "yes", description: "yes" },
   },
   {
@@ -357,7 +357,7 @@ export const SOURCE_ROWS: SourceRow[] = [
     id: "vendor-repos",
     permission: "public-index",
     permissionNote:
-      "The repositories vendors publish for package managers: we keep one line of text per app, and link to the vendor.",
+      "The repositories software publishers offer for installing their apps. We keep one line of text per app and link to the publisher.",
     fields: {},
   },
   {
@@ -370,7 +370,7 @@ export const SOURCE_ROWS: SourceRow[] = [
       {
         what: "Popularity",
         availability: "yes",
-        note: "Homebrew's 30-day install counts, which include macOS installs: most of them. Casks have none.",
+        note: "Homebrew's 30-day install counts. Most of those installs are on macOS. Casks have no counts.",
       },
       {
         what: "Icon and screenshots",

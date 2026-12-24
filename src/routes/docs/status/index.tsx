@@ -17,7 +17,7 @@ export default component$(() => {
       <div>
         <h1 class="text-3xl font-bold mb-2">Status</h1>
         <p class="text-base-content/70 max-w-2xl">
-          Where Tuxery stands right now. See the{" "}
+          Where Tuxery stands today. Work in progress is tracked on the{" "}
           <a
             href="https://github.com/orgs/tuxery/projects/1"
             class="link link-primary"
@@ -25,8 +25,8 @@ export default component$(() => {
             rel="noopener"
           >
             Tuxery GitHub Project
-          </a>{" "}
-          for how this maps to tracked work.
+          </a>
+          .
         </p>
       </div>
 
@@ -35,19 +35,21 @@ export default component$(() => {
           column, and `stats` scrolls sideways instead of wrapping. */}
       <div class="grid sm:grid-cols-2 gap-3">
         <div class="stat rounded-box border border-base-300 bg-base-100 shadow">
-          <div class="stat-title">Apps &amp; games catalogued</div>
+          <div class="stat-title">Apps and games listed</div>
           <div class="stat-value text-primary">{stats.value.total.toLocaleString()}</div>
         </div>
         <div class="stat rounded-box border border-base-300 bg-base-100 shadow">
-          <div class="stat-title">Catalog snapshot</div>
+          <div class="stat-title">Catalog last rebuilt</div>
           <div class="stat-value text-lg whitespace-normal break-words">
             {stats.value.generatedAt ? new Date(stats.value.generatedAt).toLocaleDateString() : "—"}
           </div>
-          <div class="stat-desc whitespace-normal">Per-app update dates aren't tracked yet</div>
+          <div class="stat-desc whitespace-normal">
+            Update dates for each app aren't tracked yet
+          </div>
         </div>
         {stats.value.buildInfo?.sources && (
           <div class="stat rounded-box border border-base-300 bg-base-100 shadow">
-            <div class="stat-title">Sources fetched</div>
+            <div class="stat-title">Sources last read</div>
             <div class="stat-value text-lg whitespace-normal break-words">
               {formatDateRange(
                 stats.value.buildInfo.sources.oldest,
@@ -55,13 +57,13 @@ export default component$(() => {
               )}
             </div>
             <div class="stat-desc whitespace-normal">
-              Oldest to newest source; the snapshot is when they were merged
+              From the oldest source to the newest. The rebuild date is when they were merged.
             </div>
           </div>
         )}
         {stats.value.buildInfo?.catalog && (
           <div class="stat rounded-box border border-base-300 bg-base-100 shadow">
-            <div class="stat-title">Built by catalog</div>
+            <div class="stat-title">Catalog code version</div>
             <div class="stat-value text-lg whitespace-normal break-words">
               <a
                 href={commitUrl("catalog", stats.value.buildInfo.catalog.commit)}
@@ -73,14 +75,14 @@ export default component$(() => {
               </a>
             </div>
             <div class="stat-desc whitespace-normal">
-              The commit of the code that produced this data
+              The version of the code that produced this data
             </div>
           </div>
         )}
       </div>
 
       <p class="text-base-content/70">
-        For the full per-source breakdown — what's implemented, how each one is retrieved — see{" "}
+        For the list of sources and how each one is read, see{" "}
         <a href="/docs/sources/" class="link link-primary">
           Sources
         </a>
@@ -90,13 +92,13 @@ export default component$(() => {
       <section>
         <h2 class="text-lg font-semibold mb-2">What's next</h2>
         <p class="text-base-content/80">
-          Planned work and how it's tracked is on the{" "}
+          Planned work is on the{" "}
           <a href="/docs/roadmap/" class="link link-primary">
             Roadmap
-          </a>{" "}
-          page; what already shipped, on the{" "}
+          </a>
+          , and what's already done is on{" "}
           <a href="/docs/changelog/" class="link link-primary">
-            Changelog
+            What's new
           </a>
           .
         </p>
@@ -105,22 +107,21 @@ export default component$(() => {
       <section>
         <h2 class="text-lg font-semibold mb-2">Contribute</h2>
         <p class="text-base-content/80">
-          Tuxery is a small, entirely community-run project — there's real work to do, and outside
-          help matters most on the data itself and on the site/pipeline code. See{" "}
+          Tuxery is a small, community-run project. Help is most useful on the data, and on the code
+          of the site and its pipeline.{" "}
           <a href="/docs/contribute/" class="link link-primary">
             How to contribute
           </a>{" "}
-          for the concrete ways in.
+          says where to start.
         </p>
       </section>
 
       <section>
         <h2 class="text-lg font-semibold mb-2">Sponsoring</h2>
         <p class="text-base-content/80">
-          For now, Tuxery runs entirely on free tiers of the tools it uses — that's the right scale
-          for a small community project. But some things the community might genuinely want (a
-          public API, for instance) would need to go beyond what's free, and that means funding. If
-          that ever becomes the right next step, sponsoring will be part of how it happens.
+          For now, Tuxery runs on the free plans of the services it uses, which is enough for a
+          small community project. Some things people may want, such as a public API, would cost
+          more than what's free. If we get there, sponsoring will be part of how it's paid for.
         </p>
       </section>
     </div>
@@ -132,7 +133,8 @@ export const head: DocumentHead = {
   meta: [
     {
       name: "description",
-      content: "Where Tuxery stands: catalog size, what's next, and how to help.",
+      content:
+        "Where Tuxery stands: the size of the catalog, when its data was last updated, and what's next.",
     },
   ],
 };
