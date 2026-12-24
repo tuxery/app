@@ -29,7 +29,7 @@ export const METHODS: Record<PackageSourceId, string> = {
   slackware: "Slackware's own package trees, -current and the 15.0 release.",
   "eopkg-solus": "Solus's own eopkg repository.",
   "ebuild-gentoo": "The Gentoo Portage tree.",
-  gog: "GOG's own catalog API, scoped to Linux-compatible titles. Not redistributed, as our own precaution rather than at GOG's request (see Open data).",
+  gog: "Not read any more: GOG's User Agreement forbids collecting its data (see Open data).",
   lutris: "Lutris's installer API, scoped to native Linux installers.",
   "github-releases": 'GitHub repositories tagged "linux-app" that publish a real tagged release.',
   "brew-homebrew":

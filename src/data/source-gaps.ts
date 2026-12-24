@@ -62,14 +62,14 @@ export const FIELDS = {
 export type Field = keyof typeof FIELDS;
 
 /** Where we stand with the source's maintainers about using their data. */
-export type Permission = "agreed" | "limited" | "asked" | "not-asked" | "not-needed";
+export type Permission = "agreed" | "limited" | "asked" | "public-index" | "not-needed";
 
 export const PERMISSIONS: Record<Permission, string> = {
   agreed: "Agreed",
   limited: "Agreed, with limits",
-  asked: "Asked, waiting",
-  "not-asked": "Not asked yet",
-  "not-needed": "Not needed",
+  asked: "Asked, no answer yet",
+  "public-index": "Public index",
+  "not-needed": "Covered by its license",
 };
 
 export interface SourceNote {
@@ -135,13 +135,17 @@ export const SOURCE_ROWS: SourceRow[] = [
   },
   {
     id: "flatpak-appcenter",
-    permission: "asked",
+    permission: "public-index",
+    permissionNote:
+      "We wrote in a public discussion (2026-11-10) and have no answer on record. We don't press for one: maintainers get enough mail.",
     fields: { ...APPSTREAM, rating: "yes", releaseDate: "yes" },
   },
   {
     id: "snap-snapcraft",
-    permission: "not-asked",
-    fields: { ...APPSTREAM, releaseDate: "yes" },
+    permission: "asked",
+    permissionNote:
+      "The store's robots.txt disallows automated reading and its API is undocumented, so we asked Canonical (2026-11-15). Until it answers we keep requests low and our copy private.",
+    fields: { ...APPSTREAM, releaseDate: "yes", openData: "kept-private" },
     notes: [
       {
         what: "Ratings and install counts",
@@ -157,7 +161,8 @@ export const SOURCE_ROWS: SourceRow[] = [
   },
   {
     id: "appimage",
-    permission: "asked",
+    permission: "not-needed",
+    permissionNote: "The catalog is under the MIT license, and offers its feed for reuse.",
     fields: { icon: "yes", screenshots: "yes" },
   },
   {
@@ -191,35 +196,103 @@ export const SOURCE_ROWS: SourceRow[] = [
     id: "deb-debian",
     permission: "agreed",
     permissionNote:
-      "A Debian Developer answered on debian-legal (2026-11-10): no one would mind, and it would likely be fair use anyway. His own view, not an official Debian position.",
+      "A Debian Developer answered on debian-legal (2026-11-10): no one would mind, and it would likely be fair use anyway. A personal view, not an official Debian position.",
     fields: { ...APPSTREAM, popularity: "yes", size: "yes" },
   },
-  { id: "deb-ubuntu", permission: "not-asked", fields: { ...APPSTREAM, size: "yes" } },
-  { id: "deb-mint", permission: "asked", fields: {} },
-  { id: "deb-popos", permission: "asked", fields: {} },
-  { id: "deb-deepin", permission: "asked", fields: {} },
-  { id: "deb-mxlinux", permission: "asked", fields: {} },
+  {
+    id: "deb-ubuntu",
+    permission: "public-index",
+    permissionNote:
+      "We wrote to Canonical (2026-11-15) and have no answer on record. We don't press for one: maintainers get enough mail.",
+    fields: { ...APPSTREAM, size: "yes" },
+  },
+  {
+    id: "deb-mint",
+    permission: "public-index",
+    permissionNote:
+      "We wrote to Linux Mint (2026-11-09) and have no answer on record. We don't press for one: maintainers get enough mail.",
+    fields: {},
+  },
+  {
+    id: "deb-popos",
+    permission: "public-index",
+    permissionNote:
+      "We wrote in a public issue (2026-11-09) and have no answer on record. We don't press for one: maintainers get enough mail.",
+    fields: {},
+  },
+  {
+    id: "deb-deepin",
+    permission: "public-index",
+    permissionNote:
+      "We wrote to Deepin (2026-11-09) and have no answer on record. We don't press for one: maintainers get enough mail.",
+    fields: {},
+  },
+  {
+    id: "deb-mxlinux",
+    permission: "agreed",
+    permissionNote:
+      "MX Linux answered on its forum (2026-11-13): the data is public, fine as long as we don't modify it or strain its servers.",
+    fields: {},
+  },
   {
     id: "rpm-fedora",
-    permission: "asked",
+    permission: "not-needed",
+    permissionNote:
+      "Fedora's package recipes, where the summaries come from, are under the MIT license by default.",
     fields: { ...APPSTREAM, releaseDate: "yes", size: "yes" },
   },
   {
     id: "rpm-opensuse",
-    permission: "asked",
+    permission: "agreed",
+    permissionNote: "The openSUSE Board gave written permission (2026-11-27).",
     fields: { ...APPSTREAM, releaseDate: "yes", size: "yes" },
   },
-  { id: "rpm-rpmfusion", permission: "asked", fields: { size: "yes" } },
+  {
+    id: "rpm-rpmfusion",
+    permission: "public-index",
+    permissionNote:
+      "We wrote to its developers' list (2026-11-10) and have no answer on record. We don't press for one: maintainers get enough mail.",
+    fields: { size: "yes" },
+  },
   {
     id: "pacman-arch",
-    permission: "not-asked",
+    permission: "not-needed",
+    permissionNote:
+      "Arch's package recipes are under 0BSD, which asks for nothing in return. Its popularity figures come from pkgstats, under CC BY-SA 4.0 (see How rankings work).",
     fields: { ...APPSTREAM, popularity: "yes", releaseDate: "yes", size: "yes" },
   },
-  { id: "pacman-aur", permission: "not-asked", fields: { popularity: "yes" } },
-  { id: "nix-nixpkgs", permission: "asked", fields: { description: "yes" } },
-  { id: "apk-alpine", permission: "asked", fields: { size: "yes" } },
-  { id: "xbps-void", permission: "asked", fields: { size: "yes" } },
-  { id: "slackware", permission: "asked", fields: {} },
+  {
+    id: "pacman-aur",
+    permission: "not-needed",
+    permissionNote:
+      "Under Arch's terms, a recipe that names no license is under the GPL-3; newer ones are often 0BSD. We read the one file the AUR publishes for this.",
+    fields: { popularity: "yes" },
+  },
+  {
+    id: "nix-nixpkgs",
+    permission: "not-needed",
+    permissionNote: "Nixpkgs is under the MIT license, package descriptions included.",
+    fields: { description: "yes" },
+  },
+  {
+    id: "apk-alpine",
+    permission: "public-index",
+    permissionNote:
+      "We wrote to its development list (2026-11-10) and have no answer on record. We don't press for one: maintainers get enough mail.",
+    fields: { size: "yes" },
+  },
+  {
+    id: "xbps-void",
+    permission: "not-needed",
+    permissionNote: "Void's packages repository is under a BSD license.",
+    fields: { size: "yes" },
+  },
+  {
+    id: "slackware",
+    permission: "agreed",
+    permissionNote: "Slackware's maintainer answered (2026-11-11): no problem.",
+    fields: {},
+  },
   {
     id: "eopkg-solus",
     permission: "agreed",
@@ -229,8 +302,8 @@ export const SOURCE_ROWS: SourceRow[] = [
     notes: [
       {
         what: "License of the data",
-        availability: "waiting",
-        note: "The repository has no clear license yet; Solus is working on it.",
+        availability: "yes",
+        note: "Open licenses, file by file: GPL-2 for older recipes, MPL-2.0 for new contributions.",
       },
     ],
   },
@@ -244,20 +317,20 @@ export const SOURCE_ROWS: SourceRow[] = [
     id: "gog",
     permission: "asked",
     fields: {
-      icon: "yes",
-      screenshots: "yes",
-      description: "yes",
-      rating: "yes",
-      popularity: "yes",
+      icon: "refused",
+      screenshots: "refused",
+      description: "refused",
+      rating: "refused",
+      popularity: "refused",
       openData: "kept-private",
     },
     permissionNote:
-      "GOG's User Agreement (§11.1(e)) forbids extraction tools that collect information about GOG services. We've paused reading GOG and asked GOG for permission (2026-11-10).",
+      "GOG's User Agreement (§11.1(e)) forbids extraction tools that collect information about GOG services. We've stopped reading GOG, took its data off Tuxery and asked for permission (2026-11-10). Without an answer by 2027-01-15, we remove GOG as a source.",
     notes: [
       {
         what: "Updates",
         availability: "refused",
-        note: "Paused: GOG games stay listed as of 2026-11-07, with their link to GOG, but new games and changes don't come in until GOG answers.",
+        note: "Stopped: a game other sources also carry stays listed, without its GOG option.",
       },
       {
         what: "Open data",
@@ -280,7 +353,13 @@ export const SOURCE_ROWS: SourceRow[] = [
       "GitHub's terms cover reading its API and public repositories, so we haven't asked.",
     fields: { popularity: "yes", releaseDate: "yes" },
   },
-  { id: "vendor-repos", permission: "not-asked", fields: {} },
+  {
+    id: "vendor-repos",
+    permission: "public-index",
+    permissionNote:
+      "The repositories vendors publish for package managers: we keep one line of text per app, and link to the vendor.",
+    fields: {},
+  },
   {
     id: "brew-homebrew",
     permission: "not-needed",

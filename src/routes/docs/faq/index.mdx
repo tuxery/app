@@ -54,8 +54,8 @@ so you know what you'd actually get. See
 
 ## Where do ratings come from?
 
-From the people who rate apps on their own stores: GNOME's review
-service (behind GNOME Software's and Flathub's stars) and GOG's reviews.
+From the people who rate apps through GNOME's review service, ODRS
+(behind GNOME Software's and KDE Discover's stars).
 When an app has ratings from several sources, they are combined, weighted
 by number of votes, and the per-source ratings are shown on the app's
 page. Tuxery has no ratings of its own yet.
@@ -118,10 +118,6 @@ Some don't, and Tuxery has to work around it:
   undocumented search page by page, then asks about a snap's channels only
   when it changed, or at least every four weeks: about 4,000 requests per
   refresh, and it can't be sure it has everything.
-- **GOG** has no documented catalog API; Tuxery reads an undocumented
-  one that launchers such as Heroic and Lutris also rely on. Its data is
-  [not redistributed](/docs/open-data/#not-redistributed), as our own
-  precaution.
 - **Lutris** ignores the filter for native Linux installers, so every
   page of installers is read and filtered afterwards, then each game is
   looked up for its genres and description.

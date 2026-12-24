@@ -35,7 +35,11 @@ of them (about 200 MB).
   `fetchedAt` is the date to trust.
 - **Licenses**: each file keeps its source's own terms. The AGPL that
   covers Tuxery's code doesn't cover this data; check the source's terms
-  before reusing it.
+  before reusing it. The notices to keep are listed in the
+  [folder's README](https://github.com/tuxery/catalog/blob/main/src/sources/cache/README.md#licenses).
+  In Arch's file, the `popularity` field is derived from
+  [pkgstats](https://pkgstats.archlinux.de/) and stays under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ```sh
 # One source, straight from GitHub
@@ -44,7 +48,7 @@ curl -LO https://raw.githubusercontent.com/tuxery/catalog/main/src/sources/cache
 
 ### Not redistributed
 
-Tuxery shows these sources on the site but doesn't hand out their data.
+Tuxery doesn't hand out these sources' data.
 Their files are kept privately, rebuilt from the source, and left out of
 every download here, the merged catalog included. The reasons differ:
 
@@ -59,11 +63,13 @@ every download here, the merged catalog included. The reasons differ:
   Flathub's site terms forbid copying any part of its service, so we keep
   it to ourselves. Copies from before this choice remain in the catalog
   repository's git history.
-- **GOG**: our own precaution, not GOG's request. GOG hasn't asked Tuxery
-  for anything, and no term we could read forbids sharing this. But we
-  couldn't read its User Agreement, and these files hold GOG's store
-  descriptions, so we keep them to ourselves until we know more. Copies
-  from before this choice remain in the catalog repository's git history.
+- **Snap Store**: our own precaution. Its robots.txt disallows automated
+  reading, its descriptions are written by publishers, and Canonical hasn't
+  answered our question yet. Copies from before this choice remain in the
+  catalog repository's git history.
+- **GOG**: its User Agreement forbids collecting its data, so we stopped
+  reading it and no longer show it. Copies from before this choice remain in
+  the catalog repository's git history.
 
 ### Classifications
 

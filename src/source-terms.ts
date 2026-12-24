@@ -82,6 +82,8 @@ export const FETCH_LABELS: Record<string, string> = {
 
 export const STORAGE_LABELS: Record<string, string> = {
   allowed: "Public: in our repository and the open-data downloads",
+  "public-index":
+    "Public: an index published for software to read, kept in our repository and removed on request",
   forbidden: "Private: shown on Tuxery, never redistributed",
   unclear: "Public, though no document settles it",
 };

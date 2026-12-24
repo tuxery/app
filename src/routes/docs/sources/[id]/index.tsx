@@ -166,7 +166,7 @@ export default component$(() => {
             ))}
           </ul>
           <p class="text-sm text-base-content/70 mt-3 flex flex-wrap items-center gap-2">
-            Its maintainers on our use:{" "}
+            What our use rests on:{" "}
             <span class={["badge badge-sm", PERMISSION_CLASS[row.permission]]}>
               {PERMISSIONS[row.permission]}
             </span>
