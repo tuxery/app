@@ -14,6 +14,8 @@ import { CANONICAL_ORIGIN, SITE_IS_PUBLIC } from "./seo.ts";
  * what is worth indexing. Not useful to crawl (and expensive to render,
  * 2026-10-19):
  * - /claim/?app=<id>: one per app (~100k), a form that isn't live yet;
+ * - /feedback/?from=<path>: one per page of the site (every page's "Beta"
+ *   link), the most requested path on 2026-12-24;
  * - /browse with filters or a search: endless combinations of listings
  *   reachable from /apps/, /games/ and /categories/;
  * - /app/<id>/<build>/: an edition or version of /app/<id>/;
@@ -25,6 +27,7 @@ export function robotsTxt(isPublic: boolean = SITE_IS_PUBLIC): string {
     "# Written by the build (src/static-files.ts): edit that file, not this one.",
     "User-agent: *",
     "Disallow: /claim/",
+    "Disallow: /feedback/",
     "Disallow: /browse?",
     "Disallow: /browse/?",
     "Disallow: /app/*/*/",
