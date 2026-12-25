@@ -43,7 +43,7 @@ const WayRow = component$<{
   compatWarnings?: CatalogApp["compatibilityWarnings"];
 }>(({ way, setupToDo, tag, recommended, compatWarnings }) => {
   const open = useSignal(false);
-  const action = mainAction(way, setupToDo);
+  const action = mainAction(way);
   const verified = isVerifiedPackage(way.pkg);
   const provenance = provenanceInfo(way.pkg.provenance);
   const version = way.pkg.version && way.pkg.version !== "unknown" ? way.pkg.version : undefined;
