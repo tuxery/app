@@ -96,16 +96,16 @@ test('"Help me choose" asks one question per step, down to another edition\'s pa
   const edition = dialog.getByRole("heading", { name: "Which edition?" });
   // Catalog datasets published before product families carry no editions.
   test.skip((await edition.count()) === 0, "dataset predates catalog's product families");
-  await dialog.getByRole("button", { name: /^ESR/ }).click();
-  // However many questions are left (ESR may have one version only), the
-  // last one leads to the instructions.
-  const done = dialog.getByRole("heading", { name: /^Install Firefox from / });
-  const current = dialog.locator('[aria-current="step"]');
-  for (let i = 0; i < 4 && (await done.count()) === 0; i++) {
-    const before = await current.innerText();
-    await dialog.getByRole("button", { name: /^(Next|Show how to install)$/ }).click();
-    await expect(current).not.toHaveText(before);
-  }
+  const esr = dialog.getByRole("button", { name: /^ESR/ });
+  await esr.click();
+  await expect(esr).toHaveAttribute("aria-pressed", "true");
+  // The next question is the version when ESR has several, else the source.
+  await dialog.getByRole("button", { name: "Next" }).click();
+  await expect(
+    dialog.getByRole("heading", { name: /^(Which version\?|Where do you want to get it from\?)$/ }),
+  ).toBeVisible();
+  // Every step can be opened from the guide: straight to the last one.
+  await dialog.locator("ol button").last().click();
   // Debian ships Firefox ESR itself.
   await expect(dialog.getByRole("heading", { name: "Install Firefox from Debian" })).toBeVisible();
   await expect(dialog.getByText("sudo apt install firefox-esr")).toBeVisible();
