@@ -81,6 +81,14 @@ something else, and suggests a category. It works under these rules:
 Every answer is public, in
 [`config/llm-classifications.json`](https://github.com/tuxery/catalog/blob/main/config/llm-classifications.json).
 
+An AI model also looks for screenshots, only for apps that no source has
+any for, and only on the project's own website or code page. The pictures
+stay where the project published them: Tuxery links to them and takes
+them down on request. Under them, the app's page names the place they come
+from and says "Found automatically" until a person has looked. That list
+is public too, in
+[`config/enrich-screenshots.json`](https://github.com/tuxery/catalog/blob/main/config/enrich-screenshots.json).
+
 ## When sources disagree
 
 When sources disagree about an app, Tuxery keeps each source's answer
