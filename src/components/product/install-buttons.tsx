@@ -27,8 +27,6 @@ export const InstallButtons = component$<{
   action: MainAction | undefined;
   command: string | undefined;
   canChoose: boolean;
-  /** The light going round the main button; off while the header's own one asks for the system. */
-  aura: boolean;
   /** On a game's dark header: light buttons whatever the theme. */
   cine?: boolean;
   compact?: boolean;
@@ -36,7 +34,7 @@ export const InstallButtons = component$<{
   askOs: boolean;
   pageSelection: BuildSelection;
   assistant: AssistantState;
-}>(({ action, command, canChoose, aura, cine, compact, askOs, pageSelection, assistant }) => {
+}>(({ action, command, canChoose, cine, compact, askOs, pageSelection, assistant }) => {
   const copied = useSignal(false);
   const nothingOpened = useSignal(false);
 
@@ -94,20 +92,13 @@ export const InstallButtons = component$<{
         {action.label}
       </button>
     );
-  const wrapped = aura ? (
-    <div class={["aura", compact ? "aura-sm w-fit" : "w-full sm:w-fit", cine && "text-[#8fbcff]"]}>
-      {mainButton}
-    </div>
-  ) : (
-    mainButton
-  );
-  if (compact) return wrapped;
+  if (compact) return mainButton;
 
   const showCopy = action.kind === "install" && command !== undefined;
   return (
     <div class="flex flex-col gap-2 items-start">
       <div class="flex flex-wrap items-center gap-2.5 w-full">
-        {wrapped}
+        {mainButton}
         {canChoose && (
           <button
             type="button"

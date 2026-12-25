@@ -523,7 +523,7 @@ export default component$(() => {
               <span class="badge badge-outline badge-sm shrink-0">{selectionLabel(selection)}</span>
             )}
             <div class="flex-1" />
-            <InstallButtons {...buttons} aura={selectedOs !== undefined} compact />
+            <InstallButtons {...buttons} compact />
           </div>
         </div>
       )}
@@ -673,7 +673,7 @@ export default component$(() => {
             </ul>
 
             <div class="mt-2 flex flex-col gap-2">
-              <InstallButtons {...buttons} aura={selectedOs !== undefined} cine={hero === "cine"} />
+              <InstallButtons {...buttons} cine={hero === "cine"} />
               {underButtons && <p class="text-sm product-hero-muted opacity-80">{underButtons}</p>}
               {!best && (
                 <p class="text-sm product-hero-muted max-w-md">
