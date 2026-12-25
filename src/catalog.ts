@@ -186,6 +186,20 @@ function parseLicenseKind(row: Row): CatalogApp["licenseKind"] {
     : "unknown";
 }
 
+/**
+ * The screenshots' origin column as one of its two shapes, the page kept
+ * only as a web link (it ends up in an `href`); `undefined` when NULL,
+ * absent (older dataset) or anything else.
+ */
+function parseScreenshotsOrigin(value: unknown): CatalogApp["screenshotsOrigin"] {
+  const origin = json<{ source?: unknown; page?: unknown; automatic?: unknown }>(value);
+  if (typeof origin !== "object" || origin === null) return undefined;
+  if (typeof origin.source === "string" && origin.source) return { source: origin.source };
+  const page = httpUrl(origin.page);
+  if (!page) return undefined;
+  return origin.automatic === true ? { page, automatic: true } : { page };
+}
+
 /** A package with its `homepage` kept only as a web link (see `toCatalogApp`). */
 function withWebHomepage(pkg: SourcedPackage): SourcedPackage {
   return pkg.homepage === undefined ? pkg : { ...pkg, homepage: httpUrl(pkg.homepage) };
@@ -236,6 +250,7 @@ export function toCatalogApp(row: Row): CatalogApp {
     popularity: num(row.popularity),
     languages: json(row.languages_json),
     screenshots: httpUrls(json(row.screenshots_json)),
+    screenshotsOrigin: parseScreenshotsOrigin(row.screenshots_origin_json),
     links: httpLinks(json<CatalogApp["links"]>(row.links_json)),
     releases: json(row.releases_json),
     videos: httpUrls(json(row.videos_json)),

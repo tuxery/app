@@ -124,6 +124,9 @@ export const SOURCE_GROUP_MEMBERS: Record<string, PackageSourceId[]> = {
 /** Every source group, in a fixed order — see `SOURCE_GROUP_MEMBERS`. */
 export const ALL_SOURCE_GROUPS = Object.keys(SOURCE_GROUP_MEMBERS);
 
+/** See `CatalogApp.screenshotsOrigin`. `source` is any catalog source id, the metadata-only ones included (`deb-debian-appstream`). */
+export type ScreenshotsOrigin = { source: string } | { page: string; automatic?: true };
+
 export interface SourcedPackage {
   source: PackageSourceId;
   name: string;
@@ -258,6 +261,8 @@ export interface CatalogApp {
   languages?: string[];
   approxSizeBytes?: number;
   screenshots?: string[];
+  /** Where `screenshots` come from: a catalog source's own set, or a page of the project found for an app that had none (`automatic` while nobody has looked at what an AI model found) — see `tuxery/catalog`'s `CatalogApp.screenshotsOrigin` and `~/screenshot-credit`. Absent on a dataset published before it existed. */
+  screenshotsOrigin?: ScreenshotsOrigin;
   videos?: string[];
   rating?: { average: number; count: number };
   /** Trending/popularity signal (0-1), when at least one source has one — see `tuxery/catalog`'s `CatalogApp.popularity` doc comment. */
