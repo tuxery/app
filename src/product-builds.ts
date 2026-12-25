@@ -156,6 +156,22 @@ export function buildFacts(packages: readonly SourcedPackage[]): BuildFacts {
   };
 }
 
+/** What a version is, in one sentence for someone choosing between them. */
+export function versionDescription(risk: Risk | undefined): string {
+  switch (risk) {
+    case undefined:
+      return "The finished, tested version.";
+    case "candidate":
+      return "Almost final: the last tests before it becomes the stable version.";
+    case "beta":
+      return "The next version, early. It mostly works and may have bugs.";
+    case "nightly":
+      return "Rebuilt every day from work in progress. Expect things to break.";
+    case "git":
+      return "Built from the developers' latest source code. Expect things to break.";
+  }
+}
+
 /** "ESR", "Nightly", "ESR · Beta" — a combination's name; the default one is "Standard". */
 export function selectionLabel({ track, risk }: BuildSelection): string {
   if (!track && !risk) return trackLabel(undefined);

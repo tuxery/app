@@ -48,20 +48,16 @@ test("the must-have row's horizontal scroller responds to a real touch swipe @pr
   expect(after).toBeGreaterThan(0);
 });
 
-test("the install drawer opens and a platform section expands, both by tap @private-caches", async ({
-  page,
-}) => {
+test("the ways to install and the assistant both open by tap @private-caches", async ({ page }) => {
   await page.goto("/app/firefox/");
-  await page.getByRole("button", { name: "Install" }).tap();
-
-  // Ubuntu, not Debian: Debian ships Firefox ESR only, a separate edition
-  // page once catalog has product families.
-  const ubuntuSummary = page.locator("summary", { hasText: "Ubuntu" });
-  await expect(ubuntuSummary).toBeVisible();
   await expect(page.getByText("sudo apt install firefox").first()).not.toBeVisible();
-
-  await ubuntuSummary.tap();
+  await page.getByRole("tab", { name: /All ways to install/ }).tap();
+  // Ubuntu, not Debian: Debian ships Firefox ESR only, an edition with its own page.
   await expect(page.getByText("sudo apt install firefox").first()).toBeVisible();
+
+  await page.getByRole("tab", { name: "Overview" }).tap();
+  await page.getByRole("button", { name: "Help me choose" }).first().tap();
+  await expect(page.getByRole("dialog", { name: "Install Firefox, step by step" })).toBeVisible();
 });
 
 test("searching from the homepage hero, by tap, reaches real results", async ({ page }) => {

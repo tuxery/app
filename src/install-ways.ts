@@ -18,7 +18,11 @@ import {
   installWebsiteLink,
   type InstallMethod,
 } from "~/install-methods";
-import { recommendedGroup } from "~/install-recommendation";
+import {
+  recommendedGroup,
+  recommendInstallOption,
+  type InstallRecommendation,
+} from "~/install-recommendation";
 import { recommendedGroupIds, type OsCatalogEntry } from "~/os-catalog";
 import { httpUrl } from "~/safe-url";
 import {
@@ -107,6 +111,11 @@ function groupOf(source: PackageSourceId): string {
   return ALL_SOURCE_GROUPS.find((group) => SOURCE_GROUP_MEMBERS[group]?.includes(source)) ?? "";
 }
 
+function rank(order: readonly PackageSourceId[], source: PackageSourceId): number {
+  const index = order.indexOf(source);
+  return index === -1 ? order.length : index;
+}
+
 function placeLabel(source: PackageSourceId): string {
   // "Flathub (Flatpak)" is an install label: the place is "Flathub".
   return PLACE_LABELS[source] ?? SOURCE_LABELS[source].replace(/ \(.*\)$/, "");
@@ -127,38 +136,42 @@ export function installWays(
     bySource.set(pkg.source, [...(bySource.get(pkg.source) ?? []), pkg]);
   }
   const order = ALL_SOURCE_GROUPS.flatMap((group) => SOURCE_GROUP_MEMBERS[group] ?? []);
-  return [...bySource.entries()]
-    .toSorted(([a], [b]) => order.indexOf(a) - order.indexOf(b))
-    .map(([source, builds]) => {
-      const pkg = builds.find(isDefaultBuild) ?? builds[0];
-      const method = INSTALL_METHODS[source];
-      const group = groupOf(source);
-      const deepLink = installDeepLink(pkg);
-      const command = installCommand(pkg);
-      // A source with no command sends people to a page: its own, or the app's.
-      const page =
-        method.kind === "link" && !deepLink ? httpUrl(pkg.homepage ?? appHomepage) : undefined;
-      const website = installWebsiteLink(pkg);
-      return {
-        id: source,
-        group,
-        label: placeLabel(source),
-        pkg,
-        otherBuilds: builds.filter((build) => build !== pkg),
-        crossDistro: CROSS_DISTRO_GROUP_IDS.has(group),
-        command,
-        deepLink,
-        deepLinkNeedsFrame: Boolean(deepLink && method.deepLink?.needsIframeDetection),
-        page,
-        websiteLink: website && website.url !== page ? website : undefined,
-        setup: method.setup,
-        setupId: SETUP_IDS[source],
-        attribution: method.attribution,
-        sandboxed: group === "Flatpak",
-        pros:
-          PROS[source] ?? `It comes from ${group} itself and updates with the rest of your system.`,
-      };
-    });
+  return (
+    [...bySource.entries()]
+      // A source outside every platform (a publisher's own repository) goes last.
+      .toSorted(([a], [b]) => rank(order, a) - rank(order, b))
+      .map(([source, builds]) => {
+        const pkg = builds.find(isDefaultBuild) ?? builds[0];
+        const method = INSTALL_METHODS[source];
+        const group = groupOf(source);
+        const deepLink = installDeepLink(pkg);
+        const command = installCommand(pkg);
+        // A source with no command sends people to a page: its own, or the app's.
+        const page =
+          method.kind === "link" && !deepLink ? httpUrl(pkg.homepage ?? appHomepage) : undefined;
+        const website = installWebsiteLink(pkg);
+        return {
+          id: source,
+          group,
+          label: placeLabel(source),
+          pkg,
+          otherBuilds: builds.filter((build) => build !== pkg),
+          crossDistro: CROSS_DISTRO_GROUP_IDS.has(group),
+          command,
+          deepLink,
+          deepLinkNeedsFrame: Boolean(deepLink && method.deepLink?.needsIframeDetection),
+          page,
+          websiteLink: website && website.url !== page ? website : undefined,
+          setup: method.setup,
+          setupId: SETUP_IDS[source],
+          attribution: method.attribution,
+          sandboxed: group === "Flatpak",
+          pros:
+            PROS[source] ??
+            `It comes from ${group} itself and updates with the rest of your system.`,
+        };
+      })
+  );
 }
 
 /** Whether a way's one-time setup is still to do, as far as the settings and the selected system say. */
@@ -184,6 +197,16 @@ export interface WaysForSystem {
   best?: InstallWay;
 }
 
+/** The distributions whose software centers read apt repositories. */
+const APT_SYSTEMS: ReadonlySet<string> = new Set([
+  "Debian",
+  "Ubuntu",
+  "Linux Mint",
+  "Pop!_OS",
+  "Deepin",
+  "MX Linux",
+]);
+
 /** Sources of a distribution's group that aren't the distribution's own packages: never put forward over those. */
 const COMMUNITY: ReadonlySet<PackageSourceId> = new Set(["pacman-aur", "rpm-rpmfusion"]);
 
@@ -200,6 +223,8 @@ export function waysForSystem(
 ): WaysForSystem {
   const used = os ? recommendedGroupIds(os) : undefined;
   const fits = (way: InstallWay) => {
+    // A publisher's own repository is an apt one: for the systems that use apt.
+    if (way.id === "vendor-repos") return !os || APT_SYSTEMS.has(os.distroGroupId);
     const setting = installGroups.find((group) => group.id === way.group);
     return setting ? isGroupEffectivelyShown(setting, used) : true;
   };
@@ -215,6 +240,29 @@ export function waysForSystem(
     elsewhere: ways.filter((way) => !fits(way)),
     best: inGroup.find((way) => !COMMUNITY.has(way.id)) ?? inGroup[0],
   };
+}
+
+/**
+ * Why the way put forward is the one for the selected system ("Recommended
+ * for Fedora", and a sentence when there is something true to say); nothing
+ * without a system. `packages` is every package of the product: the
+ * sentence mustn't say the system doesn't provide an app it has as another
+ * edition or version.
+ */
+export function recommendationFor(
+  here: readonly InstallWay[],
+  os: OsCatalogEntry | undefined,
+  packages: readonly SourcedPackage[],
+): InstallRecommendation | undefined {
+  const groups = [...new Set(here.map((way) => way.group))].map((group) => ({
+    group,
+    sources: here.filter((way) => way.group === group).map((way) => way.id),
+  }));
+  return recommendInstallOption(
+    groups,
+    os,
+    os !== undefined && packages.some((pkg) => groupOf(pkg.source) === os.distroGroupId),
+  );
 }
 
 /**
@@ -253,7 +301,7 @@ export function mainAction(way: InstallWay, setupToDo: boolean): MainAction {
       label: DOWNLOADS.has(way.id)
         ? "Download"
         : way.id === "vendor-repos"
-          ? "Get it from the website"
+          ? "See the website"
           : `Open on ${way.label}`,
     };
   }
