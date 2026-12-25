@@ -27,30 +27,92 @@ const CALLIGRA_PLAN = "/app/deb-debian%3Acalligraplan/";
 // most well-known apps don't have (they're only rated on Flathub), needed
 // to exercise UnifiedRating's per-source breakdown at all.
 const APP_EDITOR = "/app/com.github.donadigo.appeditor/";
-// A merged app with a large native-package fanout (many distros, all the
-// default "Stable" build) plus a few AUR "-git" builds — the case that
-// exposed the build-tooltip bug below (many more packages than distinct
-// builds). Its app id became "luanti" (formerly "minetest") with the
-// 2026-12-19 source refresh. Use the current id: the old one only
-// redirects in a store that was published before the rename (catalog's
-// id aliases), not in the fresh store CI seeds.
-const LUANTI = "/app/luanti/";
+/** Picks a system in the settings and waits for it to be saved. */
+async function chooseSystem(page: Page, name: string, id: string): Promise<void> {
+  await page.goto("/settings/?tab=os");
+  await page.getByRole("button", { name, exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("tuxery:settings")), { timeout: 15_000 })
+    .toContain(`"osId":"${id}"`);
+}
 
-test("an app page shows an install-options drawer listing every source, each group closed by default @private-caches", async ({
+test("the header leads with one install button, named after what a click can do @private-caches", async ({
   page,
 }) => {
   await page.goto(FIREFOX);
-  await expect(page.getByRole("button", { name: "Install" })).toBeVisible();
+  const header = page.locator("section.product-hero");
+  // No system chosen: Flathub is put forward, and it may need a one-time
+  // setup, so the button opens the instructions instead of an install.
+  await expect(header.getByRole("button", { name: "How to install" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Help me choose" })).toBeVisible();
+  await expect(header.getByText("Flathub · works on every distribution")).toBeVisible();
+  // "Copy command" only sits next to a real Install button.
+  await expect(header.getByRole("button", { name: "Copy command" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Install" }).click();
-  const flatpakSummary = page.locator("summary", { hasText: "Flatpak" });
-  await expect(flatpakSummary).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open in your software center" })).toHaveCount(0);
+  await chooseSystem(page, "Ubuntu", "ubuntu");
+  await page.goto(FIREFOX);
+  // The system applies client-side after load: these wait for it.
+  await expect(header.getByText("From Ubuntu itself")).toBeVisible();
+  await expect(header.getByRole("link", { name: "Install", exact: true })).toHaveAttribute(
+    "href",
+    "apt:firefox",
+  );
+  await expect(header.getByRole("button", { name: "Copy command" })).toBeVisible();
+});
 
-  await flatpakSummary.click();
+test('"How to install" opens the assistant on its last step, and it closes @private-caches', async ({
+  page,
+}) => {
+  await page.goto(FIREFOX);
+  const dialog = page.getByRole("dialog", { name: "Install Firefox, step by step" });
+  await page.getByRole("button", { name: "How to install" }).first().click();
+  await expect(dialog.getByRole("heading", { name: "Install Firefox from Flathub" })).toBeVisible();
+  await expect(dialog.getByText("flatpak install flathub org.mozilla.firefox")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Open in your software center" })).toHaveAttribute(
+    "href",
+    "appstream://org.mozilla.firefox",
+  );
+
+  await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
+  await expect(dialog).toBeHidden();
+});
+
+test('"Help me choose" asks one question per step, down to another edition\'s page', async ({
+  page,
+}) => {
+  await page.goto(FIREFOX);
+  await page.getByRole("button", { name: "Help me choose" }).first().click();
+  const dialog = page.getByRole("dialog", { name: "Install Firefox, step by step" });
+  // The system isn't known: it is the first question, and Next waits for it.
+  await expect(dialog.getByRole("heading", { name: "Which Linux do you use?" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Next" })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Debian", exact: true }).click();
+  await dialog.getByRole("button", { name: "Next" }).click();
+
+  // The next question, whichever it is: the edition when the product has several.
   await expect(
-    page.getByRole("link", { name: "Open in your software center" }).first(),
+    dialog.getByRole("heading", { name: /^(Which edition\?|Where do you want to get it from\?)$/ }),
   ).toBeVisible();
+  const edition = dialog.getByRole("heading", { name: "Which edition?" });
+  // Catalog datasets published before product families carry no editions.
+  test.skip((await edition.count()) === 0, "dataset predates catalog's product families");
+  await dialog.getByRole("button", { name: /^ESR/ }).click();
+  // However many questions are left (ESR may have one version only), the
+  // last one leads to the instructions.
+  const done = dialog.getByRole("heading", { name: /^Install Firefox from / });
+  const current = dialog.locator('[aria-current="step"]');
+  for (let i = 0; i < 4 && (await done.count()) === 0; i++) {
+    const before = await current.innerText();
+    await dialog.getByRole("button", { name: /^(Next|Show how to install)$/ }).click();
+    await expect(current).not.toHaveText(before);
+  }
+  // Debian ships Firefox ESR itself.
+  await expect(dialog.getByRole("heading", { name: "Install Firefox from Debian" })).toBeVisible();
+  await expect(dialog.getByText("sudo apt install firefox-esr")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Open the page of Firefox ESR" })).toHaveAttribute(
+    "href",
+    "/app/firefox/esr/",
+  );
 });
 
 test("a single-source rated app's tooltip still prefixes the figure with its source @private-caches", async ({
@@ -77,82 +139,38 @@ test("Flathub and AppCenter share one ODRS row in the tooltip, since they carry 
   );
 });
 
-test("the build count matches the builds its tooltip names @private-caches", async ({ page }) => {
-  // Real bug, found live: an earlier badge counted *packages* (dozens, one
-  // per distro, mostly the same build) next to a tooltip naming a handful
-  // of builds. The count ("N builds", its accessible name) is checked
-  // against its own tooltip — one "Edition: Version" line per
-  // combination, then "Other builds: ..." — by shape, since the exact builds
-  // depend on the dataset.
-  await page.goto(LUANTI);
-  const header = page.locator("section").first();
-  const trigger = header.getByRole("button", { name: /^\d+ builds/ }).first();
-  await expect(trigger).toBeVisible();
-  const label = (await trigger.locator(".sr-only").first().textContent()) ?? "";
-  const count = Number(/(\d+) builds/.exec(label)?.[1]);
-  const named = (await tipText(page, trigger))
-    .split("\n")
-    .map((line) => line.split(": ")[1]?.split(", ").length ?? 0)
-    .reduce((sum, n) => sum + n, 0);
-  expect(count).toBe(named);
-});
-
-test("a Flathub-verified app shows a Verified badge next to its developer, and on the Flatpak drawer row @private-caches", async ({
+test("a Flathub-verified app says so next to its developer and on its Flathub row @private-caches", async ({
   page,
 }) => {
   await page.goto(FIREFOX);
   await expect(
-    page.locator('[data-tip="Flathub has checked who publishes this app"]').getByText("Verified"),
+    page.getByTitle("Flathub has checked who publishes this app").getByText("Verified developer"),
   ).toBeVisible();
+  await expect(page.getByText("Made by Mozilla")).toBeVisible();
 
-  await page.getByRole("button", { name: "Install" }).click();
-  await page.locator("summary", { hasText: "Flatpak" }).click();
-  await expect(page.locator('[data-tip="Publisher checked by Flathub"]')).toBeVisible();
+  await page.getByRole("tab", { name: /All ways to install/ }).click();
+  const flathub = page
+    .getByRole("list", { name: "Ways to install" })
+    .getByRole("listitem")
+    .filter({ has: page.getByText("Flathub", { exact: true }) });
+  await expect(flathub.getByText("Official, verified")).toBeVisible();
 });
 
-test("the platform stack leads with the recommended way to install, and colors the selected OS's platforms @private-caches", async ({
-  page,
-}) => {
-  await page.goto(FIREFOX);
-  const stack = page.locator("section").first().locator(".flex.-space-x-2");
-  // No OS picked: Flatpak, which works everywhere, verified on Flathub.
-  expect(await tipText(page, stack)).toMatch(/^Flatpak \(recommended, ✓ verified\)/);
-  await expect(stack.locator("svg.text-primary")).toHaveCount(0);
-
-  await page.goto("/settings/?tab=os");
-  await page.getByRole("button", { name: "Fedora", exact: true }).click();
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("tuxery:settings")), { timeout: 15_000 })
-    .toContain('"osId":"fedora"');
-
-  await page.goto(FIREFOX);
-  const stackWithOs = page.locator("section").first().locator(".flex.-space-x-2");
-  // The OS pick applies client-side after load: poll. Fedora's own
-  // packages lead, then the other platforms Fedora uses, then the rest.
-  await expect
-    .poll(() => tipText(page, stackWithOs))
-    .toMatch(/^Fedora \(recommended, used on your OS\)/);
-  const lines = (await tipText(page, stackWithOs)).split("\n");
-  const firstUnused = lines.findIndex((line) => !line.includes("used on your OS"));
-  if (firstUnused >= 0)
-    expect(lines.slice(firstUnused).every((line) => !line.includes("used on your OS"))).toBe(true);
-  await expect(stackWithOs.locator("svg").first()).toHaveClass(/text-primary/);
-});
-
-test("an unverified platform says nothing about verification @private-caches", async ({ page }) => {
-  // LM Studio: on Flathub but not in its "verified" collection; Arch and
-  // Homebrew have no verification at all.
+test("an unverified app says nothing about verification @private-caches", async ({ page }) => {
+  // LM Studio: on Flathub but not in its "verified" collection.
   await page.goto("/app/ai.lmstudio.lm-studio/");
-  const stack = page.locator("section").first().locator(".flex.-space-x-2");
-  expect(await tipText(page, stack)).toBe("Flatpak (recommended)\nArch Linux\nHomebrew");
+  await expect(page.getByText("Verified developer")).toHaveCount(0);
+  await page.getByRole("tab", { name: /All ways to install/ }).click();
+  await expect(page.getByText("Official, verified")).toHaveCount(0);
 });
 
 test('"Is this your app?" links to the claim explainer, personalized with the app\'s name, and back again @private-caches', async ({
   page,
 }) => {
   await page.goto(FIREFOX);
-  // In the header, under Install (the info cards repeat it further down).
-  await page.getByRole("link", { name: "Is this your app?" }).first().click();
+  // With Tuxery's own links, in the last tab.
+  await page.getByRole("tab", { name: "Links and sources" }).click();
+  await page.getByRole("link", { name: /Is this your app\?/ }).click();
 
   await expect(page).toHaveURL("/claim/?app=firefox");
   await expect(page.getByRole("heading", { name: "Claim Firefox" })).toBeVisible();
@@ -185,21 +203,21 @@ test("a product page lists its relations and add-ons, linking related products",
   page,
 }) => {
   await page.goto(FIREFOX);
-  const related = page.getByRole("heading", { name: "Related", exact: true });
+  const forks = page.getByRole("heading", { name: "Forks of Firefox" });
   // Catalog datasets published before product families carry neither.
-  test.skip((await related.count()) === 0, "dataset predates catalog's product families");
+  test.skip((await forks.count()) === 0, "dataset predates catalog's product families");
 
-  // Firefox's curated forks (catalog's config/family-relations.json).
-  await expect(page.getByText("Forks", { exact: true })).toBeVisible();
-  // Related apps are cards now; the similar-apps row follows.
+  // Firefox's curated forks (catalog's config/family-relations.json), as cards.
   await expect(page.getByRole("link").filter({ hasText: "LibreWolf" }).first()).toHaveAttribute(
     "href",
     /^\/app\/[^/]+\/$/,
   );
-  // Then the same category's apps, titled with the category alone.
-  await expect(page.getByRole("heading", { name: "Web Browsers", level: 3 })).toBeVisible();
+  // Then the same category's apps.
+  await expect(page.getByRole("heading", { name: "More in Web Browsers" })).toBeVisible();
 
-  // Hundreds of language packs, collapsed by kind with their full count.
+  // Hundreds of language packs, in their own tab, collapsed by kind with
+  // their full count.
+  await page.getByRole("tab", { name: "Add-ons" }).click();
   await expect(page.getByRole("heading", { name: "Add-ons", exact: true })).toBeVisible();
   const languagePacks = page.locator("summary", { hasText: /^Language packs \(\d+\)$/ });
   await expect(languagePacks).toBeVisible();
@@ -207,21 +225,21 @@ test("a product page lists its relations and add-ons, linking related products",
   await expect(page.getByText(/^The 100 found in the most sources, out of \d+\.$/)).toBeVisible();
 });
 
-test("Firefox's Edition and Version pickers switch to that release line's own page", async ({
+test("an edition has its own page, which names it and lists its own ways to install", async ({
   page,
 }) => {
-  await page.goto(FIREFOX);
-  const edition = page.getByRole("button", { name: "Edition: Standard" }).first();
-  // Catalog datasets published before product families carry no tracks.
-  test.skip((await edition.count()) === 0, "dataset predates catalog's product families");
-
-  await edition.click();
-  await page.getByRole("menuitem", { name: "ESR" }).first().click();
-  await expect(page).toHaveURL(/\/app\/firefox\/esr\/$/);
-  await expect(page.getByRole("button", { name: "Edition: ESR" }).first()).toBeVisible();
-  await page.getByRole("button", { name: "Install" }).first().click();
-  await page.locator("summary", { hasText: "Debian" }).click();
-  await expect(page.getByText("sudo apt install firefox-esr")).toBeVisible();
+  const response = await page.goto("/app/firefox/esr/");
+  // Catalog datasets published before product families carry no editions.
+  test.skip(!/\/app\/firefox\/esr\/$/.test(response?.url() ?? ""), "dataset has no Firefox ESR");
+  await expect(
+    page.locator("section.product-hero").getByText("ESR", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "See Firefox Standard" })).toHaveAttribute(
+    "href",
+    "/app/firefox/",
+  );
+  await page.getByRole("tab", { name: /All ways to install/ }).click();
+  await expect(page.getByText("sudo apt install firefox-esr").first()).toBeVisible();
 
   // A path naming no release line of this product goes back to its page.
   await page.goto("/app/firefox/no-such-edition/");
@@ -233,14 +251,33 @@ test("the license and latest release show on the default build only @private-cac
 }) => {
   await page.goto("/app/firefox/");
   // Links to what the license lets you do, in the licenses guide.
-  const badge = page.getByRole("link", { name: /Free software/ });
-  await expect(badge).toHaveAttribute("href", "/docs/open-source-licenses/#mpl-20");
-  // The header shows "Updated <when>"; the full date lives in its `title`
-  // (also the tooltip).
-  await expect(page.getByTitle(/^Latest release: /)).toBeVisible();
+  await expect(page.getByRole("link", { name: "What this license lets you do" })).toHaveAttribute(
+    "href",
+    "/docs/open-source-licenses/#mpl-20",
+  );
+  await expect(page.getByText("Latest release", { exact: true })).toBeVisible();
 
   // An edition the Flathub release date doesn't describe: no date.
   await page.goto("/app/firefox/esr/");
-  await expect(page.getByRole("link", { name: /Free software/ })).toBeVisible();
-  await expect(page.getByTitle(/^Latest release: /)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "What this license lets you do" })).toBeVisible();
+  await expect(page.getByText("Latest release", { exact: true })).toHaveCount(0);
+});
+
+test("the screenshots open in a viewer, from the header's picture and from a tile @private-caches", async ({
+  page,
+}) => {
+  await page.goto(FIREFOX);
+  const viewer = page.getByRole("dialog", { name: "Firefox screenshots" });
+  await page
+    .getByRole("button", { name: /^Open screenshot 1 of \d+ of Firefox$/ })
+    .first()
+    .click();
+  await expect(viewer.getByRole("img", { name: /^Screenshot 1 of / })).toBeVisible();
+  await viewer.getByRole("button", { name: "Next screenshot" }).click();
+  await expect(viewer.getByRole("img", { name: /^Screenshot 2 of / })).toBeVisible();
+  await viewer.getByRole("button", { name: "Close", exact: true }).first().click();
+  await expect(viewer).toBeHidden();
+  // Where the pictures come from, when the dataset says so.
+  const credit = page.getByText(/^Screenshots? from /);
+  if ((await credit.count()) > 0) await expect(credit.first()).toBeVisible();
 });

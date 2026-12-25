@@ -146,6 +146,26 @@ describe("waysForSystem", () => {
     expect(waysForSystem(ways, groups, findOsEntry("debian")).best?.id).toBe("flatpak-flathub");
   });
 
+  it("keeps a publisher's apt repository for the systems that use apt, last in the list", () => {
+    const withVendor = installWays([
+      pkg({ source: "vendor-repos", homepage: "https://demo.example/install" }),
+      ...FIREFOX,
+    ]);
+    expect(withVendor.at(-1)?.id).toBe("vendor-repos");
+    const on = (id: string) =>
+      waysForSystem(withVendor, groups, findOsEntry(id)).here.some(
+        (entry) => entry.id === "vendor-repos",
+      );
+    expect(on("debian")).toBe(true);
+    expect(on("linux-mint")).toBe(true);
+    expect(on("fedora")).toBe(false);
+    expect(waysForSystem(withVendor, groups, undefined).here).toHaveLength(withVendor.length);
+    expect(mainAction(withVendor.at(-1)!, false)).toMatchObject({
+      kind: "page",
+      label: "See the website",
+    });
+  });
+
   it("has nothing to put forward when nothing fits", () => {
     const fedoraOnly = installWays([pkg({ source: "rpm-fedora" })]);
     const result = waysForSystem(fedoraOnly, groups, findOsEntry("debian"));

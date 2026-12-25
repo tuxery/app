@@ -22,5 +22,5 @@ test("searching from the header lands on real /browse results, and a result open
   await expect(page).toHaveURL(/\/app\//);
   // "Available via" is only ever rendered once real package data loaded —
   // a degraded/empty catalog would 404 before reaching this point instead.
-  await expect(page.getByText("Available via")).toBeVisible();
+  await expect(page.getByRole("tab", { name: /All ways to install/ })).toBeVisible();
 });
