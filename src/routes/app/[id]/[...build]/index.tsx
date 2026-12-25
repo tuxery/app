@@ -39,6 +39,7 @@ import { feedbackUrl } from "~/feedback";
 import { projectLinks } from "~/project-links";
 import { httpUrl } from "~/safe-url";
 import { sandboxSummary } from "~/sandbox";
+import { screenshotCredit } from "~/screenshot-credit";
 import { sparkline } from "~/sparkline";
 import { getAppById, getAppIdAlias, getAppsByCategory, getAppsByIds, getStats } from "~/catalog";
 import { resolveServerEnv } from "~/server-env";
@@ -850,6 +851,10 @@ export default component$(() => {
       kind: "data",
       topic: field && FIX_TOPICS[field],
     });
+  // Only for the screenshots: videos come from the sources alone.
+  const shotsCredit = a.screenshots?.length
+    ? screenshotCredit(a.screenshotsOrigin, a.packages)
+    : undefined;
   const picks = storePicks(a.storeCollections);
   // "Available via", one entry per platform ("AUR (14)" for 14 builds),
   // the full list of packagings one click away.
@@ -1415,6 +1420,26 @@ export default component$(() => {
               </video>
             ))}
           </div>
+          {shotsCredit ? (
+            <p class="mt-2 px-1 text-xs text-base-content/70">
+              Screenshots from{" "}
+              {shotsCredit.url ? (
+                <a href={shotsCredit.url} class="link" target="_blank" rel="noopener">
+                  {shotsCredit.place}
+                </a>
+              ) : (
+                shotsCredit.place
+              )}
+              {shotsCredit.automatic ? (
+                <>
+                  {" · Found automatically · "}
+                  <a href={fixUrl("Icon or screenshots")} class="link">
+                    Wrong image?
+                  </a>
+                </>
+              ) : null}
+            </p>
+          ) : null}
         </section>
       ) : null}
 
