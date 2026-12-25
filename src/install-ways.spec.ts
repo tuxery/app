@@ -160,7 +160,7 @@ describe("waysForSystem", () => {
     expect(on("linux-mint")).toBe(true);
     expect(on("fedora")).toBe(false);
     expect(waysForSystem(withVendor, groups, undefined).here).toHaveLength(withVendor.length);
-    expect(mainAction(withVendor.at(-1)!, false)).toMatchObject({
+    expect(mainAction(withVendor.at(-1)!)).toMatchObject({
       kind: "page",
       label: "See the website",
     });
@@ -175,44 +175,44 @@ describe("waysForSystem", () => {
 });
 
 describe("mainAction", () => {
-  it("installs when a click can start it and nothing is left to set up", () => {
-    expect(mainAction(way(FIREFOX, "flatpak-flathub"), false)).toEqual({
+  it("installs when a click can start it, even when a one-time setup may be left", () => {
+    expect(mainAction(way(FIREFOX, "flatpak-flathub"))).toEqual({
       kind: "install",
       url: "appstream://org.mozilla.firefox",
       label: "Install",
       needsFrame: false,
     });
-    expect(mainAction(way(FIREFOX, "deb-ubuntu"), false)).toMatchObject({
+    expect(mainAction(way(FIREFOX, "deb-ubuntu"))).toMatchObject({
       kind: "install",
       url: "apt:firefox",
     });
   });
 
-  it("opens the instructions when a setup comes first or only a command exists", () => {
-    expect(mainAction(way(FIREFOX, "flatpak-flathub"), true)).toEqual({
+  it("opens the instructions when there is only a command to paste", () => {
+    expect(mainAction(way(FIREFOX, "rpm-fedora"))).toEqual({
       kind: "steps",
       label: "How to install",
     });
-    expect(mainAction(way(FIREFOX, "rpm-fedora"), false).kind).toBe("steps");
+    expect(mainAction(way(FIREFOX, "pacman-aur")).kind).toBe("steps");
   });
 
   it("opens the page for a download, a shop or an installer list", () => {
-    expect(mainAction(way(FIREFOX, "appimage"), true)).toEqual({
+    expect(mainAction(way(FIREFOX, "appimage"))).toEqual({
       kind: "page",
       url: "https://example.org/firefox.AppImage",
       label: "Download",
     });
-    expect(mainAction(way([pkg({ source: "lutris" })], "lutris"), false)).toMatchObject({
+    expect(mainAction(way([pkg({ source: "lutris" })], "lutris"))).toMatchObject({
       kind: "page",
       label: "Open on Lutris",
     });
-    expect(mainAction(way([pkg({ source: "gog" })], "gog"), false)).toMatchObject({
+    expect(mainAction(way([pkg({ source: "gog" })], "gog"))).toMatchObject({
       label: "Open on GOG",
     });
   });
 
   it("falls back to the instructions when a link-only source has no page", () => {
     const bare = installWays([pkg({ source: "lutris" })])[0];
-    expect(mainAction(bare, false).kind).toBe("steps");
+    expect(mainAction(bare).kind).toBe("steps");
   });
 });

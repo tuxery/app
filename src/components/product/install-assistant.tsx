@@ -149,7 +149,10 @@ export const InstallAssistant = component$<{
       aria-label={`Install ${app.name}, step by step`}
       onClose$={() => (state.open = false)}
     >
-      <div class="modal-box sm:max-w-3xl flex flex-col gap-4">
+      {/* One height for every step: a box that grew and shrank with its
+          content moved the guide and the buttons under the pointer. The
+          step's content scrolls inside when it is longer. */}
+      <div class="modal-box sm:max-w-3xl flex flex-col gap-4 h-[85dvh] sm:h-[min(40rem,85dvh)] max-h-none overflow-hidden">
         <div class="flex items-baseline justify-between gap-3">
           <h2 class="text-lg font-bold">Install {app.name}, step by step</h2>
           <form method="dialog">
@@ -195,221 +198,229 @@ export const InstallAssistant = component$<{
           ))}
         </ol>
 
-        {step === "os" && (
-          <div class="flex flex-col gap-2.5">
-            <h3 class="text-xl font-extrabold">Which Linux do you use?</h3>
-            <p class="text-sm text-base-content/70">
-              Asked once, remembered on every page.{" "}
-              <a href="/docs/start/#which-linux-do-i-have" class="link">
-                How do I know?
-              </a>
-            </p>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {OS_CATALOG.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  class={[OPTION, "items-center", entry.id === os?.id ? OPTION_ON : OPTION_OFF]}
-                  aria-pressed={entry.id === os?.id}
-                  onClick$={() => {
-                    settings.osId.value = entry.id;
-                    state.wayId = undefined;
-                  }}
-                >
-                  <Radio on={entry.id === os?.id} />
-                  <span class="font-semibold">{entry.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {step === "edition" && (
-          <div class="flex flex-col gap-2.5">
-            <h3 class="text-xl font-extrabold">Which edition?</h3>
-            <p class="text-sm text-base-content/70">
-              Editions are different flavours of {app.name}.
-            </p>
-            <div class="grid sm:grid-cols-2 gap-2">
-              {editions.map((edition) => {
-                const on = edition.value === state.track;
-                const places = new Set(
-                  app.packages
-                    .filter((pkg) => pkg.track === edition.value)
-                    .map((pkg) => pkg.source),
-                ).size;
-                return (
-                  <button
-                    key={edition.label}
-                    type="button"
-                    class={[OPTION, on ? OPTION_ON : OPTION_OFF]}
-                    aria-pressed={on}
-                    onClick$={() => {
-                      const next = selectEdition(versionsFor, edition.value, selection);
-                      state.track = next.track;
-                      state.risk = next.risk;
-                      state.wayId = undefined;
-                    }}
-                  >
-                    <Radio on={on} />
-                    <span class="flex flex-col gap-0.5 min-w-0">
-                      <span class="font-semibold">
-                        {edition.label}
-                        {edition.value === undefined && (
-                          <span class="ml-2 text-xs font-bold text-success">
-                            Most people pick this
-                          </span>
-                        )}
-                      </span>
-                      {edition.value === undefined && <span class="text-sm">The regular one.</span>}
-                      <span class="text-xs text-base-content/70">
-                        {places === 1 ? "From 1 place" : `From ${places} places`}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {step === "version" && (
-          <div class="flex flex-col gap-2.5">
-            <h3 class="text-xl font-extrabold">Which version?</h3>
-            <p class="text-sm text-base-content/70">Most people want Stable.</p>
-            <div class="grid sm:grid-cols-2 gap-2">
-              {versions.map((version) => {
-                const on = version.value === state.risk;
-                return (
-                  <button
-                    key={version.label}
-                    type="button"
-                    class={[OPTION, on ? OPTION_ON : OPTION_OFF]}
-                    aria-pressed={on}
-                    onClick$={() => {
-                      state.risk = version.value;
-                      state.wayId = undefined;
-                    }}
-                  >
-                    <Radio on={on} />
-                    <span class="flex flex-col gap-0.5 min-w-0">
-                      <span class="font-semibold">
-                        {version.label}
-                        {version.value === undefined && (
-                          <span class="ml-2 text-xs font-bold text-success">Recommended</span>
-                        )}
-                      </span>
-                      <span class="text-sm">{versionDescription(version.value)}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {step === "source" && (
-          <div class="flex flex-col gap-2.5">
-            <h3 class="text-xl font-extrabold">Where do you want to get it from?</h3>
-            <p class="text-sm text-base-content/70">
-              {forSystem.here.length === 0
-                ? os
-                  ? `Nothing here is made for ${os.label}. These are for other distributions.`
-                  : "No source provides this one."
-                : os
-                  ? `These all work on ${os.label}.`
-                  : "Choose your system and Tuxery will tell you which option fits best."}
-            </p>
-            <div class="grid sm:grid-cols-2 gap-2">
-              {listed.map((way) => {
-                const on = way.id === chosen?.id;
-                const recommended = recommendation && way.id === forSystem.best?.id;
-                return (
-                  <button
-                    key={way.id}
-                    type="button"
-                    class={[OPTION, on ? OPTION_ON : OPTION_OFF]}
-                    aria-pressed={on}
-                    onClick$={() => (state.wayId = way.id)}
-                  >
-                    <Radio on={on} />
-                    <span class="flex flex-col gap-0.5 min-w-0">
-                      <span class="font-semibold flex flex-wrap items-center gap-x-2">
-                        {way.label}
-                        {recommended && (
-                          <span class="inline-flex items-center gap-1 text-xs font-bold text-success">
-                            <LuThumbsUp aria-hidden="true" />
-                            {recommendation.badge}
-                          </span>
-                        )}
-                      </span>
-                      <span class="text-sm">
-                        {(recommended && recommendation.reason) || way.pros}
-                      </span>
-                      <span class="text-xs text-base-content/70">
-                        {factsOf(way, needsSetup(way, settings.installGroups.value, os))}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {step === "install" && (
-          <div class="flex flex-col gap-3">
-            <div>
-              <h3 class="text-xl font-extrabold">
-                {chosen ? `Install ${app.name} from ${chosen.label}` : `Install ${app.name}`}
-              </h3>
+        <div class="flex-1 min-h-0 overflow-y-auto -m-1 p-1">
+          {step === "os" && (
+            <div class="flex flex-col gap-2.5">
+              <h3 class="text-xl font-extrabold">Which Linux do you use?</h3>
               <p class="text-sm text-base-content/70">
-                {[which, os && `on ${os.label}`].filter(Boolean).join(" · ")}
-              </p>
-            </div>
-            {costs.map((note) => {
-              const [before, after] = note.link ? note.text.split(note.link.phrase) : [note.text];
-              return (
-                <p key={note.id} class="text-sm text-base-content/70">
-                  {before}
-                  {note.link && (
-                    <a href={note.link.url} class="link" target="_blank" rel="noopener">
-                      {note.link.phrase}
-                    </a>
-                  )}
-                  {after}
-                </p>
-              );
-            })}
-            {chosen ? (
-              <div class="max-w-xl">
-                <InstallSteps
-                  key={`${chosen.id}:${chosen.pkg.name}`}
-                  way={chosen}
-                  setupToDo={needsSetup(chosen, settings.installGroups.value, os)}
-                  compatWarnings={app.compatibilityWarnings}
-                />
-              </div>
-            ) : (
-              <p class="text-sm text-base-content/70">
-                No source Tuxery reads provides this one. Check the project's website.
-              </p>
-            )}
-            {onOtherPage && (
-              <p class="text-sm">
-                <a href={buildPath(app.id, selection)} class="link link-primary">
-                  Open the page of {app.name} {selectionLabel(selection)}
+                Asked once, remembered on every page.{" "}
+                <a href="/docs/start/#which-linux-do-i-have" class="link">
+                  How do I know?
                 </a>
               </p>
-            )}
-            <p class="text-sm text-base-content/70">
-              Not sure what to do?{" "}
-              <a href="/docs/install/" class="link link-primary">
-                See how to install an app
-              </a>
-            </p>
-          </div>
-        )}
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {OS_CATALOG.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    class={[
+                      OPTION,
+                      "items-center min-h-0! py-2.5!",
+                      entry.id === os?.id ? OPTION_ON : OPTION_OFF,
+                    ]}
+                    aria-pressed={entry.id === os?.id}
+                    onClick$={() => {
+                      settings.osId.value = entry.id;
+                      state.wayId = undefined;
+                    }}
+                  >
+                    <Radio on={entry.id === os?.id} />
+                    <span class="font-semibold">{entry.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === "edition" && (
+            <div class="flex flex-col gap-2.5">
+              <h3 class="text-xl font-extrabold">Which edition?</h3>
+              <p class="text-sm text-base-content/70">
+                Editions are different flavours of {app.name}.
+              </p>
+              <div class="grid sm:grid-cols-2 gap-2">
+                {editions.map((edition) => {
+                  const on = edition.value === state.track;
+                  const places = new Set(
+                    app.packages
+                      .filter((pkg) => pkg.track === edition.value)
+                      .map((pkg) => pkg.source),
+                  ).size;
+                  return (
+                    <button
+                      key={edition.label}
+                      type="button"
+                      class={[OPTION, on ? OPTION_ON : OPTION_OFF]}
+                      aria-pressed={on}
+                      onClick$={() => {
+                        const next = selectEdition(versionsFor, edition.value, selection);
+                        state.track = next.track;
+                        state.risk = next.risk;
+                        state.wayId = undefined;
+                      }}
+                    >
+                      <Radio on={on} />
+                      <span class="flex flex-col gap-0.5 min-w-0">
+                        <span class="font-semibold">
+                          {edition.label}
+                          {edition.value === undefined && (
+                            <span class="ml-2 text-xs font-bold text-success">
+                              Most people pick this
+                            </span>
+                          )}
+                        </span>
+                        {edition.value === undefined && (
+                          <span class="text-sm">The regular one.</span>
+                        )}
+                        <span class="text-xs text-base-content/70">
+                          {places === 1 ? "From 1 place" : `From ${places} places`}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {step === "version" && (
+            <div class="flex flex-col gap-2.5">
+              <h3 class="text-xl font-extrabold">Which version?</h3>
+              <p class="text-sm text-base-content/70">Most people want Stable.</p>
+              <div class="grid sm:grid-cols-2 gap-2">
+                {versions.map((version) => {
+                  const on = version.value === state.risk;
+                  return (
+                    <button
+                      key={version.label}
+                      type="button"
+                      class={[OPTION, on ? OPTION_ON : OPTION_OFF]}
+                      aria-pressed={on}
+                      onClick$={() => {
+                        state.risk = version.value;
+                        state.wayId = undefined;
+                      }}
+                    >
+                      <Radio on={on} />
+                      <span class="flex flex-col gap-0.5 min-w-0">
+                        <span class="font-semibold">
+                          {version.label}
+                          {version.value === undefined && (
+                            <span class="ml-2 text-xs font-bold text-success">Recommended</span>
+                          )}
+                        </span>
+                        <span class="text-sm">{versionDescription(version.value)}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {step === "source" && (
+            <div class="flex flex-col gap-2.5">
+              <h3 class="text-xl font-extrabold">Where do you want to get it from?</h3>
+              <p class="text-sm text-base-content/70">
+                {forSystem.here.length === 0
+                  ? os
+                    ? `Nothing here is made for ${os.label}. These are for other distributions.`
+                    : "No source provides this one."
+                  : os
+                    ? `These all work on ${os.label}.`
+                    : "Choose your system and Tuxery will tell you which option fits best."}
+              </p>
+              <div class="grid sm:grid-cols-2 gap-2">
+                {listed.map((way) => {
+                  const on = way.id === chosen?.id;
+                  const recommended = recommendation && way.id === forSystem.best?.id;
+                  return (
+                    <button
+                      key={way.id}
+                      type="button"
+                      class={[OPTION, on ? OPTION_ON : OPTION_OFF]}
+                      aria-pressed={on}
+                      onClick$={() => (state.wayId = way.id)}
+                    >
+                      <Radio on={on} />
+                      <span class="flex flex-col gap-0.5 min-w-0">
+                        <span class="font-semibold flex flex-wrap items-center gap-x-2">
+                          {way.label}
+                          {recommended && (
+                            <span class="inline-flex items-center gap-1 text-xs font-bold text-success">
+                              <LuThumbsUp aria-hidden="true" />
+                              {recommendation.badge}
+                            </span>
+                          )}
+                        </span>
+                        <span class="text-sm">
+                          {(recommended && recommendation.reason) || way.pros}
+                        </span>
+                        <span class="text-xs text-base-content/70">
+                          {factsOf(way, needsSetup(way, settings.installGroups.value, os))}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {step === "install" && (
+            <div class="flex flex-col gap-3">
+              <div>
+                <h3 class="text-xl font-extrabold">
+                  {chosen ? `Install ${app.name} from ${chosen.label}` : `Install ${app.name}`}
+                </h3>
+                <p class="text-sm text-base-content/70">
+                  {[which, os && `on ${os.label}`].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+              {costs.map((note) => {
+                const [before, after] = note.link ? note.text.split(note.link.phrase) : [note.text];
+                return (
+                  <p key={note.id} class="text-sm text-base-content/70">
+                    {before}
+                    {note.link && (
+                      <a href={note.link.url} class="link" target="_blank" rel="noopener">
+                        {note.link.phrase}
+                      </a>
+                    )}
+                    {after}
+                  </p>
+                );
+              })}
+              {chosen ? (
+                <div class="max-w-xl">
+                  <InstallSteps
+                    key={`${chosen.id}:${chosen.pkg.name}`}
+                    way={chosen}
+                    setupToDo={needsSetup(chosen, settings.installGroups.value, os)}
+                    compatWarnings={app.compatibilityWarnings}
+                  />
+                </div>
+              ) : (
+                <p class="text-sm text-base-content/70">
+                  No source Tuxery reads provides this one. Check the project's website.
+                </p>
+              )}
+              {onOtherPage && (
+                <p class="text-sm">
+                  <a href={buildPath(app.id, selection)} class="link link-primary">
+                    Open the page of {app.name} {selectionLabel(selection)}
+                  </a>
+                </p>
+              )}
+              <p class="text-sm text-base-content/70">
+                Not sure what to do?{" "}
+                <a href="/docs/install/" class="link link-primary">
+                  See how to install an app
+                </a>
+              </p>
+            </div>
+          )}
+        </div>
 
         <div class="flex flex-wrap items-center gap-3">
           {index > 0 && (

@@ -85,7 +85,7 @@ export const InstallSteps = component$<{
   compatWarnings?: CatalogApp["compatibilityWarnings"];
 }>(({ way, setupToDo, compatWarnings }) => {
   const settings = useSettings();
-  const action = mainAction(way, setupToDo);
+  const action = mainAction(way);
   const warning = compatWarnings?.find((entry) => entry.source === way.id);
   const costNote = sourceCostNote(way.id);
   const setupId = way.setupId;

@@ -269,8 +269,12 @@ export function recommendationFor(
  * What the page's main button does for a way:
  * - `install`: starts the install in the software center;
  * - `page`: opens the page where it is downloaded or bought;
- * - `steps`: nothing can start from a click (a command to paste, or a
- *   one-time setup first), so the button opens the instructions.
+ * - `steps`: nothing can start from a click (there is only a command to
+ *   paste), so the button opens the instructions.
+ *
+ * A one-time setup that may still be to do doesn't change the button: a
+ * button that only opened another one read as a detour. The page says it
+ * next to the button instead (see `needsSetup`).
  */
 export type MainAction =
   | { kind: "install"; url: string; label: string; needsFrame: boolean }
@@ -285,8 +289,8 @@ const DOWNLOADS: ReadonlySet<PackageSourceId> = new Set([
   "github-releases",
 ]);
 
-export function mainAction(way: InstallWay, setupToDo: boolean): MainAction {
-  if (way.deepLink && !setupToDo) {
+export function mainAction(way: InstallWay): MainAction {
+  if (way.deepLink) {
     return {
       kind: "install",
       url: way.deepLink,

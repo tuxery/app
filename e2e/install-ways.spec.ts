@@ -46,16 +46,18 @@ test("lists one way per source, native package managers with a command to copy @
   await expect(row(page, "Fedora").getByText("sudo dnf install 0ad")).toBeVisible();
 });
 
-test("Flathub's row starts the install with appstream://, once its one-time setup is out of the way @private-caches", async ({
+test("Flathub's row starts the install with appstream://, its one-time setup one click away @private-caches", async ({
   page,
 }) => {
   await page.goto("/app/firefox/");
   await openWays(page);
   const flathub = row(page, "Flathub");
   await expect(flathub.getByText("flatpak install flathub org.mozilla.firefox")).toBeVisible();
-  // No system chosen: Flathub may still have to be added, so no button yet.
-  await expect(flathub.getByRole("link", { name: "Open in your software center" })).toHaveCount(0);
+  await expect(
+    flathub.getByRole("link", { name: "Open in your software center" }).first(),
+  ).toHaveAttribute("href", "appstream://org.mozilla.firefox");
 
+  // No system chosen: Flathub may still have to be added.
   await flathub.getByRole("button", { name: "What to do first" }).click();
   await expect(flathub.getByText("Flatpak has to know where Flathub is")).toBeVisible();
   await expect(flathub.getByRole("link", { name: "See it on Flathub" })).toHaveAttribute(
@@ -63,9 +65,7 @@ test("Flathub's row starts the install with appstream://, once its one-time setu
     "https://flathub.org/apps/org.mozilla.firefox",
   );
   await flathub.getByRole("button", { name: "I've already done this" }).click();
-  await expect(
-    flathub.getByRole("link", { name: "Open in your software center" }).first(),
-  ).toHaveAttribute("href", "appstream://org.mozilla.firefox");
+  await expect(flathub.getByText("Flatpak has to know where Flathub is")).toHaveCount(0);
 });
 
 test("a distribution's package with a real apt: handler (Debian) has it as its install button @private-caches", async ({

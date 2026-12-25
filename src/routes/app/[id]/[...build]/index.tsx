@@ -444,9 +444,12 @@ export default component$(() => {
   const recommendation = forSystem.best
     ? recommendationFor(forSystem.here, selectedOs, a.packages)
     : undefined;
-  const action = best
-    ? mainAction(best, needsSetup(best, settings.installGroups.value, selectedOs))
-    : undefined;
+  const action = best ? mainAction(best) : undefined;
+  // A setup the main button's source may still need, once: said next to it.
+  const setupHint =
+    best && action?.kind !== "steps" && needsSetup(best, settings.installGroups.value, selectedOs)
+      ? best.label
+      : undefined;
   const canChoose = ways.length > 1 || hasWhich;
   // Under the buttons: where the main one gets it from, and why that one.
   const underButtons = best
@@ -494,6 +497,8 @@ export default component$(() => {
   const buttons = {
     action,
     command: best?.command,
+    setupHint,
+    under: underButtons,
     canChoose,
     askOs: selectedOs === undefined,
     pageSelection: selection,
@@ -674,7 +679,6 @@ export default component$(() => {
 
             <div class="mt-2 flex flex-col gap-2">
               <InstallButtons {...buttons} cine={hero === "cine"} />
-              {underButtons && <p class="text-sm product-hero-muted opacity-80">{underButtons}</p>}
               {!best && (
                 <p class="text-sm product-hero-muted max-w-md">
                   No source Tuxery reads provides this one.{" "}

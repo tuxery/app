@@ -41,13 +41,18 @@ test("the header leads with one install button, named after what a click can do 
 }) => {
   await page.goto(FIREFOX);
   const header = page.locator("section.product-hero");
-  // No system chosen: Flathub is put forward, and it may need a one-time
-  // setup, so the button opens the instructions instead of an install.
-  await expect(header.getByRole("button", { name: "How to install" })).toBeVisible();
+  // No system chosen: Flathub is put forward, and a click can start it.
+  await expect(header.getByRole("link", { name: "Install", exact: true })).toHaveAttribute(
+    "href",
+    "appstream://org.mozilla.firefox",
+  );
   await expect(header.getByRole("button", { name: "Help me choose" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Copy command" })).toBeVisible();
   await expect(header.getByText("Flathub · works on every distribution")).toBeVisible();
-  // "Copy command" only sits next to a real Install button.
-  await expect(header.getByRole("button", { name: "Copy command" })).toHaveCount(0);
+  // Flathub may still have to be set up: said next to the buttons, not
+  // behind another button.
+  await expect(header.getByText("First time using Flathub?")).toBeVisible();
+  await expect(header.getByRole("button", { name: "How to install" })).toHaveCount(0);
 
   await chooseSystem(page, "Ubuntu", "ubuntu");
   await page.goto(FIREFOX);
@@ -58,15 +63,18 @@ test("the header leads with one install button, named after what a click can do 
     "apt:firefox",
   );
   await expect(header.getByRole("button", { name: "Copy command" })).toBeVisible();
+  // Nothing to set up for Ubuntu's own package.
+  await expect(header.getByText(/^First time using/)).toHaveCount(0);
 });
 
-test('"How to install" opens the assistant on its last step, and it closes @private-caches', async ({
+test("the one-time setup is one link away from the buttons, in the assistant's last step @private-caches", async ({
   page,
 }) => {
   await page.goto(FIREFOX);
   const dialog = page.getByRole("dialog", { name: "Install Firefox, step by step" });
-  await page.getByRole("button", { name: "How to install" }).first().click();
+  await page.getByRole("button", { name: "See what to do" }).click();
   await expect(dialog.getByRole("heading", { name: "Install Firefox from Flathub" })).toBeVisible();
+  await expect(dialog.getByText("Flatpak has to know where Flathub is")).toBeVisible();
   await expect(dialog.getByText("flatpak install flathub org.mozilla.firefox")).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Open in your software center" })).toHaveAttribute(
     "href",
