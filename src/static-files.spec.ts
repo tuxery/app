@@ -36,6 +36,7 @@ describe("robotsTxt", () => {
     const file = robotsTxt();
     for (const rule of [
       "Disallow: /claim/",
+      "Disallow: /feedback/",
       "Disallow: /browse?",
       "Disallow: /browse/?",
       "Disallow: /app/*/*/",
