@@ -27,7 +27,8 @@ export function readyFormats(os: OsCatalogEntry | undefined): string[] {
  * groups it's on: the selected OS's own packages (its package manager,
  * nothing to set up), else a format the OS comes with (`ready`: Snap on
  * Ubuntu), else Flatpak (works on every distribution), else the first
- * group the OS uses, else the first one listed.
+ * group the OS uses, else the first one listed. Snap comes last wherever
+ * the OS doesn't ship it.
  */
 export function recommendedGroup(
   present: string[],
@@ -39,7 +40,11 @@ export function recommendedGroup(
   const shipped = ready.find((group) => present.includes(group));
   if (shipped) return shipped;
   if (present.includes("Flatpak")) return "Flatpak";
-  return present.find((group) => usedByOs?.has(group)) ?? present[0];
+  // Snap is Canonical's own format: put forward on the systems that come
+  // with it (above), and only as a last resort anywhere else.
+  // Among what the OS can use at all (everything, when it isn't known).
+  const usable = present.filter((group) => usedByOs?.has(group) ?? true);
+  return usable.find((group) => group !== "Snap") ?? usable[0] ?? present[0];
 }
 
 /**

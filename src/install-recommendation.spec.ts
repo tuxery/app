@@ -114,4 +114,22 @@ describe("recommendInstallOption", () => {
     // Fedora comes with neither: Flatpak, as before.
     expect(recommendInstallOption(groups, findOsEntry("fedora"))?.group).toBe("Flatpak");
   });
+
+  it("keeps Snap for last where the system doesn't come with it", () => {
+    const groups = [
+      { group: "Snap", sources: ["snap-snapcraft" as const] },
+      { group: "AppImage", sources: ["appimage" as const] },
+    ];
+    // Debian doesn't ship Snap: the AppImage first.
+    expect(recommendInstallOption(groups, findOsEntry("debian"))?.group).toBe("AppImage");
+    // Ubuntu does.
+    expect(recommendInstallOption(groups, findOsEntry("ubuntu"))?.group).toBe("Snap");
+    // Debian's own package before either.
+    expect(
+      recommendInstallOption(
+        [...groups, { group: "Debian", sources: ["deb-debian"] }],
+        findOsEntry("debian"),
+      )?.group,
+    ).toBe("Debian");
+  });
 });

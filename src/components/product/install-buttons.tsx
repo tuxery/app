@@ -2,6 +2,7 @@ import { $, component$, useSignal } from "@qwik.dev/core";
 import { LuCompass, LuDownload, LuExternalLink, LuListOrdered } from "@qwikest/icons/lucide";
 import { openDeepLinkInFrame } from "~/deep-link";
 import type { MainAction } from "~/install-ways";
+import type { BuildSelection } from "~/product-builds";
 import type { HelperState, Wish } from "./install-helper";
 
 /**
@@ -27,11 +28,15 @@ export const InstallButtons = component$<{
   /** On a game's dark header: light buttons whatever the theme. */
   cine?: boolean;
   compact?: boolean;
+  /** The edition and version the page's buttons act on: the helper starts from it. */
+  selection: BuildSelection;
   helper: HelperState;
-}>(({ action, canChoose, setupHint, under, cine, compact, helper }) => {
+}>(({ action, canChoose, setupHint, under, cine, compact, selection, helper }) => {
   const nothingOpened = useSignal(false);
 
   const open = $((wish: Wish) => {
+    helper.track = selection.track;
+    helper.risk = selection.risk;
     helper.wish = wish;
     helper.open = true;
   });

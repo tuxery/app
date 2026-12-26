@@ -143,9 +143,15 @@ test('"Help me choose" asks what matters most and answers in the same pop-up @pr
   await expect(dialog.getByText("Open the app called Terminal.")).toBeVisible();
   await expect(dialog.getByText("sudo dnf install firefox")).toBeVisible();
 
-  // The other editions keep their own pages.
-  const esr = dialog.getByRole("link", { name: "ESR", exact: true });
-  if ((await esr.count()) > 0) await expect(esr).toHaveAttribute("href", "/app/firefox/esr/");
+  // The other editions and versions are picked right there, without
+  // leaving the page: Debian has Firefox ESR itself.
+  const edition = dialog.getByRole("combobox", { name: "Edition" });
+  if ((await edition.count()) > 0) {
+    await dialog.getByRole("combobox", { name: "Your Linux" }).selectOption({ label: "Debian" });
+    await edition.selectOption({ label: "ESR" });
+    await expect(dialog.getByText("sudo apt install firefox-esr")).toBeVisible();
+    await expect(page).toHaveURL(FIREFOX);
+  }
 
   // And the whole list is one link away.
   await dialog.getByRole("button", { name: /^See all \d+ ways to install$/ }).click();
@@ -190,7 +196,7 @@ test("a Flathub-verified app says so next to its developer and on its Flathub ro
     .getByRole("list", { name: "Ways to install" })
     .getByRole("listitem")
     .filter({ has: page.getByText("Flathub", { exact: true }) });
-  await expect(flathub.getByText("Official, verified")).toBeVisible();
+  await expect(flathub.getByText("Verified", { exact: true })).toBeVisible();
 });
 
 test("an unverified app says nothing about verification @private-caches", async ({ page }) => {
@@ -198,7 +204,9 @@ test("an unverified app says nothing about verification @private-caches", async 
   await page.goto("/app/ai.lmstudio.lm-studio/");
   await expect(page.getByTitle(/^Flathub has checked who publishes/)).toHaveCount(0);
   await showAllWays(page);
-  await expect(page.getByText("Official, verified")).toHaveCount(0);
+  await expect(
+    page.getByRole("list", { name: "Ways to install" }).getByText("Verified", { exact: true }),
+  ).toHaveCount(0);
 });
 
 test('"Is this your app?" links to the claim explainer, personalized with the app\'s name, and back again @private-caches', async ({
@@ -269,42 +277,47 @@ test("the sidebar's links open the folded parts they lead to", async ({ page }) 
   await expect(sources.getByText(/^This page merges/)).toBeVisible();
 });
 
-test("an edition has its own page, which names it and lists its own ways to install", async ({
+test("a product has one page: its editions are picked from it, and their old addresses lead back", async ({
   page,
 }) => {
-  const response = await page.goto("/app/firefox/esr/");
-  // Catalog datasets published before product families carry no editions.
-  test.skip(!/\/app\/firefox\/esr\/$/.test(response?.url() ?? ""), "dataset has no Firefox ESR");
-  await expect(
-    page.locator("section.product-hero").getByText("ESR", { exact: true }),
-  ).toBeVisible();
-  await expect(page.getByRole("link", { name: "See Firefox Standard" })).toHaveAttribute(
-    "href",
-    "/app/firefox/",
-  );
-  await showAllWays(page);
-  await expect(page.getByText("sudo apt install firefox-esr").first()).toBeVisible();
-
-  // A path naming no release line of this product goes back to its page.
+  // The address an edition used to have.
+  await page.goto("/app/firefox/esr/");
+  await expect(page).toHaveURL(/\/app\/firefox\/$/);
+  // So does a path naming no edition at all.
   await page.goto("/app/firefox/no-such-edition/");
   await expect(page).toHaveURL(/\/app\/firefox\/$/);
+
+  const info = page.locator("aside");
+  const esr = info.getByRole("button", { name: "ESR", exact: true });
+  // Catalog datasets published before product families carry no editions.
+  test.skip((await esr.count()) === 0, "dataset has no Firefox ESR");
+  // The sidebar says which edition the page is about, and opens the helper
+  // on another one.
+  await expect(info.getByText("Standard", { exact: true })).toBeVisible();
+  await esr.click();
+  const dialog = page.getByRole("dialog", { name: "Help me choose how to install Firefox" });
+  await expect(dialog.getByRole("combobox", { name: "Edition" })).toHaveValue("esr");
+  await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
+
+  // The table of ways to install holds every edition too.
+  await showAllWays(page);
+  await page
+    .getByRole("group", { name: "Edition and version" })
+    .getByRole("button", { name: "ESR", exact: true })
+    .click();
+  await expect(page.getByText("sudo apt install firefox-esr").first()).toBeVisible();
 });
 
-test("the license and latest release show on the default build only @private-caches", async ({
+test("the license links to what it lets you do, and the latest release is dated @private-caches", async ({
   page,
 }) => {
   await page.goto("/app/firefox/");
-  // Links to what the license lets you do, in the licenses guide.
+  // In the licenses guide.
   await expect(page.getByRole("link", { name: "What this license lets you do" })).toHaveAttribute(
     "href",
     "/docs/open-source-licenses/#mpl-20",
   );
   await expect(page.getByText("Latest release", { exact: true })).toBeVisible();
-
-  // An edition the Flathub release date doesn't describe: no date.
-  await page.goto("/app/firefox/esr/");
-  await expect(page.getByRole("link", { name: "What this license lets you do" })).toBeVisible();
-  await expect(page.getByText("Latest release", { exact: true })).toHaveCount(0);
 });
 
 test("the screenshots open in a viewer, from the header's picture and from a tile @private-caches", async ({

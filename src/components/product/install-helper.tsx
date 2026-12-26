@@ -1,15 +1,14 @@
 import { component$, isBrowser, useSignal, useTask$ } from "@qwik.dev/core";
 import { LuShield, LuTerminal, LuThumbsUp } from "@qwikest/icons/lucide";
-import type { CatalogApp } from "~/catalog-types";
+import type { CatalogApp, Risk } from "~/catalog-types";
 import type { CostNote } from "~/cost-notes";
 import { installWays, needsSetup, recommendationFor, waysForSystem } from "~/install-ways";
 import { findOsEntry, OS_CATALOG } from "~/os-catalog";
 import {
-  buildPath,
   editionsOf,
   packagesOf,
-  selectionLabel,
-  versionsOf,
+  selectEdition,
+  versionsByEdition,
   type BuildSelection,
 } from "~/product-builds";
 import { useSettings } from "~/settings";
@@ -22,6 +21,9 @@ export type Wish = "simple" | "apart" | "terminal";
 export interface HelperState {
   open: boolean;
   wish: Wish;
+  /** The edition and version it answers for: the page's own until the visitor picks another. */
+  track: string | undefined;
+  risk: Risk | undefined;
 }
 
 const WISH =
@@ -38,12 +40,11 @@ const WISH_OFF = "border-base-300 hover:border-base-content/40";
  */
 export const InstallHelper = component$<{
   app: Pick<CatalogApp, "id" | "name" | "homepage" | "packages" | "compatibilityWarnings">;
-  selection: BuildSelection;
   costs: CostNote[];
   state: HelperState;
   totalWays: number;
   onSeeAll$: () => void;
-}>(({ app, selection, costs, state, totalWays, onSeeAll$ }) => {
+}>(({ app, costs, state, totalWays, onSeeAll$ }) => {
   const settings = useSettings();
   const dialog = useSignal<HTMLDialogElement>();
 
@@ -55,6 +56,10 @@ export const InstallHelper = component$<{
   });
 
   const os = findOsEntry(settings.osId.value);
+  const selection: BuildSelection = { track: state.track, risk: state.risk };
+  const editions = editionsOf(app.packages);
+  const versionsFor = versionsByEdition(app.packages);
+  const versions = versionsFor[state.track ?? ""] ?? [];
   const ways = installWays(packagesOf(app.packages, selection), app.homepage);
   const forSystem = waysForSystem(ways, settings.installGroups.value, os);
   const listed = forSystem.here.length > 0 ? forSystem.here : forSystem.elsewhere;
@@ -90,17 +95,6 @@ export const InstallHelper = component$<{
   ].filter((wish) => wish.way !== undefined);
   const current = wishes.find((wish) => wish.id === state.wish) ?? wishes[0];
   const way = current?.way;
-  // The product's other editions and versions, each with its own page.
-  const others = editionsOf(app.packages)
-    .flatMap((edition) =>
-      versionsOf(app.packages, edition.value).map((version): BuildSelection => ({
-        track: edition.value,
-        risk: version.value,
-      })),
-    )
-    .filter((other) => other.track !== selection.track || other.risk !== selection.risk)
-    .slice(0, 6);
-
   return (
     <dialog
       ref={dialog}
@@ -121,28 +115,81 @@ export const InstallHelper = component$<{
           </form>
         </div>
 
-        <label class="flex flex-wrap items-center gap-2 text-sm">
-          <span class="text-base-content/70">{os ? "Your Linux:" : "Which Linux do you use?"}</span>
-          <select
-            class="select select-sm w-auto"
-            aria-label="Your Linux"
-            onChange$={(_, element) => (settings.osId.value = element.value || undefined)}
-          >
-            <option value="" selected={!os}>
-              I don't know
-            </option>
-            {OS_CATALOG.map((entry) => (
-              <option key={entry.id} value={entry.id} selected={entry.id === os?.id}>
-                {entry.label}
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <label class="flex items-center gap-2">
+            <span class="text-base-content/70">
+              {os ? "Your Linux" : "Which Linux do you use?"}
+            </span>
+            <select
+              class="select select-sm w-auto"
+              aria-label="Your Linux"
+              onChange$={(_, element) => (settings.osId.value = element.value || undefined)}
+            >
+              <option value="" selected={!os}>
+                I don't know
               </option>
-            ))}
-          </select>
+              {OS_CATALOG.map((entry) => (
+                <option key={entry.id} value={entry.id} selected={entry.id === os?.id}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {editions.length > 1 && (
+            <label class="flex items-center gap-2">
+              <span class="text-base-content/70">Edition</span>
+              <select
+                class="select select-sm w-auto"
+                aria-label="Edition"
+                onChange$={(_, element) => {
+                  const next = selectEdition(versionsFor, element.value || undefined, {
+                    track: state.track,
+                    risk: state.risk,
+                  });
+                  state.track = next.track;
+                  state.risk = next.risk;
+                }}
+              >
+                {editions.map((edition) => (
+                  <option
+                    key={edition.label}
+                    value={edition.value ?? ""}
+                    selected={edition.value === state.track}
+                  >
+                    {edition.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {versions.length > 1 && (
+            <label class="flex items-center gap-2">
+              <span class="text-base-content/70">Version</span>
+              <select
+                class="select select-sm w-auto"
+                aria-label="Version"
+                onChange$={(_, element) =>
+                  (state.risk = (element.value || undefined) as Risk | undefined)
+                }
+              >
+                {versions.map((version) => (
+                  <option
+                    key={version.label}
+                    value={version.value ?? ""}
+                    selected={version.value === state.risk}
+                  >
+                    {version.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {!os && (
             <a href="/docs/start/#which-linux-do-i-have" class="link text-base-content/70">
-              How do I know?
+              How do I know which Linux I have?
             </a>
           )}
-        </label>
+        </div>
 
         {wishes.length > 1 && (
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -193,7 +240,7 @@ export const InstallHelper = component$<{
                 );
               })}
               <InstallSteps
-                key={`${current?.id}:${way.id}`}
+                key={`${current?.id}:${way.id}:${way.pkg.name}`}
                 way={way}
                 setupToDo={needsSetup(way, settings.installGroups.value, os)}
                 compatWarnings={app.compatibilityWarnings}
@@ -208,20 +255,6 @@ export const InstallHelper = component$<{
         </div>
 
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          {others.length > 0 && (
-            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-base-content/70">
-              Other editions and versions:
-              {others.map((other) => (
-                <a
-                  key={buildPath(app.id, other)}
-                  href={buildPath(app.id, other)}
-                  class="link link-primary"
-                >
-                  {selectionLabel(other)}
-                </a>
-              ))}
-            </p>
-          )}
           <span class="flex-1" />
           {totalWays > 1 && (
             <button

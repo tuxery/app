@@ -53,14 +53,14 @@ export const DeepLinkButton = component$<{
   });
   if (!needsFrame) {
     return (
-      <a href={url} class={classes}>
+      <a href={url} class={classes} title="Opens your software center">
         {label}
       </a>
     );
   }
   return (
-    <div class="flex flex-col gap-1">
-      <button type="button" class={classes} onClick$={open}>
+    <div class="flex flex-col items-start gap-1">
+      <button type="button" class={classes} title="Opens your software center" onClick$={open}>
         {label}
       </button>
       {failed.value && (

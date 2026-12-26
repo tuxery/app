@@ -53,9 +53,10 @@ test("Flathub's row starts the install with appstream://, its one-time setup one
   await openWays(page);
   const flathub = row(page, "Flathub");
   await expect(flathub.getByText("flatpak install flathub org.mozilla.firefox")).toBeVisible();
-  await expect(
-    flathub.getByRole("link", { name: "Open in your software center" }).first(),
-  ).toHaveAttribute("href", "appstream://org.mozilla.firefox");
+  await expect(flathub.getByRole("link", { name: "Install", exact: true }).first()).toHaveAttribute(
+    "href",
+    "appstream://org.mozilla.firefox",
+  );
 
   // No system chosen: Flathub may still have to be added.
   await flathub.getByRole("button", { name: "What to do first" }).click();
@@ -71,10 +72,15 @@ test("Flathub's row starts the install with appstream://, its one-time setup one
 test("a distribution's package with a real apt: handler (Debian) has it as its install button @private-caches", async ({
   page,
 }) => {
-  await page.goto("/app/firefox/esr/");
+  await page.goto("/app/firefox/");
   await openWays(page);
+  // Debian ships Firefox ESR, an edition picked above the table.
+  await page
+    .getByRole("group", { name: "Edition and version" })
+    .getByRole("button", { name: "ESR", exact: true })
+    .click();
   await expect(
-    row(page, "Debian").getByRole("link", { name: "Open in your software center" }),
+    row(page, "Debian").getByRole("link", { name: "Install", exact: true }),
   ).toHaveAttribute("href", /^apt:/);
 });
 
@@ -85,7 +91,7 @@ test("AppImage has a Download button and a helper to set up, not the software ce
   await openWays(page);
   const appimage = row(page, "AppImage");
   await expect(appimage.getByRole("link", { name: "Download" })).toBeVisible();
-  await expect(appimage.getByRole("link", { name: "Open in your software center" })).toHaveCount(0);
+  await expect(appimage.getByRole("link", { name: "Install", exact: true })).toHaveCount(0);
   await appimage.getByRole("button", { name: "What to do first" }).click();
   await expect(appimage.getByText("Gear Lever", { exact: false }).first()).toBeVisible();
 });
@@ -113,8 +119,10 @@ test("a source with several builds (the AUR's -bin) keeps the others one click a
   await aur.locator("summary", { hasText: /other builds? from AUR/ }).click();
   await expect(aur.getByText("yay -S jan-bin", { exact: true })).toBeVisible();
 
-  await page.goto("/app/jan-ai/git/");
-  await openWays(page);
+  await page
+    .getByRole("group", { name: "Edition and version" })
+    .getByRole("button", { name: "Git", exact: true })
+    .click();
   await expect(row(page, "AUR").getByText("yay -S jan-git", { exact: true })).toBeVisible();
 });
 
