@@ -38,7 +38,7 @@ test("the Suitable for filter lists rated products only, each in a bracket at or
 test("a product page shows its age bracket, the age it rounds up, and Unrated when nothing rates it @private-caches", async ({
   page,
 }) => {
-  const badge = page.locator("a.badge[href='/docs/glossary/#age-rating']");
+  const badge = page.locator("a[href='/docs/glossary/#age-rating']");
 
   // 0 A.D.: OARS 14 at its strictest, a 16+ bracket.
   await page.goto("/app/0ad/");

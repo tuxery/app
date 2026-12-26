@@ -94,4 +94,24 @@ describe("recommendInstallOption", () => {
       ),
     ).toEqual({ group: "Snap", badge: "Recommended for Fedora" });
   });
+
+  it("follows the format a system comes with before Flatpak: Snap on Ubuntu", () => {
+    const ubuntu = findOsEntry("ubuntu");
+    const groups = [
+      { group: "Flatpak", sources: ["flatpak-flathub" as const] },
+      { group: "Snap", sources: ["snap-snapcraft" as const] },
+    ];
+    expect(recommendInstallOption(groups, ubuntu)).toEqual({
+      group: "Snap",
+      badge: "Recommended for Ubuntu",
+      reason: "Ubuntu doesn't provide this app itself. Snap comes with Ubuntu, ready to use.",
+    });
+    // Ubuntu's own package still comes first when there is one.
+    expect(
+      recommendInstallOption([...groups, { group: "Ubuntu", sources: ["deb-ubuntu"] }], ubuntu)
+        ?.group,
+    ).toBe("Ubuntu");
+    // Fedora comes with neither: Flatpak, as before.
+    expect(recommendInstallOption(groups, findOsEntry("fedora"))?.group).toBe("Flatpak");
+  });
 });

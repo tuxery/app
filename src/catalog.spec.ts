@@ -56,6 +56,23 @@ describe("toCatalogApp", () => {
     expect(app.packages.map((pkg) => pkg.name)).toEqual(["demo", "demo", "demo"]);
   });
 
+  it("reads where the screenshots come from, in either shape", () => {
+    const from = (value: unknown) =>
+      toCatalogApp(row({ screenshots_origin_json: JSON.stringify(value) })).screenshotsOrigin;
+    expect(from({ source: "flatpak-flathub" })).toEqual({ source: "flatpak-flathub" });
+    expect(from({ page: "https://demo.example/shots", automatic: true })).toEqual({
+      page: "https://demo.example/shots",
+      automatic: true,
+    });
+    expect(from({ page: "https://demo.example/shots" })).toEqual({
+      page: "https://demo.example/shots",
+    });
+    expect(from({ page: "javascript:alert(1)", automatic: true })).toBeUndefined();
+    expect(from("flathub")).toBeUndefined();
+    // A dataset published before the column existed.
+    expect(toCatalogApp(row({})).screenshotsOrigin).toBeUndefined();
+  });
+
   it("reads empty columns as absent", () => {
     const app = toCatalogApp(row({ homepage: null, icon_url: null }));
     expect(app.homepage).toBeUndefined();
