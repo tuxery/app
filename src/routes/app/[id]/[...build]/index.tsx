@@ -3,6 +3,7 @@ import { routeLoader$, useLocation } from "@qwik.dev/router";
 import type { DocumentHead } from "@qwik.dev/router";
 import { unique } from "helpers4/array";
 import {
+  LuActivity,
   LuAlertTriangle,
   LuBadgeCheck,
   LuBookOpen,
@@ -11,14 +12,19 @@ import {
   LuCode,
   LuFlag,
   LuGlobe,
+  LuHardDrive,
   LuHeart,
   LuHelpCircle,
   LuImage,
-  LuInfo,
   LuLanguages,
+  LuLock,
   LuMail,
   LuPackage,
   LuPencil,
+  LuShield,
+  LuSparkles,
+  LuStar,
+  LuUnlock,
   LuUsers,
   LuWallet,
 } from "@qwikest/icons/lucide";
@@ -41,14 +47,8 @@ import { useCatalogUnavailable } from "~/routes/layout";
 import { labelledIssuesUrl } from "~/contribute-links";
 import { dataIssues, FIX_TOPICS, type FixField } from "~/data-issues";
 import { feedbackUrl } from "~/feedback";
-import { goodToKnow } from "~/good-to-know";
-import {
-  installWays,
-  mainAction,
-  needsSetup,
-  recommendationFor,
-  waysForSystem,
-} from "~/install-ways";
+import { goodToKnow, type KnowItem } from "~/good-to-know";
+import { installWays, mainAction, needsSetup, waysForSystem } from "~/install-ways";
 import { projectLinks, type ProjectLinkType } from "~/project-links";
 import { httpUrl } from "~/safe-url";
 import { sandboxSummary } from "~/sandbox";
@@ -96,9 +96,9 @@ import { AppCardLink } from "~/components/app-card/app-card";
 import { CategoryIcon } from "~/components/category-icon/category-icon";
 import { categoryPageHref, categoryTrail } from "~/categories";
 import { HorizontalScroller } from "~/components/horizontal-scroller/horizontal-scroller";
-import { InstallAssistant, type AssistantState } from "~/components/product/install-assistant";
+import { InstallHelper, type HelperState } from "~/components/product/install-helper";
 import { InstallButtons } from "~/components/product/install-buttons";
-import { InstallTable } from "~/components/product/install-table";
+import { WaysToInstall } from "~/components/product/install-table";
 import {
   ProductGallery,
   ScreenshotCreditLine,
@@ -269,13 +269,30 @@ const LINK_ICONS: Record<ProjectLinkType, typeof LuGlobe> = {
 /** Related apps shown under each label before "Show more". */
 const RELATED_SHOWN = 4;
 
-type TabId = "overview" | "install" | "addons" | "links";
-
 const SECTION_TITLE = "text-xl font-bold mb-3";
 const LINK_TILE =
   "flex items-center gap-3 rounded-box border border-base-300 bg-base-100 p-3.5 min-h-[4.5rem] hover:border-base-content/40";
 const LINK_TILE_ICON =
   "size-10 shrink-0 rounded-field bg-base-200 grid place-items-center text-primary text-xl";
+/** A row of the information dictionary: the word quiet, its value plain. */
+const INFO_ROW = "flex justify-between gap-4 py-2 border-t border-base-300 first:border-t-0";
+const INFO_WORD = "text-base-content/70 shrink-0";
+const INFO_VALUE = "text-right min-w-0 break-words";
+/** A folded part at the foot of the page. */
+const FOLD = "collapse collapse-arrow bg-base-100 border border-base-300";
+
+/** The picture that goes with each "In short" fact. */
+const KNOW_ICONS: Record<KnowItem["id"], typeof LuGlobe> = {
+  publisher: LuBadgeCheck,
+  license: LuUnlock,
+  activity: LuActivity,
+  sandbox: LuShield,
+  purchases: LuWallet,
+  ai: LuSparkles,
+};
+
+/** The description is folded when it runs longer than this. */
+const ABOUT_FOLD = 420;
 
 export default component$(() => {
   const location = useLocation();
@@ -289,17 +306,13 @@ export default component$(() => {
 
   const heroRef = useSignal<HTMLElement>();
   const showStickyBar = useSignal(false);
-  const tab = useSignal<TabId>("overview");
-  const tabsRef = useSignal<HTMLElement>();
   const viewer = useSignal<number | undefined>();
-  const assistant = useStore<AssistantState>({
-    open: false,
-    step: "first",
-    askOs: false,
-    track: buildSelection.value.track,
-    risk: buildSelection.value.risk,
-    wayId: undefined,
-  });
+  const helper = useStore<HelperState>({ open: false, wish: "simple" });
+  const waysExpanded = useSignal(false);
+  const aboutOpen = useSignal(false);
+  const moreInfo = useSignal(false);
+  /** The folded part to open, when a link elsewhere on the page leads to it. */
+  const fold = useSignal<string>();
 
   useVisibleTask$(({ cleanup }) => {
     const el = heroRef.value;
@@ -314,9 +327,13 @@ export default component$(() => {
     cleanup(() => observer.disconnect());
   });
 
-  const showTab = $((id: TabId) => {
-    tab.value = id;
-    tabsRef.value?.scrollIntoView({ block: "start" });
+  const showFold = $((id: string) => {
+    fold.value = id;
+    document.getElementById(id)?.scrollIntoView({ block: "start" });
+  });
+  const showAllWays = $(() => {
+    waysExpanded.value = true;
+    document.getElementById("ways")?.scrollIntoView({ block: "start" });
   });
 
   if (!a) {
@@ -441,9 +458,6 @@ export default component$(() => {
   const ways = installWays(selectedPackages, a.homepage);
   const forSystem = waysForSystem(ways, settings.installGroups.value, selectedOs);
   const best = forSystem.best ?? forSystem.elsewhere[0];
-  const recommendation = forSystem.best
-    ? recommendationFor(forSystem.here, selectedOs, a.packages)
-    : undefined;
   const action = best ? mainAction(best) : undefined;
   // A setup the main button's source may still need, once: said next to it.
   const setupHint =
@@ -451,25 +465,6 @@ export default component$(() => {
       ? best.label
       : undefined;
   const canChoose = ways.length > 1 || hasWhich;
-  // Under the buttons: where the main one gets it from, and why that one.
-  const underButtons = best
-    ? [
-        recommendation && best.label === selectedOs?.label
-          ? `From ${best.label} itself`
-          : best.label,
-        recommendation
-          ? best.label === selectedOs?.label
-            ? undefined
-            : recommendation.badge.replace(/^Recommended/, "recommended")
-          : !forSystem.best
-            ? "made for another distribution"
-            : best.crossDistro
-              ? "works on every distribution"
-              : undefined,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : undefined;
   const costs = appCostNotes({
     licenseKind,
     homepage: a.homepage,
@@ -487,23 +482,68 @@ export default component$(() => {
     inAppPurchases: a.inAppPurchases,
     aiFeatures: a.aiFeatures,
   });
-  const newestVersion = facts.releases?.[0]?.version;
-  const tabs: [TabId, string][] = [
-    ["overview", "Overview"],
-    ["install", ways.length > 0 ? `All ways to install · ${ways.length}` : "All ways to install"],
-    ...(a.companions?.length ? ([["addons", "Add-ons"]] as [TabId, string][]) : []),
-    ["links", "Links and sources"],
-  ];
-  const buttons = {
-    action,
-    command: best?.command,
-    setupHint,
-    under: underButtons,
-    canChoose,
-    askOs: selectedOs === undefined,
-    pageSelection: selection,
-    assistant,
-  };
+  const newestVersion = isDefaultBuild ? facts.releases?.[0]?.version : undefined;
+  // The largest figure the distributions give: the smallest is often a
+  // stub package that only pulls the real one in.
+  const size = installed.at(-1)?.bytes ?? facts.approxSizeBytes;
+  // The figures under the header: the few a newcomer looks for first.
+  const stickers = [
+    facts.rating && {
+      id: "rating",
+      Icon: LuStar,
+      tone: "bg-amber-600",
+      value: `${facts.rating.average.toFixed(1)} out of 5`,
+      label: `${facts.rating.count.toLocaleString("en")} ratings`,
+    },
+    licenseKind !== "unknown" && {
+      id: "license",
+      Icon: licenseKind === "free" ? LuUnlock : LuLock,
+      tone: "bg-emerald-700",
+      value: licenseKind === "free" ? "Free software" : "Proprietary",
+      label: licenseShortName ?? "license",
+    },
+    latestRelease && {
+      id: "updated",
+      Icon: LuActivity,
+      tone: "bg-sky-700",
+      value: latestRelease,
+      label: "latest release",
+    },
+    size !== undefined && {
+      id: "size",
+      Icon: LuHardDrive,
+      tone: "bg-violet-700",
+      value: formatBytes(size),
+      label: installed.length > 0 ? "installed size" : "download size",
+    },
+    {
+      id: "age",
+      Icon: LuUsers,
+      tone: "bg-rose-700",
+      value: formatAgeBracket(ageBracket),
+      label: "suitable for",
+    },
+  ].filter((sticker) => sticker !== false && sticker !== undefined && sticker !== "");
+  const under = [
+    a.developer ? `By ${a.developer}` : undefined,
+    best ? `from ${best.label}` : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const buttons = { action, canChoose, helper };
+  const longAbout = (a.longDescription?.length ?? 0) > ABOUT_FOLD;
+  const hasMoreInfo =
+    facts.installsTotal !== undefined ||
+    picks.length > 0 ||
+    accessibility.length > 0 ||
+    devices.length > 0 ||
+    archs.length > 0 ||
+    runtimes.length > 0 ||
+    Boolean(sandbox) ||
+    installed.length > 1 ||
+    Boolean(facts.releases && facts.releases.length > 1) ||
+    Boolean(a.languages?.length) ||
+    Boolean(a.publisher && a.publisher !== a.developer);
 
   return (
     <div class="flex flex-col gap-8">
@@ -549,8 +589,8 @@ export default component$(() => {
         <div
           class={[
             "product-hero-in max-w-6xl mx-auto px-4 md:px-6 grid gap-8 items-center",
-            hero === "cine" ? "pt-36 md:pt-56 pb-8" : "py-6 md:py-9",
-            hero === "shot" && "md:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] md:gap-10",
+            hero === "cine" ? "pt-36 md:pt-56 pb-14" : "pt-6 pb-14 md:pt-9 md:pb-16",
+            hero === "shot" && "md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12",
           ]}
         >
           <div class="min-w-0 flex flex-col gap-2.5">
@@ -603,84 +643,15 @@ export default component$(() => {
                 </a>
               </p>
             )}
-            <p class="text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
-              {a.developer ? (
-                <span>
-                  by{" "}
-                  {homepage ? (
-                    <a
-                      href={homepage}
-                      class="link link-hover font-semibold"
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      {a.developer}
-                    </a>
-                  ) : (
-                    <span class="font-semibold">{a.developer}</span>
-                  )}
-                </span>
-              ) : (
-                <span class="product-hero-muted">No source names the developer</span>
-              )}
-              {hasVerifiedPackage && (
-                <a
-                  href="/docs/glossary/#verified"
-                  class={[
-                    "inline-flex items-center gap-1 font-semibold",
-                    hero === "cine" ? "text-[#8ff0c8]" : "text-success",
-                  ]}
-                  title={`Flathub has checked who publishes this ${isGame ? "game" : "app"}`}
-                >
-                  <LuBadgeCheck aria-hidden="true" />
-                  Verified developer
-                </a>
-              )}
-            </p>
-
-            {/* A few facts in plain words; the details are in "Good to
-                know" and "Details" below. */}
-            <ul class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold">
-              {facts.rating && (
-                <li>
-                  <UnifiedRating
-                    average={facts.rating.average}
-                    count={facts.rating.count}
-                    bySource={summarizeRatingsBySource(ratingPackages)}
-                    focusable
-                  />
-                </li>
-              )}
-              {licenseKind !== "unknown" && (
-                <li>{licenseKind === "free" ? "Free software" : "Proprietary"}</li>
-              )}
-              {latestRelease && <li>Updated {latestRelease}</li>}
-              {picks.map((pick) => (
-                <li key={pick}>{pick}</li>
-              ))}
-              {a.suite?.role === "component" && a.suite.mainApp && (
-                <li>
-                  <a href={`/app/${encodeURIComponent(a.suite.mainApp.id)}/`} class="link">
-                    Part of {a.suite.mainApp.name}
-                  </a>
-                </li>
-              )}
-              {/* Always there: an unrated app says so rather than look all ages. */}
-              <li>
-                <a
-                  href="/docs/glossary/#age-rating"
-                  class="link link-hover"
-                  title={ageRatingTip(a, a.packages)}
-                >
-                  {formatAgeBracket(ageBracket)}
-                </a>
-              </li>
-            </ul>
-
-            <div class="mt-2 flex flex-col gap-2">
-              <InstallButtons {...buttons} cine={hero === "cine"} />
+            <div class="mt-2">
+              <InstallButtons
+                {...buttons}
+                setupHint={setupHint}
+                under={under}
+                cine={hero === "cine"}
+              />
               {!best && (
-                <p class="text-sm product-hero-muted max-w-md">
+                <p class="mt-2 text-sm product-hero-muted max-w-md">
                   No source Tuxery reads provides this one.{" "}
                   {homepage ? (
                     <>
@@ -695,30 +666,13 @@ export default component$(() => {
                   )}
                 </p>
               )}
-              {costs.map((note) => {
-                const [before, after] = note.link ? note.text.split(note.link.phrase) : [note.text];
-                return (
-                  <p key={note.id} class="flex items-start gap-1.5 text-sm max-w-xl">
-                    <LuWallet class="text-base shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>
-                      {before}
-                      {note.link && (
-                        <a href={note.link.url} class="link" target="_blank" rel="noopener">
-                          {note.link.phrase}
-                        </a>
-                      )}
-                      {after}
-                    </span>
-                  </p>
-                );
-              })}
             </div>
           </div>
 
           {hero === "shot" && (
             <button
               type="button"
-              class="hidden md:block self-end -mb-16 rounded-t-box overflow-hidden border border-b-0 border-base-300 shadow-xl cursor-zoom-in bg-base-100 max-h-80"
+              class="hidden md:block rounded-box overflow-hidden border border-base-300 shadow-xl cursor-zoom-in bg-base-100 max-h-[26rem]"
               aria-label={`Open screenshot 1 of ${screenshots.length} of ${a.name}`}
               onClick$={() => (viewer.value = 0)}
             >
@@ -733,6 +687,33 @@ export default component$(() => {
         </div>
       </section>
 
+      {/* The figures a newcomer looks for first, as stickers half on the
+          header: lighter than a ruled strip, and each one a plain word. */}
+      <ul class="relative z-10 -mt-14 flex flex-wrap gap-2.5" aria-label="At a glance">
+        {stickers.map(
+          (sticker) =>
+            sticker && (
+              <li
+                key={sticker.id}
+                class="flex items-center gap-2.5 rounded-full border border-base-300 bg-base-100 py-1.5 pl-1.5 pr-4 shadow-md odd:-rotate-1 even:rotate-1"
+              >
+                <span
+                  class={[
+                    "size-9 rounded-full grid place-items-center text-white text-lg",
+                    sticker.tone,
+                  ]}
+                >
+                  <sticker.Icon aria-hidden="true" />
+                </span>
+                <span class="flex flex-col leading-tight">
+                  <span class="font-bold text-sm">{sticker.value}</span>
+                  <span class="text-xs text-base-content/70">{sticker.label}</span>
+                </span>
+              </li>
+            ),
+        )}
+      </ul>
+
       {hero === "shot" && (
         <button
           type="button"
@@ -744,280 +725,10 @@ export default component$(() => {
         </button>
       )}
 
-      <div
-        ref={tabsRef}
-        role="tablist"
-        aria-label="Page sections"
-        class={[
-          "tabs tabs-border scroll-mt-28 overflow-x-auto flex-nowrap",
-          hero === "shot" && "md:mt-10",
-        ]}
-      >
-        {tabs.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`tab-${id}`}
-            aria-selected={tab.value === id}
-            aria-controls={`panel-${id}`}
-            class={["tab font-semibold whitespace-nowrap", tab.value === id && "tab-active"]}
-            onClick$={() => (tab.value = id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div
-        role="tabpanel"
-        id="panel-overview"
-        aria-labelledby="tab-overview"
-        hidden={tab.value !== "overview"}
-        class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_21rem]"
-      >
-        <section class="min-w-0">
-          <h2 class={SECTION_TITLE}>About</h2>
-          {a.longDescription ? (
-            <p class="whitespace-pre-line text-base-content/85 leading-relaxed">
-              {a.longDescription}
-            </p>
-          ) : (
-            <p class="text-base-content/70">{a.shortDescription}</p>
-          )}
-          <p class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-            {homepage && (
-              <>
-                <a href={homepage} class="link link-primary" target="_blank" rel="noopener">
-                  {homepage === attribution?.url ? "Store page" : "Website"}
-                </a>
-                <span class="text-base-content/70">{hostOf(homepage)}</span>
-              </>
-            )}
-            <button type="button" class="link link-primary" onClick$={() => showTab("links")}>
-              {officialLinks.length > 0 ? "More links" : "Links and sources"}
-            </button>
-          </p>
-          {(hasWhich || newestVersion) && (
-            <p class="mt-3 text-xs text-base-content/70">
-              This page describes {a.name}
-              {hasWhich ? ` ${selectionLabel(selection)}` : ""}
-              {newestVersion && isDefaultBuild ? `, version ${newestVersion}` : ""}. The description
-              and screenshots are the same for every edition and version.
-              {!isDefaultBuild && (
-                <>
-                  {" "}
-                  <a href={buildPath(a.id, {})} class="link">
-                    See {a.name} {selectionLabel({})}
-                  </a>
-                </>
-              )}
-            </p>
-          )}
-          {shotsCredit && !hasGallery && (
-            <p class="mt-2 text-xs text-base-content/70">
-              <ScreenshotCreditLine
-                credit={shotsCredit}
-                wrongImageUrl={fixUrl("Icon or screenshots")}
-                single
-              />
-            </p>
-          )}
-        </section>
-
-        <aside class="min-w-0 flex flex-col gap-8 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-          {know.length > 0 && (
-            <section>
-              <h2 class={SECTION_TITLE}>Good to know</h2>
-              <ul class="flex flex-col gap-3.5">
-                {know.map((item) => (
-                  <li key={item.id} class="flex items-start gap-2.5">
-                    {item.tone === "good" ? (
-                      <LuCheck class="text-lg text-success shrink-0 mt-0.5" aria-hidden="true" />
-                    ) : (
-                      <LuInfo
-                        class="text-lg text-base-content/70 shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <div>
-                      <p class="font-semibold leading-snug">{item.title}</p>
-                      <p class="text-sm text-base-content/70">{item.detail}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section>
-            <h2 class={SECTION_TITLE}>Details</h2>
-            <dl class="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 text-sm">
-              {facts.rating && (
-                <>
-                  <dt class="text-base-content/70">Rating</dt>
-                  <dd>
-                    <span class="font-semibold">{facts.rating.average.toFixed(1)} / 5</span>
-                    <span class="block text-xs text-base-content/70">
-                      {facts.rating.count.toLocaleString("en")} ratings
-                    </span>
-                  </dd>
-                </>
-              )}
-              {a.license && (
-                <>
-                  <dt class="text-base-content/70">License</dt>
-                  <dd class="break-words">
-                    <span class="font-semibold">
-                      {licenseKind === "free"
-                        ? "Free software"
-                        : licenseKind === "proprietary"
-                          ? "Proprietary"
-                          : a.license}
-                    </span>
-                    {licenseKind !== "unknown" && (
-                      <span class="block text-xs text-base-content/70">{a.license}</span>
-                    )}
-                    {licenseHref && (
-                      <a
-                        href={licenseHref}
-                        target={licenseHref.startsWith("/") ? undefined : "_blank"}
-                        rel={licenseHref.startsWith("/") ? undefined : "noopener"}
-                        class="link link-primary block text-xs mt-0.5"
-                      >
-                        What this license lets you do
-                      </a>
-                    )}
-                  </dd>
-                </>
-              )}
-              {facts.lastUpdated && latestRelease && (
-                <>
-                  <dt class="text-base-content/70">Latest release</dt>
-                  <dd>
-                    <span class="font-semibold">{latestRelease}</span>
-                    <span class="block text-xs text-base-content/70">
-                      {formatReleaseDate(facts.lastUpdated)}
-                      {activity ? ` · ${activity.label.toLowerCase()}` : ""}
-                    </span>
-                  </dd>
-                </>
-              )}
-              {facts.approxSizeBytes && (
-                <>
-                  <dt class="text-base-content/70">Download size</dt>
-                  <dd>
-                    <span class="font-semibold">{formatBytes(facts.approxSizeBytes)}</span>
-                    <span class="block text-xs text-base-content/70">as a Flatpak, alone</span>
-                  </dd>
-                </>
-              )}
-              {installed.length > 0 && (
-                <>
-                  <dt class="text-base-content/70">Installed size</dt>
-                  <dd>
-                    <span class="font-semibold">
-                      {installed.length === 1 || installed[0].bytes === installed.at(-1)?.bytes
-                        ? formatBytes(installed[0].bytes)
-                        : `${formatBytes(installed[0].bytes)} to ${formatBytes(installed.at(-1)?.bytes ?? 0)}`}
-                    </span>
-                    <span class="block text-xs text-base-content/70">
-                      as distributions measure it
-                    </span>
-                  </dd>
-                </>
-              )}
-              <dt class="text-base-content/70">Suitable for</dt>
-              <dd class="font-semibold">{formatAgeBracket(ageBracket)}</dd>
-              {facts.installsTotal !== undefined && (
-                <>
-                  <dt class="text-base-content/70">Installs</dt>
-                  <dd>
-                    <span class="font-semibold">{compactCount(facts.installsTotal)}</span>
-                    <span class="block text-xs text-base-content/70">
-                      on Flathub
-                      {facts.installsLastMonth !== undefined &&
-                        `, ${facts.installsLastMonth.toLocaleString("en")} in the last month`}
-                    </span>
-                    {installsChart && (
-                      <svg
-                        viewBox={`0 0 ${CHART.width} ${CHART.height}`}
-                        width={CHART.width}
-                        height={CHART.height}
-                        aria-label={installsChart.description}
-                        class="mt-1.5 text-primary"
-                      >
-                        <title>{installsChart.description}</title>
-                        <path d={installsChart.area} fill="currentColor" fill-opacity="0.15" />
-                        <polyline
-                          points={installsChart.line}
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.5"
-                          stroke-linejoin="round"
-                          stroke-linecap="round"
-                        />
-                      </svg>
-                    )}
-                  </dd>
-                </>
-              )}
-              {a.languages?.length ? (
-                <>
-                  <dt class="text-base-content/70">Languages</dt>
-                  <dd>
-                    {a.languages.length > 8
-                      ? `${a.languages.length} languages`
-                      : a.languages.join(", ")}
-                  </dd>
-                </>
-              ) : null}
-              {accessibility.length > 0 && (
-                <>
-                  <dt class="text-base-content/70">Accessibility</dt>
-                  <dd>
-                    {accessibility.join(" · ")}
-                    <span class="block text-xs text-base-content/70">
-                      According to the developer.
-                    </span>
-                  </dd>
-                </>
-              )}
-              {devices.length > 0 && (
-                <>
-                  <dt class="text-base-content/70">Devices</dt>
-                  <dd>
-                    <ul class="flex flex-wrap gap-1.5">
-                      {devices.map((badge) => (
-                        <li key={badge.id}>
-                          <span class="badge badge-outline badge-sm" title={badge.tip}>
-                            {badge.label}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    <span class="block text-xs text-base-content/70 mt-0.5">
-                      According to the developer.
-                    </span>
-                  </dd>
-                </>
-              )}
-              {a.publisher && a.publisher !== a.developer && (
-                <>
-                  <dt class="text-base-content/70">Publisher</dt>
-                  <dd>{a.publisher}</dd>
-                </>
-              )}
-            </dl>
-          </section>
-        </aside>
-
-        <div class="min-w-0 flex flex-col gap-8">
+      <div class="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div class="min-w-0 flex flex-col gap-10">
           {hasGallery && (
             <section>
-              <h2 class={SECTION_TITLE}>
-                {a.videos?.length ? "Screenshots and videos" : "Screenshots"}
-              </h2>
               <ProductGallery
                 screenshots={screenshots}
                 appName={a.name}
@@ -1044,6 +755,86 @@ export default component$(() => {
             </section>
           )}
 
+          <section>
+            <h2 class={SECTION_TITLE}>About</h2>
+            <p
+              class={[
+                "whitespace-pre-line text-base-content/85 leading-relaxed",
+                longAbout && !aboutOpen.value && "line-clamp-4",
+              ]}
+            >
+              {a.longDescription ?? a.shortDescription}
+            </p>
+            {longAbout && (
+              <button
+                type="button"
+                class="link link-primary font-semibold text-sm mt-2"
+                aria-expanded={aboutOpen.value}
+                onClick$={() => (aboutOpen.value = !aboutOpen.value)}
+              >
+                {aboutOpen.value ? "Show less" : "Read more"}
+              </button>
+            )}
+            {(hasWhich || !isDefaultBuild) && (
+              <p class="mt-3 text-xs text-base-content/70">
+                This page describes {a.name} {selectionLabel(selection)}. The description and
+                screenshots are the same for every edition and version.
+                {!isDefaultBuild && (
+                  <>
+                    {" "}
+                    <a href={buildPath(a.id, {})} class="link">
+                      See {a.name} {selectionLabel({})}
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
+            {shotsCredit && !hasGallery && (
+              <p class="mt-2 text-xs text-base-content/70">
+                <ScreenshotCreditLine
+                  credit={shotsCredit}
+                  wrongImageUrl={fixUrl("Icon or screenshots")}
+                  single
+                />
+              </p>
+            )}
+          </section>
+
+          {know.length > 0 && (
+            <section>
+              <h2 class={SECTION_TITLE}>In short</h2>
+              {/* One tile per fact, each with its own picture: a column of
+                  ticks read as a to-do list someone had filled in. */}
+              <ul class="grid gap-2.5 sm:grid-cols-2">
+                {know.map((item) => {
+                  const Icon =
+                    item.id === "license" && item.tone === "info" ? LuLock : KNOW_ICONS[item.id];
+                  return (
+                    <li
+                      key={item.id}
+                      class="flex items-start gap-3 rounded-box border border-base-300 bg-base-100 p-3.5"
+                    >
+                      <span
+                        class={[
+                          "size-10 shrink-0 rounded-field grid place-items-center text-xl",
+                          item.tone === "good"
+                            ? "bg-success/15 text-success"
+                            : "bg-base-200 text-base-content/70",
+                        ]}
+                      >
+                        <Icon aria-hidden="true" />
+                      </span>
+                      <div>
+                        <p class="font-semibold leading-snug">{item.title}</p>
+                        <p class="text-sm text-base-content/70">{item.detail}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
           {/* Suite main app: link out to each separately-installable component. */}
           {a.suite?.role === "main" && a.suite.components && a.suite.components.length > 0 && (
             <section>
@@ -1066,6 +857,17 @@ export default component$(() => {
             </section>
           )}
 
+          <div id="ways" class="scroll-mt-28">
+            <WaysToInstall app={a} selection={selection} helper={helper} expanded={waysExpanded} />
+          </div>
+
+          {facts.changelog ? (
+            <section>
+              <h2 class={SECTION_TITLE}>What's new</h2>
+              <p class="whitespace-pre-line text-base-content/85">{facts.changelog}</p>
+            </section>
+          ) : null}
+
           {a.features?.length ? (
             <section>
               <h2 class={SECTION_TITLE}>Features</h2>
@@ -1074,13 +876,6 @@ export default component$(() => {
                   <li key={feature}>{feature}</li>
                 ))}
               </ul>
-            </section>
-          ) : null}
-
-          {facts.changelog ? (
-            <section>
-              <h2 class={SECTION_TITLE}>What's new</h2>
-              <p class="whitespace-pre-line text-base-content/85">{facts.changelog}</p>
             </section>
           ) : null}
 
@@ -1106,257 +901,465 @@ export default component$(() => {
               </ul>
             </section>
           ) : null}
-
-          {/* Forks, successors, unofficial clients, ... — catalog's
-              product-families relations — then apps of the same category.
-              A related app missing from the published dataset still gets
-              a plain link. */}
-          {relationGroups.map(([label, apps]) => {
-            const cards = apps
-              .map((related) => relatedById.get(related.id))
-              .filter((card): card is AppSummary => card !== undefined);
-            const missing = apps.filter((related) => !relatedById.has(related.id));
-            return (
-              <section key={label}>
-                <h2 class={SECTION_TITLE}>
-                  {label}
-                  {label.endsWith("of") || label.endsWith("for") || label.endsWith("by")
-                    ? ""
-                    : ` of ${a.name}`}
-                </h2>
-                {cards.length > 0 && (
-                  <div class="grid gap-3 sm:grid-cols-2">
-                    {cards.slice(0, RELATED_SHOWN).map((card) => (
-                      <AppCardLink key={card.id} app={card} linkClass="block min-w-0" />
-                    ))}
-                  </div>
-                )}
-                {cards.length > RELATED_SHOWN && (
-                  <details class="mt-3">
-                    <summary class="link link-primary cursor-pointer w-fit text-sm">
-                      Show {cards.length - RELATED_SHOWN} more
-                    </summary>
-                    <div class="grid gap-3 sm:grid-cols-2 mt-3">
-                      {cards.slice(RELATED_SHOWN).map((card) => (
-                        <AppCardLink key={card.id} app={card} linkClass="block min-w-0" />
-                      ))}
-                    </div>
-                  </details>
-                )}
-                {missing.length > 0 && (
-                  <div class="flex flex-wrap gap-2 mt-2">
-                    {missing.map((related) => (
-                      <a
-                        key={related.id}
-                        href={`/app/${encodeURIComponent(related.id)}/`}
-                        class="btn btn-outline btn-sm"
-                      >
-                        {related.name}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </section>
-            );
-          })}
         </div>
 
-        {relatedApps.value.similar.length > 0 && (
-          <section class="min-w-0 lg:col-span-2">
-            <div class="flex items-baseline justify-between mb-3">
-              <h2 class="text-xl font-bold">More in {a.category}</h2>
-              <a href={categoryPageHref(a.category)} class="link link-primary text-sm">
-                Browse all →
-              </a>
-            </div>
-            <HorizontalScroller ariaLabel={`More in ${a.category}`}>
-              {relatedApps.value.similar.map((card) => (
-                <AppCardLink key={card.id} app={card} linkClass="block w-64 shrink-0 snap-start" />
-              ))}
-            </HorizontalScroller>
-          </section>
-        )}
-      </div>
-
-      <div
-        role="tabpanel"
-        id="panel-install"
-        aria-labelledby="tab-install"
-        hidden={tab.value !== "install"}
-        class="flex flex-col gap-8"
-      >
-        <InstallTable app={a} selection={selection} assistant={assistant} />
-
-        {(archs.length > 0 ||
-          runtimes.length > 0 ||
-          sandbox ||
-          installed.length > 1 ||
-          (facts.releases && facts.releases.length > 1) ||
-          availableViaAll.length > 0) && (
-          <details class="collapse collapse-arrow bg-base-100/70 border border-base-300">
-            <summary class="collapse-title font-medium">Technical details</summary>
-            <dl class="collapse-content grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
-              {installed.length > 1 && (
-                <div>
-                  <dt class="text-xs text-base-content/70">Installed size, by source</dt>
-                  <dd>
-                    <ul class="mt-1 flex flex-col gap-0.5">
-                      {installed.map((entry) => (
-                        <li key={entry.group} class="flex justify-between gap-3">
-                          <span>{entry.group}</span>
-                          <span class="text-base-content/70 whitespace-nowrap">
-                            {formatBytes(entry.bytes)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    <span class="block text-xs text-base-content/70 mt-1">
-                      As each distribution measures it. Other software it needs isn't counted.
-                    </span>
-                  </dd>
-                </div>
-              )}
-              {archs.length > 0 && (
-                <div>
-                  <dt class="text-xs text-base-content/70">Processor types</dt>
-                  <dd>
-                    {archs.join(", ")}
-                    <span class="block text-xs text-base-content/70">
-                      As the sources list them.
-                    </span>
-                  </dd>
-                </div>
-              )}
-              {runtimes.length > 0 && (
-                <div>
-                  <dt class="text-xs text-base-content/70">Flatpak runtime</dt>
-                  <dd>
-                    {runtimes.join(", ")}
-                    <span class="block text-xs text-base-content/70">
-                      Shared components, installed once for all the Flatpak apps that use them.
-                    </span>
-                  </dd>
-                </div>
-              )}
-              {sandbox && (
-                <div>
-                  <dt class="text-xs text-base-content/70">
-                    <a href="/docs/glossary/#sandbox" class="link">
-                      Flatpak sandbox
+        <aside class="min-w-0 text-sm">
+          <h2 class={SECTION_TITLE}>Information</h2>
+          <dl>
+            {a.developer && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Developer</dt>
+                <dd class={INFO_VALUE}>
+                  {a.developer}
+                  {hasVerifiedPackage && (
+                    <a
+                      href="/docs/glossary/#verified"
+                      class="ml-1.5 inline-flex items-center gap-1 text-success font-semibold"
+                      title={`Flathub has checked who publishes this ${isGame ? "game" : "app"}`}
+                    >
+                      <LuBadgeCheck aria-hidden="true" />
+                      Verified
                     </a>
-                  </dt>
-                  <dd>
-                    <span class="font-medium">{sandbox.label}</span>
-                    <p class="text-xs text-base-content/70 mt-0.5">{sandbox.explanation}</p>
-                    {sandbox.notes.length > 0 && (
-                      <details class="mt-1">
-                        <summary class="link link-primary text-xs cursor-pointer w-fit">
-                          What it can access
-                        </summary>
-                        <ul class="text-xs text-base-content/80 mt-1 flex flex-col gap-0.5 list-disc pl-4">
-                          {sandbox.notes.map((note) => (
-                            <li key={note.text}>{note.text}</li>
+                  )}
+                </dd>
+              </div>
+            )}
+            <div class={INFO_ROW}>
+              <dt class={INFO_WORD}>Category</dt>
+              <dd class={INFO_VALUE}>
+                <a href={categoryPageHref(a.category)} class="link link-hover">
+                  {a.subcategory ?? a.category}
+                </a>
+              </dd>
+            </div>
+            {a.suite?.role === "component" && a.suite.mainApp && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Part of</dt>
+                <dd class={INFO_VALUE}>
+                  <a href={`/app/${encodeURIComponent(a.suite.mainApp.id)}/`} class="link">
+                    Part of {a.suite.mainApp.name}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {newestVersion && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Version</dt>
+                <dd class={INFO_VALUE}>{newestVersion}</dd>
+              </div>
+            )}
+            {facts.lastUpdated && latestRelease && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Latest release</dt>
+                <dd class={INFO_VALUE}>{formatReleaseDate(facts.lastUpdated)}</dd>
+              </div>
+            )}
+            {facts.rating && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Rating</dt>
+                <dd class={INFO_VALUE}>
+                  <UnifiedRating
+                    average={facts.rating.average}
+                    count={facts.rating.count}
+                    bySource={summarizeRatingsBySource(ratingPackages)}
+                    focusable
+                  />
+                </dd>
+              </div>
+            )}
+            {a.license && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>License</dt>
+                <dd class={INFO_VALUE}>
+                  {a.license}
+                  {licenseHref && (
+                    <a
+                      href={licenseHref}
+                      target={licenseHref.startsWith("/") ? undefined : "_blank"}
+                      rel={licenseHref.startsWith("/") ? undefined : "noopener"}
+                      class="link link-primary block text-xs"
+                    >
+                      What this license lets you do
+                    </a>
+                  )}
+                </dd>
+              </div>
+            )}
+            {size !== undefined && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Size</dt>
+                <dd class={INFO_VALUE}>
+                  {installed.length > 1 && installed[0].bytes !== installed.at(-1)?.bytes
+                    ? `${formatBytes(installed[0].bytes)} to ${formatBytes(installed.at(-1)?.bytes ?? 0)}`
+                    : formatBytes(size)}
+                </dd>
+              </div>
+            )}
+            {/* Always there: an unrated app says so rather than look all ages. */}
+            <div class={INFO_ROW}>
+              <dt class={INFO_WORD}>Age</dt>
+              <dd class={INFO_VALUE}>
+                <a
+                  href="/docs/glossary/#age-rating"
+                  class="link link-hover"
+                  title={ageRatingTip(a, a.packages)}
+                >
+                  {formatAgeBracket(ageBracket)}
+                </a>
+              </dd>
+            </div>
+            {homepage && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>
+                  {homepage === attribution?.url ? "Store page" : "Website"}
+                </dt>
+                <dd class={INFO_VALUE}>
+                  <a href={homepage} class="link link-primary" target="_blank" rel="noopener">
+                    {hostOf(homepage)}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {ways.length > 0 && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Available from</dt>
+                <dd class={INFO_VALUE}>
+                  <button type="button" class="link link-primary" onClick$={showAllWays}>
+                    {ways.length === 1 ? "1 place" : `${ways.length} places`}
+                  </button>
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          {hasMoreInfo && (
+            <>
+              <button
+                type="button"
+                class="link link-primary font-semibold mt-3"
+                aria-expanded={moreInfo.value}
+                onClick$={() => (moreInfo.value = !moreInfo.value)}
+              >
+                {moreInfo.value ? "Fewer details" : "More details"}
+              </button>
+              {moreInfo.value && (
+                <dl class="mt-2">
+                  {picks.length > 0 && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Store picks</dt>
+                      <dd class={INFO_VALUE}>{picks.join(", ")}</dd>
+                    </div>
+                  )}
+                  {a.publisher && a.publisher !== a.developer && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Publisher</dt>
+                      <dd class={INFO_VALUE}>{a.publisher}</dd>
+                    </div>
+                  )}
+                  {a.languages?.length ? (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Languages</dt>
+                      <dd class={INFO_VALUE}>
+                        {a.languages.length > 8
+                          ? `${a.languages.length} languages`
+                          : a.languages.join(", ")}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {facts.installsTotal !== undefined && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Installs</dt>
+                      <dd class={INFO_VALUE}>
+                        {compactCount(facts.installsTotal)} on Flathub
+                        {facts.installsLastMonth !== undefined && (
+                          <span class="block text-xs text-base-content/70">
+                            {facts.installsLastMonth.toLocaleString("en")} in the last month
+                          </span>
+                        )}
+                        {installsChart && (
+                          <svg
+                            viewBox={`0 0 ${CHART.width} ${CHART.height}`}
+                            width={CHART.width}
+                            height={CHART.height}
+                            aria-label={installsChart.description}
+                            class="mt-1.5 ml-auto text-primary"
+                          >
+                            <title>{installsChart.description}</title>
+                            <path d={installsChart.area} fill="currentColor" fill-opacity="0.15" />
+                            <polyline
+                              points={installsChart.line}
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              stroke-linejoin="round"
+                              stroke-linecap="round"
+                            />
+                          </svg>
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                  {facts.approxSizeBytes && installed.length > 0 && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Download size</dt>
+                      <dd class={INFO_VALUE}>
+                        {formatBytes(facts.approxSizeBytes)}
+                        <span class="block text-xs text-base-content/70">as a Flatpak, alone</span>
+                      </dd>
+                    </div>
+                  )}
+                  {installed.length > 1 && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Installed size</dt>
+                      <dd class={INFO_VALUE}>
+                        <ul>
+                          {installed.map((entry) => (
+                            <li key={entry.group}>
+                              {entry.group}: {formatBytes(entry.bytes)}
+                            </li>
                           ))}
                         </ul>
-                      </details>
-                    )}
-                  </dd>
-                </div>
+                      </dd>
+                    </div>
+                  )}
+                  {accessibility.length > 0 && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Accessibility</dt>
+                      <dd class={INFO_VALUE}>
+                        {accessibility.join(" · ")}
+                        <span class="block text-xs text-base-content/70">
+                          According to the developer.
+                        </span>
+                      </dd>
+                    </div>
+                  )}
+                  {devices.length > 0 && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Devices</dt>
+                      <dd class={INFO_VALUE}>
+                        {devices.map((badge) => badge.label).join(" · ")}
+                        <span class="block text-xs text-base-content/70">
+                          According to the developer.
+                        </span>
+                      </dd>
+                    </div>
+                  )}
+                  {archs.length > 0 && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Processor types</dt>
+                      <dd class={INFO_VALUE}>{archs.join(", ")}</dd>
+                    </div>
+                  )}
+                  {runtimes.length > 0 && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Flatpak runtime</dt>
+                      <dd class={INFO_VALUE}>{runtimes.join(", ")}</dd>
+                    </div>
+                  )}
+                  {sandbox && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>
+                        <a href="/docs/glossary/#sandbox" class="link">
+                          Flatpak sandbox
+                        </a>
+                      </dt>
+                      <dd class={INFO_VALUE}>
+                        {sandbox.label}
+                        <span class="block text-xs text-base-content/70">
+                          {sandbox.explanation}
+                        </span>
+                        {sandbox.notes.length > 0 && (
+                          <details class="mt-1">
+                            <summary class="link link-primary text-xs cursor-pointer">
+                              What it can access
+                            </summary>
+                            <ul class="text-xs text-base-content/80 mt-1 flex flex-col gap-0.5 text-left list-disc pl-4">
+                              {sandbox.notes.map((note) => (
+                                <li key={note.text}>{note.text}</li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                  {facts.releases && facts.releases.length > 1 && (
+                    <div class={INFO_ROW}>
+                      <dt class={INFO_WORD}>Last releases</dt>
+                      <dd class={INFO_VALUE}>
+                        <ul>
+                          {facts.releases.map((release) => (
+                            <li key={release.version}>
+                              <span class="font-mono text-xs">{release.version}</span>
+                              {release.date && (
+                                <span class="text-base-content/70">
+                                  {" "}
+                                  · {formatReleaseDate(release.date)}
+                                </span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
               )}
-              {facts.releases && facts.releases.length > 1 && (
-                <div>
-                  <dt class="text-xs text-base-content/70">
-                    Last {facts.releases.length} releases
-                  </dt>
-                  <dd>
-                    <ul class="mt-1 flex flex-col gap-0.5">
-                      {facts.releases.map((release) => (
-                        <li key={release.version} class="flex justify-between gap-3">
-                          <span class="font-mono text-xs break-all">{release.version}</span>
-                          <span class="text-base-content/70 whitespace-nowrap">
-                            {release.date ? formatReleaseDate(release.date) : "—"}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              )}
-              {availableViaAll.length > 0 && (
-                <div class="sm:col-span-2">
-                  <dt class="text-xs text-base-content/70">
-                    Every package, all editions and versions ({availableViaAll.length})
-                  </dt>
-                  <dd class="text-xs text-base-content/80 mt-1">{availableViaAll.join(", ")}</dd>
-                </div>
-              )}
-            </dl>
-          </details>
-        )}
+            </>
+          )}
+
+          <p class="mt-4 text-xs text-base-content/70 flex flex-wrap gap-x-2 gap-y-1">
+            {officialLinks.length > 0 && (
+              <button type="button" class="link" onClick$={() => showFold("links")}>
+                More links
+              </button>
+            )}
+            <button type="button" class="link" onClick$={() => showFold("sources")}>
+              Where this comes from
+            </button>
+            <a href={fixUrl()} class="link">
+              Report a problem
+            </a>
+          </p>
+        </aside>
       </div>
 
-      {/* Extensions, plugins, themes, language packs, ... — never cards of their own. */}
-      {a.companions && a.companions.length > 0 && (
-        <section
-          role="tabpanel"
-          id="panel-addons"
-          aria-labelledby="tab-addons"
-          hidden={tab.value !== "addons"}
-        >
-          <h2 class={SECTION_TITLE}>Add-ons</h2>
-          <div class="flex flex-col gap-2">
-            {groupCompanions(a.companions).map(([kind, companions]) => {
-              const total = a.companionCounts?.[kind] ?? companions.length;
-              return (
-                <details key={kind} class="collapse collapse-arrow bg-base-200">
-                  <summary class="collapse-title text-sm font-medium">
-                    {COMPANION_KIND_LABELS[kind]} ({total})
-                  </summary>
-                  <div class="collapse-content">
-                    {total > companions.length && (
-                      <p class="text-xs text-base-content/70 mb-2">
-                        The {companions.length} found in the most sources, out of {total}.
-                      </p>
-                    )}
-                    <ul class="flex flex-col gap-1 text-sm">
-                      {companions.map((companion) => (
-                        <li key={companion.name}>
-                          <span class="font-medium">{companion.name}</span>
-                          {companion.description && (
-                            <span class="text-base-content/70">: {companion.description}</span>
-                          )}
-                          <span class="text-xs text-base-content/70">
-                            {" "}
-                            (
-                            {unique(
-                              companion.packages
-                                .filter((pkg) => isInstallSource(pkg.source))
-                                .map((pkg) => SOURCE_LABELS[pkg.source]),
-                            ).join(", ")}
-                            )
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </details>
-              );
-            })}
+      {/* Forks, successors, unofficial clients, ... — catalog's
+          product-families relations — then apps of the same category. A
+          related app missing from the published dataset still gets a plain
+          link. */}
+      {relationGroups.map(([label, apps]) => {
+        const cards = apps
+          .map((related) => relatedById.get(related.id))
+          .filter((card): card is AppSummary => card !== undefined);
+        const missing = apps.filter((related) => !relatedById.has(related.id));
+        return (
+          <section key={label}>
+            <h2 class={SECTION_TITLE}>
+              {label}
+              {label.endsWith("of") || label.endsWith("for") || label.endsWith("by")
+                ? ""
+                : ` of ${a.name}`}
+            </h2>
+            {cards.length > 0 && (
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {cards.slice(0, RELATED_SHOWN).map((card) => (
+                  <AppCardLink key={card.id} app={card} linkClass="block min-w-0" />
+                ))}
+              </div>
+            )}
+            {cards.length > RELATED_SHOWN && (
+              <details class="mt-3">
+                <summary class="link link-primary cursor-pointer w-fit text-sm">
+                  Show {cards.length - RELATED_SHOWN} more
+                </summary>
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mt-3">
+                  {cards.slice(RELATED_SHOWN).map((card) => (
+                    <AppCardLink key={card.id} app={card} linkClass="block min-w-0" />
+                  ))}
+                </div>
+              </details>
+            )}
+            {missing.length > 0 && (
+              <div class="flex flex-wrap gap-2 mt-2">
+                {missing.map((related) => (
+                  <a
+                    key={related.id}
+                    href={`/app/${encodeURIComponent(related.id)}/`}
+                    class="btn btn-outline btn-sm"
+                  >
+                    {related.name}
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
+
+      {relatedApps.value.similar.length > 0 && (
+        <section class="min-w-0">
+          <div class="flex items-baseline justify-between mb-3">
+            <h2 class="text-xl font-bold">More in {a.category}</h2>
+            <a href={categoryPageHref(a.category)} class="link link-primary text-sm">
+              Browse all →
+            </a>
           </div>
+          <HorizontalScroller ariaLabel={`More in ${a.category}`}>
+            {relatedApps.value.similar.map((card) => (
+              <AppCardLink key={card.id} app={card} linkClass="block w-64 shrink-0 snap-start" />
+            ))}
+          </HorizontalScroller>
         </section>
       )}
 
-      <div
-        role="tabpanel"
-        id="panel-links"
-        aria-labelledby="tab-links"
-        hidden={tab.value !== "links"}
-        class="flex flex-col gap-10"
-      >
+      {/* What used to sit in tabs, folded at the foot of the page: there
+          for who looks for it, out of the way for who came to install. */}
+      <section class="flex flex-col gap-2">
+        <h2 class={SECTION_TITLE}>More about {a.name}</h2>
+
+        {/* Extensions, plugins, themes, language packs, ... — never cards of their own. */}
+        {a.companions && a.companions.length > 0 && (
+          <details id="addons" class={[FOLD, "scroll-mt-28"]} open={fold.value === "addons"}>
+            <summary class="collapse-title font-semibold">
+              Add-ons
+              <span class="block text-sm font-normal text-base-content/70">
+                {groupCompanions(a.companions)
+                  .map(([kind]) => COMPANION_KIND_LABELS[kind])
+                  .join(", ")}
+              </span>
+            </summary>
+            <div class="collapse-content flex flex-col gap-2">
+              {groupCompanions(a.companions).map(([kind, companions]) => {
+                const total = a.companionCounts?.[kind] ?? companions.length;
+                return (
+                  <details key={kind} class="collapse collapse-arrow bg-base-200">
+                    <summary class="collapse-title text-sm font-medium">
+                      {COMPANION_KIND_LABELS[kind]} ({total})
+                    </summary>
+                    <div class="collapse-content">
+                      {total > companions.length && (
+                        <p class="text-xs text-base-content/70 mb-2">
+                          The {companions.length} found in the most sources, out of {total}.
+                        </p>
+                      )}
+                      <ul class="flex flex-col gap-1 text-sm">
+                        {companions.map((companion) => (
+                          <li key={companion.name}>
+                            <span class="font-medium">{companion.name}</span>
+                            {companion.description && (
+                              <span class="text-base-content/70">: {companion.description}</span>
+                            )}
+                            <span class="text-xs text-base-content/70">
+                              {" "}
+                              (
+                              {unique(
+                                companion.packages
+                                  .filter((pkg) => isInstallSource(pkg.source))
+                                  .map((pkg) => SOURCE_LABELS[pkg.source]),
+                              ).join(", ")}
+                              )
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
+          </details>
+        )}
+
         {(homepage || officialLinks.length > 0) && (
-          <section>
-            <h2 class={SECTION_TITLE}>From the people who make {a.name}</h2>
-            <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <details id="links" class={[FOLD, "scroll-mt-28"]} open={fold.value === "links"}>
+            <summary class="collapse-title font-semibold">
+              Links
+              <span class="block text-sm font-normal text-base-content/70">
+                From the people who make {a.name}
+              </span>
+            </summary>
+            <div class="collapse-content grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {homepage && (
                 <a href={homepage} class={LINK_TILE} target="_blank" rel="noopener">
                   <span class={LINK_TILE_ICON}>
@@ -1391,100 +1394,124 @@ export default component$(() => {
                 );
               })}
             </div>
-          </section>
+          </details>
         )}
 
-        <section>
-          <h2 class={SECTION_TITLE}>Where this page's information comes from</h2>
-          {installSourcePackages.length > 0 ? (
-            <>
-              <p>
-                This page merges{" "}
-                <b class="font-extrabold">
-                  {installSourcePackages.length === 1
-                    ? "1 listing"
-                    : `${installSourcePackages.length} listings`}
-                </b>{" "}
-                from{" "}
-                <b class="font-extrabold">
-                  {sourceGroups.length === 1 ? "1 place" : `${sourceGroups.length} places`}
-                </b>
-                :
-              </p>
-              <ul class="mt-2 flex flex-wrap gap-1.5">
-                {sourceGroups.map((group) => (
-                  <li key={group} class="badge badge-outline">
-                    {group}
+        <details id="sources" class={[FOLD, "scroll-mt-28"]} open={fold.value === "sources"}>
+          <summary class="collapse-title font-semibold">
+            Where this page's information comes from
+            <span class="block text-sm font-normal text-base-content/70">
+              {installSourcePackages.length === 1
+                ? "1 listing"
+                : `${installSourcePackages.length} listings`}{" "}
+              from {sourceGroups.length === 1 ? "1 place" : `${sourceGroups.length} places`}
+            </span>
+          </summary>
+          <div class="collapse-content">
+            {installSourcePackages.length > 0 ? (
+              <>
+                <p>
+                  This page merges{" "}
+                  <b class="font-extrabold">
+                    {installSourcePackages.length === 1
+                      ? "1 listing"
+                      : `${installSourcePackages.length} listings`}
+                  </b>{" "}
+                  from{" "}
+                  <b class="font-extrabold">
+                    {sourceGroups.length === 1 ? "1 place" : `${sourceGroups.length} places`}
+                  </b>
+                  :
+                </p>
+                <ul class="mt-2 flex flex-wrap gap-1.5">
+                  {sourceGroups.map((group) => (
+                    <li key={group} class="badge badge-outline">
+                      {group}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p class="text-base-content/70">No source lists a package for it yet.</p>
+            )}
+            {confidence.length > 0 && (
+              <ul class="mt-3 flex flex-col gap-1 text-sm">
+                {confidence.map((note) => (
+                  <li key={note.text} title={note.title} class="inline-flex items-start gap-1.5">
+                    {note.tone === "good" ? (
+                      <LuCheck class="text-success shrink-0 mt-0.5" aria-hidden="true" />
+                    ) : (
+                      <LuAlertTriangle class="text-warning shrink-0 mt-0.5" aria-hidden="true" />
+                    )}
+                    {note.text}
                   </li>
                 ))}
               </ul>
-            </>
-          ) : (
-            <p class="text-base-content/70">No source lists a package for it yet.</p>
-          )}
-          {confidence.length > 0 && (
-            <ul class="mt-3 flex flex-col gap-1 text-sm">
-              {confidence.map((note) => (
-                <li key={note.text} title={note.title} class="inline-flex items-start gap-1.5">
-                  {note.tone === "good" ? (
-                    <LuCheck class="text-success shrink-0 mt-0.5" aria-hidden="true" />
-                  ) : (
-                    <LuAlertTriangle class="text-warning shrink-0 mt-0.5" aria-hidden="true" />
-                  )}
-                  {note.text}
-                </li>
-              ))}
-            </ul>
-          )}
-          {stats.value.generatedAt && (
-            <p class="mt-3 text-sm text-base-content/70">
-              Catalog last updated {formatReleaseDate(stats.value.generatedAt)}.
-            </p>
-          )}
-          {/* What each source says, side by side: where the merged page's
-              name, version or license came from, and where sources differ. */}
-          {installSourcePackages.length > 1 && (
-            <details class="mt-3">
-              <summary class="link link-primary cursor-pointer w-fit">
-                See how each source lists it
-              </summary>
-              <div class="mt-2 overflow-x-auto rounded-box border border-base-300">
-                <table class="table table-sm">
-                  <thead>
-                    <tr>
-                      <th>Source</th>
-                      <th>Name</th>
-                      <th>Version</th>
-                      <th>Built by</th>
-                      <th>License</th>
-                      <th>Description</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {installSourcePackages.map((pkg) => (
-                      <tr key={`${pkg.source}:${pkg.name}`} class="align-top">
-                        <td class="whitespace-nowrap">{formatSourceLabel(pkg)}</td>
-                        <td class="font-mono text-xs break-all">{pkg.name}</td>
-                        <td class="font-mono text-xs break-all">
-                          {pkg.version && pkg.version !== "unknown" ? pkg.version : "—"}
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {provenanceInfo(pkg.provenance)?.label ?? "—"}
-                        </td>
-                        <td class="text-xs min-w-24 break-words">{pkg.license ?? "—"}</td>
-                        <td class="text-xs min-w-60">{pkg.description ?? "—"}</td>
+            )}
+            {stats.value.generatedAt && (
+              <p class="mt-3 text-sm text-base-content/70">
+                Catalog last updated {formatReleaseDate(stats.value.generatedAt)}.
+              </p>
+            )}
+            {availableViaAll.length > 0 && (
+              <p class="mt-3 text-xs text-base-content/70">
+                Every package, all editions and versions: {availableViaAll.join(", ")}
+              </p>
+            )}
+            {/* What each source says, side by side: where the merged page's
+                name, version or license came from, and where sources differ. */}
+            {installSourcePackages.length > 1 && (
+              <details class="mt-3">
+                <summary class="link link-primary cursor-pointer w-fit">
+                  See how each source lists it
+                </summary>
+                <div class="mt-2 overflow-x-auto rounded-box border border-base-300">
+                  <table class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th>Source</th>
+                        <th>Name</th>
+                        <th>Version</th>
+                        <th>Built by</th>
+                        <th>License</th>
+                        <th>Description</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
-          )}
-        </section>
+                    </thead>
+                    <tbody>
+                      {installSourcePackages.map((pkg) => (
+                        <tr key={`${pkg.source}:${pkg.name}`} class="align-top">
+                          <td class="whitespace-nowrap">{formatSourceLabel(pkg)}</td>
+                          <td class="font-mono text-xs break-all">{pkg.name}</td>
+                          <td class="font-mono text-xs break-all">
+                            {pkg.version && pkg.version !== "unknown" ? pkg.version : "—"}
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {provenanceInfo(pkg.provenance)?.label ?? "—"}
+                          </td>
+                          <td class="text-xs min-w-24 break-words">{pkg.license ?? "—"}</td>
+                          <td class="text-xs min-w-60">{pkg.description ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+          </div>
+        </details>
 
-        <section>
-          <h2 class={SECTION_TITLE}>Help improve this page</h2>
-          <div class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <details id="improve" class={[FOLD, "scroll-mt-28"]} open={fold.value === "improve"}>
+          <summary class="collapse-title font-semibold">
+            Help improve this page
+            <span class="block text-sm font-normal text-base-content/70">
+              {issues.length > 0
+                ? issues.length === 1
+                  ? "1 detail is missing. Report a problem, or claim the page"
+                  : `${issues.length} details are missing. Report a problem, or claim the page`
+                : "Report a problem, a wrong picture, or claim the page"}
+            </span>
+          </summary>
+          <div class="collapse-content grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <div>
               <h3 class="font-bold mb-1">What this page is missing</h3>
               {issues.length > 0 ? (
@@ -1583,16 +1610,16 @@ export default component$(() => {
               </div>
             </div>
           </div>
-        </section>
-      </div>
+        </details>
+      </section>
 
-      <InstallAssistant
+      <InstallHelper
         app={a}
-        pageSelection={selection}
+        selection={selection}
         costs={costs}
-        state={assistant}
+        state={helper}
         totalWays={ways.length}
-        onSeeAll$={() => showTab("install")}
+        onSeeAll$={showAllWays}
       />
       {screenshots.length > 0 && (
         <ScreenshotViewer screenshots={screenshots} appName={a.name} index={viewer} />

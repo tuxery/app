@@ -1,4 +1,4 @@
-import { $, component$, useSignal } from "@qwik.dev/core";
+import { $, component$, useSignal, type Signal } from "@qwik.dev/core";
 import {
   LuBadgeCheck,
   LuExternalLink,
@@ -24,8 +24,11 @@ import {
   type BuildSelection,
 } from "~/product-builds";
 import { useSettings } from "~/settings";
-import type { AssistantState } from "./install-assistant";
+import type { HelperState } from "./install-helper";
 import { CommandLine, DeepLinkButton, InstallSteps } from "./install-steps";
+
+/** How many ways the page shows before the whole table is asked for. */
+const SHORTLIST = 3;
 
 const COLUMNS =
   "md:grid md:grid-cols-[minmax(0,1.7fr)_minmax(0,1.6fr)_minmax(0,1fr)_3.5rem_8.5rem_minmax(0,2.6fr)] md:items-center md:gap-x-4";
@@ -152,14 +155,14 @@ const WayRow = component$<{
 /**
  * "All ways to install": every source of the edition and version the page
  * shows, the recommended one first, the ones for other distributions
- * folded. For people who know what they want; the assistant is one link
+ * folded. For people who know what they want; the helper is one link
  * away for the others.
  */
 export const InstallTable = component$<{
   app: Pick<CatalogApp, "id" | "name" | "homepage" | "packages" | "compatibilityWarnings">;
   selection: BuildSelection;
-  assistant: AssistantState;
-}>(({ app, selection, assistant }) => {
+  helper: HelperState;
+}>(({ app, selection, helper }) => {
   const settings = useSettings();
   const showElsewhere = useSignal(false);
   const os = findOsEntry(settings.osId.value);
@@ -184,13 +187,9 @@ export const InstallTable = component$<{
       ),
     ]);
   const isDefault = !selection.track && !selection.risk;
-  const openAssistant = $(() => {
-    assistant.track = selection.track;
-    assistant.risk = selection.risk;
-    assistant.wayId = undefined;
-    assistant.askOs = !settings.osId.value;
-    assistant.step = "first";
-    assistant.open = true;
+  const openHelper = $(() => {
+    helper.wish = "simple";
+    helper.open = true;
   });
 
   return (
@@ -303,7 +302,7 @@ export const InstallTable = component$<{
       </ul>
       <p class="text-sm text-base-content/70">
         Not sure which one to take?{" "}
-        <button type="button" class="link link-primary" onClick$={openAssistant}>
+        <button type="button" class="link link-primary" onClick$={openHelper}>
           Help me choose
         </button>{" "}
         or{" "}
@@ -312,6 +311,118 @@ export const InstallTable = component$<{
         </a>
         .
       </p>
+    </section>
+  );
+});
+
+/**
+ * "Ways to install": the three that fit the visitor's system best, each
+ * with one sentence and one thing to do. The whole table (every source,
+ * versions, who packages it, other distributions) is one button away,
+ * for the people who want to compare.
+ */
+export const WaysToInstall = component$<{
+  app: Pick<CatalogApp, "id" | "name" | "homepage" | "packages" | "compatibilityWarnings">;
+  selection: BuildSelection;
+  helper: HelperState;
+  expanded: Signal<boolean>;
+}>(({ app, selection, helper, expanded }) => {
+  const settings = useSettings();
+  const os = findOsEntry(settings.osId.value);
+  const ways = installWays(packagesOf(app.packages, selection), app.homepage);
+  const { here, elsewhere, best } = waysForSystem(ways, settings.installGroups.value, os);
+  const recommendation = recommendationFor(here, os, app.packages);
+  const listed = here.length > 0 ? here : elsewhere;
+  const shown = [
+    ...listed.filter((way) => way === best),
+    ...listed.filter((way) => way !== best),
+  ].slice(0, SHORTLIST);
+
+  if (expanded.value) {
+    return (
+      <div class="flex flex-col gap-3">
+        <InstallTable app={app} selection={selection} helper={helper} />
+        <button
+          type="button"
+          class="link link-primary self-start text-sm font-semibold"
+          onClick$={() => (expanded.value = false)}
+        >
+          Show fewer
+        </button>
+      </div>
+    );
+  }
+  return (
+    <section class="flex flex-col gap-3">
+      <h2 class="text-xl font-bold">
+        {os && here.length > 0 ? `Ways to install on ${os.label}` : "Ways to install"}
+      </h2>
+      {shown.length === 0 ? (
+        <p class="text-base-content/70">
+          No source Tuxery reads provides this one. Check the project's website.
+        </p>
+      ) : (
+        <ul class="rounded-box border border-base-300 bg-base-100 overflow-hidden">
+          {shown.map((way) => {
+            const action = mainAction(way);
+            const recommended = way === best && recommendation !== undefined;
+            return (
+              <li
+                key={way.id}
+                class={[
+                  "grid gap-x-4 gap-y-1.5 items-center px-4 py-3 border-t border-base-300 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_auto]",
+                  recommended && "bg-primary/5",
+                ]}
+              >
+                <div class="min-w-0">
+                  <p class="font-semibold">{way.label}</p>
+                  {recommended && (
+                    <p class="text-xs font-bold text-success">{recommendation.badge}</p>
+                  )}
+                </div>
+                <p class="text-sm text-base-content/70">
+                  {(recommended && recommendation.reason) || way.pros}
+                </p>
+                <div class="min-w-0 md:max-w-64">
+                  {action.kind === "install" && (
+                    <DeepLinkButton
+                      url={action.url}
+                      needsFrame={action.needsFrame}
+                      class="btn btn-sm btn-outline"
+                      label="Install"
+                    />
+                  )}
+                  {action.kind === "page" && (
+                    <a
+                      href={action.url}
+                      class="btn btn-sm btn-outline gap-1.5"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {action.label}
+                      <LuExternalLink aria-hidden="true" />
+                    </a>
+                  )}
+                  {action.kind === "steps" && way.command && (
+                    <CommandLine command={way.command} clip />
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {ways.length > 0 && (
+        <button
+          type="button"
+          class="link link-primary self-start text-sm font-semibold"
+          onClick$={() => (expanded.value = true)}
+        >
+          {ways.length === 1
+            ? "Show its details"
+            : `Show all ${ways.length} ways, with their details`}
+        </button>
+      )}
     </section>
   );
 });

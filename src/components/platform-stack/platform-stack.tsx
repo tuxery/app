@@ -3,7 +3,7 @@ import { ALL_SOURCE_GROUPS, SOURCE_GROUP_MEMBERS, type PackageSourceId } from "~
 import { HoverTip, type TipPlacement } from "~/components/hover-tip/hover-tip";
 import { Logo } from "~/components/logo/logo";
 import { INSTALL_GROUP_LOGOS } from "~/data/logos";
-import { recommendedGroup } from "~/install-recommendation";
+import { recommendedGroup, readyFormats } from "~/install-recommendation";
 import { findOsEntry, recommendedGroupIds } from "~/os-catalog";
 import { useSettings } from "~/settings";
 
@@ -44,7 +44,12 @@ export const PlatformStack = component$<PlatformStackProps>(
     const present = ALL_SOURCE_GROUPS.filter((group) =>
       SOURCE_GROUP_MEMBERS[group]?.some((source) => sourceSet.has(source)),
     );
-    const first = recommendedGroup(present, osEntry?.distroGroupId, usedByOs);
+    const first = recommendedGroup(
+      present,
+      osEntry?.distroGroupId,
+      usedByOs,
+      readyFormats(osEntry),
+    );
     if (!first) return null;
     const rest = present.filter((group) => group !== first);
     const ordered = [

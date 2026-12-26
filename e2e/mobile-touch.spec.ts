@@ -48,16 +48,14 @@ test("the must-have row's horizontal scroller responds to a real touch swipe @pr
   expect(after).toBeGreaterThan(0);
 });
 
-test("the ways to install and the assistant both open by tap @private-caches", async ({ page }) => {
+test("the ways to install and the helper both open by tap @private-caches", async ({ page }) => {
   await page.goto("/app/firefox/");
-  await expect(page.getByText("sudo apt install firefox").first()).not.toBeVisible();
-  await page.getByRole("tab", { name: /All ways to install/ }).tap();
+  await page.getByRole("button", { name: /^Show all \d+ ways/ }).tap();
   // Ubuntu, not Debian: Debian ships Firefox ESR only, an edition with its own page.
   await expect(page.getByText("sudo apt install firefox").first()).toBeVisible();
 
-  await page.getByRole("tab", { name: "Overview" }).tap();
   await page.getByRole("button", { name: "Help me choose" }).first().tap();
-  await expect(page.getByRole("dialog", { name: "Install Firefox, step by step" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /^Help me choose/ })).toBeVisible();
 });
 
 test("searching from the homepage hero, by tap, reaches real results", async ({ page }) => {

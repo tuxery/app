@@ -43,7 +43,9 @@ export const DeepLinkButton = component$<{
   url: string;
   needsFrame: boolean;
   class: string;
-}>(({ url, needsFrame, class: classes }) => {
+  /** "Open in your software center" unless the place already says what it opens. */
+  label?: string;
+}>(({ url, needsFrame, class: classes, label = "Open in your software center" }) => {
   const failed = useSignal(false);
   const open = $(async () => {
     failed.value = false;
@@ -52,14 +54,14 @@ export const DeepLinkButton = component$<{
   if (!needsFrame) {
     return (
       <a href={url} class={classes}>
-        Open in your software center
+        {label}
       </a>
     );
   }
   return (
     <div class="flex flex-col gap-1">
       <button type="button" class={classes} onClick$={open}>
-        Open in your software center
+        {label}
       </button>
       {failed.value && (
         <p class="text-xs text-warning">
@@ -83,7 +85,13 @@ export const InstallSteps = component$<{
   way: InstallWay;
   setupToDo: boolean;
   compatWarnings?: CatalogApp["compatibilityWarnings"];
-}>(({ way, setupToDo, compatWarnings }) => {
+  /**
+   * What the visitor asked for: `click` leaves the command out when a button
+   * can do it, `terminal` shows the command alone, as two plain steps. By
+   * default everything the source offers.
+   */
+  mode?: "click" | "terminal";
+}>(({ way, setupToDo, compatWarnings, mode }) => {
   const settings = useSettings();
   const action = mainAction(way);
   const warning = compatWarnings?.find((entry) => entry.source === way.id);
@@ -145,14 +153,14 @@ export const InstallSteps = component$<{
         </div>
       )}
 
-      {way.deepLink && (
+      {way.deepLink && mode !== "terminal" && (
         <DeepLinkButton
           url={way.deepLink}
           needsFrame={way.deepLinkNeedsFrame}
           class="btn btn-primary w-fit"
         />
       )}
-      {action.kind === "page" && (
+      {action.kind === "page" && mode !== "terminal" && (
         <a href={action.url} class="btn btn-primary w-fit gap-2" target="_blank" rel="noopener">
           {action.label}
           <LuExternalLink aria-hidden="true" />
@@ -163,7 +171,24 @@ export const InstallSteps = component$<{
       )}
       {way.attribution && <p class="text-xs text-base-content/70">{way.attribution}</p>}
 
-      {way.command && (
+      {way.command && mode === "terminal" && (
+        <ol class="list-decimal pl-5 flex flex-col gap-3">
+          <li>
+            <p class="font-semibold">Open the app called Terminal.</p>
+            <p class="text-sm text-base-content/70">
+              It's in your app menu. On many systems, Ctrl+Alt+T opens it too.
+            </p>
+          </li>
+          <li>
+            <p class="font-semibold">Paste this line, then press Enter.</p>
+            <p class="text-sm text-base-content/70 mb-1.5">
+              It may ask for your password. Nothing shows while you type it: that's normal.
+            </p>
+            <CommandLine command={way.command} />
+          </li>
+        </ol>
+      )}
+      {way.command && mode !== "terminal" && !(mode === "click" && (way.deepLink || way.page)) && (
         <div class="flex flex-col gap-1.5">
           <p class="text-sm text-base-content/70">
             {way.deepLink

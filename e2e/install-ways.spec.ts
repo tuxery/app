@@ -12,9 +12,9 @@ async function gotoDiscord(page: Page): Promise<void> {
   if (response?.status() === 404) await page.goto("/app/discord-canary/");
 }
 
-/** Opens the "All ways to install" tab. */
+/** Unfolds the full table of ways to install. */
 async function openWays(page: Page): Promise<void> {
-  await page.getByRole("tab", { name: /All ways to install/ }).click();
+  await page.getByRole("button", { name: /^Show (all \d+ ways|its details)/ }).click();
 }
 
 /** The table's row for one source, by the name of the place ("Debian", "AUR"). */
@@ -35,8 +35,8 @@ test("lists one way per source, native package managers with a command to copy @
   page,
 }) => {
   await page.goto("/app/0ad/");
-  // The table sits in its own tab: nothing of it on the overview.
-  await expect(page.getByText("sudo apt install 0ad").first()).not.toBeVisible();
+  // The page shows three ways at most: the whole table is asked for.
+  await expect(page.getByRole("list", { name: "Ways to install" })).toHaveCount(0);
 
   await openWays(page);
   await expect(
@@ -122,7 +122,7 @@ test("doing a source's setup once is remembered on later visits", async ({ page 
   await page.goto("/app/pacman-aur%3A0cc-famitracker/");
   // A single way, and nothing a click can start: the button opens the steps.
   await page.getByRole("button", { name: "How to install" }).first().click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: /^Help me choose/ });
   await expect(dialog.getByText("yay -S 0cc-famitracker")).toBeVisible();
   await expect(dialog.getByText("Installing from the AUR takes a helper")).toBeVisible();
 
