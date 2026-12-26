@@ -15,6 +15,7 @@ import {
   LuHardDrive,
   LuHeart,
   LuHelpCircle,
+  LuHistory,
   LuImage,
   LuLanguages,
   LuLock,
@@ -69,6 +70,8 @@ import {
   isInstallSource,
   isVerifiedPackage,
   provenanceInfo,
+  riskLabel,
+  trackLabel,
   SOURCE_GROUP_MEMBERS,
   SOURCE_LABELS,
   summarizeRatingsBySource,
@@ -84,10 +87,9 @@ import {
   defaultSelection,
   editionsOf,
   buildFacts,
-  hasBuild,
   movedProductPath,
   packagesOf,
-  parseBuildPath,
+  selectEdition,
   selectionLabel,
   versionsByEdition,
   type BuildSelection,
@@ -174,23 +176,19 @@ export const useRelatedApps = routeLoader$(async (requestEvent) => {
 });
 
 /**
- * The edition/version combination the path names (`/app/firefox/esr/beta/`,
- * see `parseBuildPath`). A path naming no combination this product has —
- * a stale link, a typo — redirects to the product's own page.
+ * The edition and version the page is about: always the product's default
+ * one (Standard · Stable when it has it, see `defaultSelection`). A product
+ * has one page: its other editions and versions are picked in the helper
+ * and in the table of ways to install, without leaving it. The addresses
+ * each combination used to have (`/app/firefox/esr/`) lead back here.
  */
 export const useBuildSelection = routeLoader$(async (requestEvent): Promise<BuildSelection> => {
   const app = await requestEvent.resolveValue(useApp);
-  const parsed = parseBuildPath((requestEvent.params.build ?? "").split("/"));
-  if (!app) return parsed ?? {};
-  // `/app/<id>/` shows the product's default combination, which isn't
-  // Standard · Stable for a product published only as a nightly or git
-  // build (`defaultSelection`) — redirecting it to itself looped.
-  const selection =
-    parsed && !parsed.track && !parsed.risk ? defaultSelection(app.packages) : parsed;
-  if (!selection || !hasBuild(app.packages, selection)) {
+  if (!app) return {};
+  if ((requestEvent.params.build ?? "") !== "") {
     throw requestEvent.redirect(302, buildPath(app.id, {}));
   }
-  return selection;
+  return defaultSelection(app.packages);
 });
 
 export const useDetailStats = routeLoader$(async (requestEvent) =>
@@ -307,7 +305,12 @@ export default component$(() => {
   const heroRef = useSignal<HTMLElement>();
   const showStickyBar = useSignal(false);
   const viewer = useSignal<number | undefined>();
-  const helper = useStore<HelperState>({ open: false, wish: "simple" });
+  const helper = useStore<HelperState>({
+    open: false,
+    wish: "simple",
+    track: buildSelection.value.track,
+    risk: buildSelection.value.risk,
+  });
   const waysExpanded = useSignal(false);
   const aboutOpen = useSignal(false);
   const moreInfo = useSignal(false);
@@ -451,6 +454,7 @@ export default component$(() => {
   const ratingPackages = isDefaultBuild ? a.packages : selectedPackages;
   const editions = editionsOf(a.packages);
   const versions = versionsByEdition(a.packages);
+  const pageVersions = versions[selection.track ?? ""] ?? [];
   const hasWhich = editions.length > 1 || Object.values(versions).some((list) => list.length > 1);
 
   // The ways to install the combination shown, for the visitor's system.
@@ -504,7 +508,7 @@ export default component$(() => {
     },
     latestRelease && {
       id: "updated",
-      Icon: LuActivity,
+      Icon: LuHistory,
       tone: "bg-sky-700",
       value: latestRelease,
       label: "latest release",
@@ -530,7 +534,7 @@ export default component$(() => {
   ]
     .filter(Boolean)
     .join(" · ");
-  const buttons = { action, canChoose, helper };
+  const buttons = { action, canChoose, selection, helper };
   const longAbout = (a.longDescription?.length ?? 0) > ABOUT_FOLD;
   const hasMoreInfo =
     facts.installsTotal !== undefined ||
@@ -636,13 +640,6 @@ export default component$(() => {
               )}
             </div>
             <p class="text-lg md:text-xl">{a.shortDescription}</p>
-            {attribution && (
-              <p class="text-xs product-hero-muted">
-                <a href={attribution.url} class="link" target="_blank" rel="noopener">
-                  {attribution.text}
-                </a>
-              </p>
-            )}
             <div class="mt-2">
               <InstallButtons
                 {...buttons}
@@ -775,20 +772,6 @@ export default component$(() => {
                 {aboutOpen.value ? "Show less" : "Read more"}
               </button>
             )}
-            {(hasWhich || !isDefaultBuild) && (
-              <p class="mt-3 text-xs text-base-content/70">
-                This page describes {a.name} {selectionLabel(selection)}. The description and
-                screenshots are the same for every edition and version.
-                {!isDefaultBuild && (
-                  <>
-                    {" "}
-                    <a href={buildPath(a.id, {})} class="link">
-                      See {a.name} {selectionLabel({})}
-                    </a>
-                  </>
-                )}
-              </p>
-            )}
             {shotsCredit && !hasGallery && (
               <p class="mt-2 text-xs text-base-content/70">
                 <ScreenshotCreditLine
@@ -857,10 +840,6 @@ export default component$(() => {
             </section>
           )}
 
-          <div id="ways" class="scroll-mt-28">
-            <WaysToInstall app={a} selection={selection} helper={helper} expanded={waysExpanded} />
-          </div>
-
           {facts.changelog ? (
             <section>
               <h2 class={SECTION_TITLE}>What's new</h2>
@@ -906,6 +885,70 @@ export default component$(() => {
         <aside class="min-w-0 text-sm">
           <h2 class={SECTION_TITLE}>Information</h2>
           <dl>
+            {/* What the page and its Install button are about, and the
+                other editions and versions: each opens the helper on it. */}
+            {editions.length > 1 && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Edition</dt>
+                <dd class={INFO_VALUE}>
+                  <span class="font-semibold">{trackLabel(selection.track)}</span>
+                  <span class="block text-xs">
+                    {editions
+                      .filter((edition) => edition.value !== selection.track)
+                      .map((edition) => {
+                        const track = edition.value;
+                        return (
+                          <button
+                            key={edition.label}
+                            type="button"
+                            class="link link-primary ml-2"
+                            onClick$={() => {
+                              const next = selectEdition(versions, track, {});
+                              helper.track = next.track;
+                              helper.risk = next.risk;
+                              helper.wish = "simple";
+                              helper.open = true;
+                            }}
+                          >
+                            {edition.label}
+                          </button>
+                        );
+                      })}
+                  </span>
+                </dd>
+              </div>
+            )}
+            {pageVersions.length > 1 && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Version</dt>
+                <dd class={INFO_VALUE}>
+                  <span class="font-semibold">{riskLabel(selection.risk)}</span>
+                  <span class="block text-xs">
+                    {pageVersions
+                      .filter((version) => version.value !== selection.risk)
+                      .map((version) => {
+                        const risk = version.value;
+                        const track = selection.track;
+                        return (
+                          <button
+                            key={version.label}
+                            type="button"
+                            class="link link-primary ml-2"
+                            onClick$={() => {
+                              helper.track = track;
+                              helper.risk = risk;
+                              helper.wish = "simple";
+                              helper.open = true;
+                            }}
+                          >
+                            {version.label}
+                          </button>
+                        );
+                      })}
+                  </span>
+                </dd>
+              </div>
+            )}
             {a.developer && (
               <div class={INFO_ROW}>
                 <dt class={INFO_WORD}>Developer</dt>
@@ -1221,7 +1264,19 @@ export default component$(() => {
               Report a problem
             </a>
           </p>
+          {attribution && (
+            <p class="mt-2 text-xs text-base-content/70">
+              <a href={attribution.url} class="link" target="_blank" rel="noopener">
+                {attribution.text}
+              </a>
+            </p>
+          )}
         </aside>
+      </div>
+
+      {/* Full width from here: the table of ways to install needs the room. */}
+      <div id="ways" class="scroll-mt-28">
+        <WaysToInstall app={a} selection={selection} helper={helper} expanded={waysExpanded} />
       </div>
 
       {/* Forks, successors, unofficial clients, ... — catalog's
@@ -1615,7 +1670,6 @@ export default component$(() => {
 
       <InstallHelper
         app={a}
-        selection={selection}
         costs={costs}
         state={helper}
         totalWays={ways.length}

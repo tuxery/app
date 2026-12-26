@@ -17,10 +17,10 @@ import {
 } from "~/install-ways";
 import { findOsEntry } from "~/os-catalog";
 import {
-  buildPath,
-  otherSelections,
+  editionsOf,
   packagesOf,
   selectionLabel,
+  versionsOf,
   type BuildSelection,
 } from "~/product-builds";
 import { useSettings } from "~/settings";
@@ -80,10 +80,10 @@ const WayRow = component$<{
             <a
               href="/docs/glossary/#verified"
               class="badge badge-success badge-outline badge-sm gap-1"
-              title="Flathub has checked who publishes this app"
+              title="The project's own build. Flathub has checked who publishes it."
             >
               <LuBadgeCheck aria-hidden="true" />
-              Official, verified
+              Verified
             </a>
           ) : provenance ? (
             <span title={provenance.tip}>{provenance.label}</span>
@@ -115,6 +115,7 @@ const WayRow = component$<{
               url={action.url}
               needsFrame={action.needsFrame}
               class="btn btn-primary btn-sm"
+              label="Install"
             />
           )}
           {action.kind === "page" && (
@@ -166,28 +167,24 @@ export const InstallTable = component$<{
   const settings = useSettings();
   const showElsewhere = useSignal(false);
   const os = findOsEntry(settings.osId.value);
-  const selected = packagesOf(app.packages, selection);
-  const ways = installWays(selected, app.homepage);
+  // The table holds every edition and version of the product: the page
+  // itself shows one, so this is where the others are picked.
+  const track = useSignal(selection.track);
+  const risk = useSignal(selection.risk);
+  const shown: BuildSelection = { track: track.value, risk: risk.value };
+  const combinations = editionsOf(app.packages).flatMap((edition) =>
+    versionsOf(app.packages, edition.value).map((version): BuildSelection => ({
+      track: edition.value,
+      risk: version.value,
+    })),
+  );
+  const ways = installWays(packagesOf(app.packages, shown), app.homepage);
   const { here, elsewhere, best } = waysForSystem(ways, settings.installGroups.value, os);
   const recommendation = recommendationFor(here, os, app.packages);
   const ordered = [...here.filter((way) => way === best), ...here.filter((way) => way !== best)];
-  // Platforms that only have other editions or versions of this product
-  // (Debian ships Firefox ESR, not Firefox): linked, so the default page
-  // never reads as "not on Debian".
-  const elsewhereBuilds = installWays(
-    app.packages.filter((pkg) => !selected.includes(pkg)),
-    app.homepage,
-  )
-    .filter((way) => !ways.some((shown) => shown.id === way.id))
-    .map((way): [string, BuildSelection[]] => [
-      way.label,
-      otherSelections(
-        app.packages.filter((pkg) => pkg.source === way.id),
-        selection,
-      ),
-    ]);
-  const isDefault = !selection.track && !selection.risk;
   const openHelper = $(() => {
+    helper.track = track.value;
+    helper.risk = risk.value;
     helper.wish = "simple";
     helper.open = true;
   });
@@ -197,7 +194,7 @@ export const InstallTable = component$<{
       <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 class="text-xl font-bold">
           {ways.length === 1 ? "1 way" : `${ways.length} ways`} to install {app.name}
-          {isDefault ? "" : ` ${selectionLabel(selection)}`}
+          {combinations.length > 1 ? ` ${selectionLabel(shown)}` : ""}
         </h2>
         <p class="text-sm text-base-content/70">
           {os ? `Shown for ${os.label}. ` : "Tuxery doesn't know your system yet. "}
@@ -206,6 +203,33 @@ export const InstallTable = component$<{
           </a>
         </p>
       </div>
+
+      {combinations.length > 1 && (
+        <fieldset class="flex flex-wrap items-center gap-1.5">
+          <legend class="sr-only">Edition and version</legend>
+          <span class="text-sm text-base-content/70 mr-1" aria-hidden="true">
+            Edition and version:
+          </span>
+          {combinations.map((combination) => {
+            const on = combination.track === track.value && combination.risk === risk.value;
+            const next = { track: combination.track, risk: combination.risk };
+            return (
+              <button
+                key={selectionLabel(combination)}
+                type="button"
+                class={["btn btn-sm", on ? "btn-primary" : "btn-outline"]}
+                aria-pressed={on}
+                onClick$={() => {
+                  track.value = next.track;
+                  risk.value = next.risk;
+                }}
+              >
+                {selectionLabel(combination)}
+              </button>
+            );
+          })}
+        </fieldset>
+      )}
 
       {ways.length === 0 ? (
         <p class="text-base-content/70">
@@ -230,7 +254,7 @@ export const InstallTable = component$<{
           <ul aria-label="Ways to install">
             {ordered.map((way) => (
               <WayRow
-                key={way.id}
+                key={`${way.id}:${way.pkg.name}`}
                 way={way}
                 setupToDo={needsSetup(way, settings.installGroups.value, os)}
                 recommended={way === best && recommendation !== undefined}
@@ -269,26 +293,6 @@ export const InstallTable = component$<{
         </div>
       )}
 
-      {elsewhereBuilds.length > 0 && (
-        <div class="flex flex-col gap-1.5 text-sm">
-          <p class="text-base-content/70">In other editions or versions of {app.name}:</p>
-          {elsewhereBuilds.map(([label, selections]) => (
-            <p key={label} class="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span class="font-medium">{label}</span>
-              {selections.map((other) => (
-                <a
-                  key={buildPath(app.id, other)}
-                  href={buildPath(app.id, other)}
-                  class="link link-primary"
-                >
-                  {selectionLabel(other)}
-                </a>
-              ))}
-            </p>
-          ))}
-        </div>
-      )}
-
       <ul class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-base-content/70">
         <li class="inline-flex items-center gap-1.5">
           <LuShield aria-hidden="true" />
@@ -298,7 +302,7 @@ export const InstallTable = component$<{
           <LuWrench aria-hidden="true" />
           Needs a one-time setup
         </li>
-        <li>"Open in your software center" starts the install on your computer</li>
+        <li>"Install" opens the software center on your computer</li>
       </ul>
       <p class="text-sm text-base-content/70">
         Not sure which one to take?{" "}
