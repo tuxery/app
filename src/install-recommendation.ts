@@ -6,18 +6,38 @@
 import type { PackageSourceId } from "~/catalog-types";
 import { recommendedGroupIds, type OsCatalogEntry } from "~/os-catalog";
 
+/** The cross-distribution format each ready-made setup belongs to (`OsCatalogEntry.preActivatedRepoIds`). */
+const READY_FORMATS: Record<string, string> = {
+  "snap-store": "Snap",
+  flathub: "Flatpak",
+  "elementary-appcenter": "Flatpak",
+};
+
+/**
+ * The formats a system comes with, ready to use: Snap on Ubuntu, Flatpak on
+ * Linux Mint. Each distribution's own choice, so the page follows it
+ * before suggesting a format the visitor would have to set up.
+ */
+export function readyFormats(os: OsCatalogEntry | undefined): string[] {
+  return [...new Set((os?.preActivatedRepoIds ?? []).flatMap((id) => READY_FORMATS[id] ?? []))];
+}
+
 /**
  * The way to install an app this page recommends, among the platform
  * groups it's on: the selected OS's own packages (its package manager,
- * nothing to set up), else Flatpak (works on every distribution), else
- * the first group the OS uses, else the first one listed.
+ * nothing to set up), else a format the OS comes with (`ready`: Snap on
+ * Ubuntu), else Flatpak (works on every distribution), else the first
+ * group the OS uses, else the first one listed.
  */
 export function recommendedGroup(
   present: string[],
   osGroup: string | undefined,
   usedByOs: Set<string> | undefined,
+  ready: readonly string[] = [],
 ): string | undefined {
   if (osGroup && present.includes(osGroup)) return osGroup;
+  const shipped = ready.find((group) => present.includes(group));
+  if (shipped) return shipped;
   if (present.includes("Flatpak")) return "Flatpak";
   return present.find((group) => usedByOs?.has(group)) ?? present[0];
 }
@@ -72,6 +92,7 @@ export function recommendInstallOption(
     groups.map((entry) => entry.group),
     os.distroGroupId,
     recommendedGroupIds(os),
+    readyFormats(os),
   );
   if (!group) return undefined;
   const badge = `Recommended for ${os.label}`;
@@ -85,6 +106,15 @@ export function recommendInstallOption(
       reason: ownsItsGroup(os)
         ? `It comes from ${os.label} itself and updates with the rest of your system.`
         : `It's made for ${group}, which ${os.label} is based on, and updates with the rest of your system.`,
+    };
+  }
+  if (group === "Snap" && readyFormats(os).includes("Snap")) {
+    return {
+      group,
+      badge,
+      reason: osGroupListedElsewhere
+        ? `Snap comes with ${os.label}, ready to use.`
+        : `${os.label} doesn't provide this app itself. Snap comes with ${os.label}, ready to use.`,
     };
   }
   if (group === "Flatpak") {

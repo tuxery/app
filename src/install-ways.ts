@@ -19,6 +19,7 @@ import {
   type InstallMethod,
 } from "~/install-methods";
 import {
+  readyFormats,
   recommendedGroup,
   recommendInstallOption,
   type InstallRecommendation,
@@ -233,6 +234,7 @@ export function waysForSystem(
     [...new Set(here.map((way) => way.group))],
     os?.distroGroupId,
     used,
+    readyFormats(os),
   );
   const inGroup = here.filter((way) => way.group === group);
   return {
