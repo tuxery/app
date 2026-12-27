@@ -1355,16 +1355,9 @@ export default component$(() => {
 
         {/* Extensions, plugins, themes, language packs, ... — never cards of their own. */}
         {a.companions && a.companions.length > 0 && (
-          <details id="addons" class={[FOLD, "scroll-mt-28"]} open={fold.value === "addons"}>
-            <summary class="collapse-title font-semibold">
-              Add-ons
-              <span class="block text-sm font-normal text-base-content/70">
-                {groupCompanions(a.companions)
-                  .map(([kind]) => COMPANION_KIND_LABELS[kind])
-                  .join(", ")}
-              </span>
-            </summary>
-            <div class="collapse-content flex flex-col gap-2">
+          <div id="addons" class="scroll-mt-28">
+            <h3 class="text-lg font-bold mb-3">Add-ons</h3>
+            <div class="flex flex-col gap-2 max-w-3xl">
               {groupCompanions(a.companions).map(([kind, companions]) => {
                 const total = a.companionCounts?.[kind] ?? companions.length;
                 return (
@@ -1403,18 +1396,13 @@ export default component$(() => {
                 );
               })}
             </div>
-          </details>
+          </div>
         )}
 
         {(homepage || officialLinks.length > 0) && (
-          <details id="links" class={[FOLD, "scroll-mt-28"]} open={fold.value === "links"}>
-            <summary class="collapse-title font-semibold">
-              Links
-              <span class="block text-sm font-normal text-base-content/70">
-                From the people who make {a.name}
-              </span>
-            </summary>
-            <div class="collapse-content grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div id="links" class="scroll-mt-28 mt-4">
+            <h3 class="text-lg font-bold mb-3">Links from the people who make {a.name}</h3>
+            <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {homepage && (
                 <a href={homepage} class={LINK_TILE} target="_blank" rel="noopener">
                   <span class={LINK_TILE_ICON}>
@@ -1449,7 +1437,7 @@ export default component$(() => {
                 );
               })}
             </div>
-          </details>
+          </div>
         )}
 
         <details id="sources" class={[FOLD, "scroll-mt-28"]} open={fold.value === "sources"}>
@@ -1555,117 +1543,102 @@ export default component$(() => {
           </div>
         </details>
 
-        <details id="improve" class={[FOLD, "scroll-mt-28"]} open={fold.value === "improve"}>
-          <summary class="collapse-title font-semibold">
-            Help improve this page
-            <span class="block text-sm font-normal text-base-content/70">
-              {issues.length > 0
-                ? issues.length === 1
-                  ? "1 detail is missing. Report a problem, or claim the page"
-                  : `${issues.length} details are missing. Report a problem, or claim the page`
-                : "Report a problem, a wrong picture, or claim the page"}
-            </span>
-          </summary>
-          <div class="collapse-content grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            <div>
-              <h3 class="font-bold mb-1">What this page is missing</h3>
-              {issues.length > 0 ? (
-                <>
-                  <p class="text-sm text-base-content/70 mb-3">
-                    Details this page doesn't have, or isn't sure about. If you know the answer,
-                    tell us: it takes one click and one sentence.
-                  </p>
-                  <ul class="flex flex-col gap-2">
-                    {issues.map((issue) => (
-                      <li
-                        key={issue.id}
-                        class="flex items-baseline justify-between gap-3 rounded-box border border-base-300 px-3 py-2.5 text-sm"
-                      >
-                        <span>
-                          <span class="font-medium">{issue.title}.</span>
-                          <span class="text-base-content/70"> {issue.detail}</span>
-                        </span>
-                        <a href={fixUrl(issue.field)} class="link link-primary whitespace-nowrap">
-                          Help fix it
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : (
-                <p class="text-sm text-base-content/70">Nothing that we know of.</p>
-              )}
+        <div
+          id="improve"
+          class="scroll-mt-28 mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+        >
+          <div>
+            <h3 class="text-lg font-bold mb-1">What this page is missing</h3>
+            {issues.length > 0 ? (
+              <>
+                <p class="text-sm text-base-content/70 mb-3">
+                  Details this page doesn't have, or isn't sure about. If you know the answer, tell
+                  us: it takes one click and one sentence.
+                </p>
+                <ul class="flex flex-col gap-2">
+                  {issues.map((issue) => (
+                    <li
+                      key={issue.id}
+                      class="flex items-baseline justify-between gap-3 rounded-box border border-base-300 px-3 py-2.5 text-sm"
+                    >
+                      <span>
+                        <span class="font-medium">{issue.title}.</span>
+                        <span class="text-base-content/70"> {issue.detail}</span>
+                      </span>
+                      <a href={fixUrl(issue.field)} class="link link-primary whitespace-nowrap">
+                        Help fix it
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p class="text-sm text-base-content/70">Nothing that we know of.</p>
+            )}
+            <a
+              href={labelledIssuesUrl("help wanted")}
+              class="link text-sm text-base-content/70 inline-block mt-3"
+              target="_blank"
+              rel="noopener"
+            >
+              Other ways to help the catalog
+            </a>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold mb-3">Something else?</h3>
+            <div class="grid gap-2.5 sm:grid-cols-2">
+              <a href={fixUrl()} class={LINK_TILE}>
+                <span class={LINK_TILE_ICON}>
+                  <LuPencil aria-hidden="true" />
+                </span>
+                <span class="flex flex-col min-w-0">
+                  <span class="font-semibold leading-snug">Report a problem</span>
+                  <span class="text-xs text-base-content/70">
+                    A wrong name, description, link or category
+                  </span>
+                </span>
+              </a>
+              <a href={fixUrl("Icon or screenshots")} class={LINK_TILE}>
+                <span class={LINK_TILE_ICON}>
+                  <LuImage aria-hidden="true" />
+                </span>
+                <span class="flex flex-col min-w-0">
+                  <span class="font-semibold leading-snug">Wrong screenshot or icon?</span>
+                  <span class="text-xs text-base-content/70">
+                    Tell us which one and what it should be
+                  </span>
+                </span>
+              </a>
               <a
-                href={labelledIssuesUrl("help wanted")}
-                class="link text-sm text-base-content/70 inline-block mt-3"
-                target="_blank"
-                rel="noopener"
+                href={feedbackUrl({ from: location.url.pathname, kind: "other" })}
+                class={LINK_TILE}
               >
-                Other ways to help the catalog
+                <span class={LINK_TILE_ICON}>
+                  <LuFlag aria-hidden="true" />
+                </span>
+                <span class="flex flex-col min-w-0">
+                  <span class="font-semibold leading-snug">
+                    {isGame ? "Report this game" : "Report this app"}
+                  </span>
+                  <span class="text-xs text-base-content/70">Something harmful or misleading</span>
+                </span>
+              </a>
+              <a href={`/claim/?app=${encodeURIComponent(a.id)}`} rel="nofollow" class={LINK_TILE}>
+                <span class={LINK_TILE_ICON}>
+                  <LuBadgeCheck aria-hidden="true" />
+                </span>
+                <span class="flex flex-col min-w-0">
+                  <span class="font-semibold leading-snug">
+                    {isGame ? "Is this your game?" : "Is this your app?"}
+                  </span>
+                  <span class="text-xs text-base-content/70">
+                    Tell us and help keep this page accurate
+                  </span>
+                </span>
               </a>
             </div>
-            <div>
-              <h3 class="font-bold mb-3">Something else?</h3>
-              <div class="grid gap-2.5 sm:grid-cols-2">
-                <a href={fixUrl()} class={LINK_TILE}>
-                  <span class={LINK_TILE_ICON}>
-                    <LuPencil aria-hidden="true" />
-                  </span>
-                  <span class="flex flex-col min-w-0">
-                    <span class="font-semibold leading-snug">Report a problem</span>
-                    <span class="text-xs text-base-content/70">
-                      A wrong name, description, link or category
-                    </span>
-                  </span>
-                </a>
-                <a href={fixUrl("Icon or screenshots")} class={LINK_TILE}>
-                  <span class={LINK_TILE_ICON}>
-                    <LuImage aria-hidden="true" />
-                  </span>
-                  <span class="flex flex-col min-w-0">
-                    <span class="font-semibold leading-snug">Wrong screenshot or icon?</span>
-                    <span class="text-xs text-base-content/70">
-                      Tell us which one and what it should be
-                    </span>
-                  </span>
-                </a>
-                <a
-                  href={feedbackUrl({ from: location.url.pathname, kind: "other" })}
-                  class={LINK_TILE}
-                >
-                  <span class={LINK_TILE_ICON}>
-                    <LuFlag aria-hidden="true" />
-                  </span>
-                  <span class="flex flex-col min-w-0">
-                    <span class="font-semibold leading-snug">
-                      {isGame ? "Report this game" : "Report this app"}
-                    </span>
-                    <span class="text-xs text-base-content/70">
-                      Something harmful or misleading
-                    </span>
-                  </span>
-                </a>
-                <a
-                  href={`/claim/?app=${encodeURIComponent(a.id)}`}
-                  rel="nofollow"
-                  class={LINK_TILE}
-                >
-                  <span class={LINK_TILE_ICON}>
-                    <LuBadgeCheck aria-hidden="true" />
-                  </span>
-                  <span class="flex flex-col min-w-0">
-                    <span class="font-semibold leading-snug">
-                      {isGame ? "Is this your game?" : "Is this your app?"}
-                    </span>
-                    <span class="text-xs text-base-content/70">
-                      Tell us and help keep this page accurate
-                    </span>
-                  </span>
-                </a>
-              </div>
-            </div>
           </div>
-        </details>
+        </div>
       </section>
 
       <InstallHelper
