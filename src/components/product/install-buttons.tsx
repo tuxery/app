@@ -98,7 +98,7 @@ export const InstallButtons = component$<{
               "btn btn-lg btn-outline gap-2 w-full sm:w-auto font-semibold",
               cine
                 ? "text-[#f3f6f9] border-[#f3f6f9]/60 hover:bg-white/10"
-                : "btn-primary bg-base-100/50",
+                : "btn-primary bg-base-100/50 hover:bg-primary hover:text-primary-content",
             ]}
             onClick$={() => open("simple")}
           >

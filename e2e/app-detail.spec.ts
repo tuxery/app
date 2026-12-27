@@ -213,8 +213,7 @@ test('"Is this your app?" links to the claim explainer, personalized with the ap
   page,
 }) => {
   await page.goto(FIREFOX);
-  // With Tuxery's own links, folded at the foot of the page.
-  await page.locator("#improve > summary").click();
+  // With Tuxery's own links, at the foot of the page.
   await page.getByRole("link", { name: /Is this your app\?/ }).click();
 
   await expect(page).toHaveURL("/claim/?app=firefox");
@@ -260,9 +259,8 @@ test("a product page lists its relations and add-ons, linking related products",
   // Then the same category's apps.
   await expect(page.getByRole("heading", { name: "More in Web Browsers" })).toBeVisible();
 
-  // Hundreds of language packs, folded at the foot of the page, then by
-  // kind with their full count.
-  await page.locator("#addons > summary").click();
+  // Hundreds of language packs, at the foot of the page, folded by kind
+  // with their full count.
   const languagePacks = page.locator("summary", { hasText: /^Language packs \(\d+\)$/ });
   await expect(languagePacks).toBeVisible();
   await languagePacks.click();
