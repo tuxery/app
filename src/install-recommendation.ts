@@ -111,7 +111,14 @@ export function recommendInstallOption(
   const badge = `Recommended for ${os.label}`;
 
   if (group === os.favoursGroupId) {
-    return { group, badge, reason: `${os.label} installs its apps as ${group}s.` };
+    return {
+      group,
+      badge,
+      reason:
+        group === "Snap"
+          ? `Snap comes with ${os.label}: it's what its own app store installs first.`
+          : `${os.label} installs its apps as ${group}s.`,
+    };
   }
   if (nativeGroupIds(os).includes(group)) {
     const sources = groups.find((entry) => entry.group === group)?.sources ?? [];
