@@ -6,6 +6,7 @@ import {
   LuActivity,
   LuAlertTriangle,
   LuBadgeCheck,
+  LuChevronDown,
   LuBookOpen,
   LuBug,
   LuCheck,
@@ -268,16 +269,23 @@ const LINK_ICONS: Record<ProjectLinkType, typeof LuGlobe> = {
 const RELATED_SHOWN = 4;
 
 const SECTION_TITLE = "text-xl font-bold mb-3";
-const LINK_TILE =
-  "flex items-center gap-3 rounded-box border border-base-300 bg-base-100 p-3.5 min-h-[4.5rem] hover:border-base-content/40";
-const LINK_TILE_ICON =
-  "size-10 shrink-0 rounded-field bg-base-200 grid place-items-center text-primary text-xl";
+/** A section of the page's foot: its name and a word about it on the left, its content on the right. */
+const RULE =
+  "grid gap-x-8 gap-y-3 py-5 border-t border-base-300 lg:grid-cols-[17.5rem_minmax(0,1fr)]";
+/** The same inside Tuxery's own block. */
+const OUR_RULE =
+  "grid gap-x-8 gap-y-3 py-5 border-t border-primary/25 lg:grid-cols-[16rem_minmax(0,1fr)]";
+const RULE_TITLE = "text-lg font-bold leading-snug";
+const RULE_SAY = "text-sm text-base-content/70";
+/** A link of the foot: an icon, a word, a line under it. No box. */
+const PLAIN_LINK = "group flex items-start gap-2.5 py-2";
+const PLAIN_LINK_ICON = "text-primary text-lg shrink-0 mt-0.5";
+const PLAIN_LINK_WORD =
+  "font-semibold leading-snug underline decoration-base-content/25 underline-offset-4 group-hover:decoration-primary";
 /** A row of the information dictionary: the word quiet, its value plain. */
 const INFO_ROW = "flex justify-between gap-4 py-2 border-t border-base-300 first:border-t-0";
 const INFO_WORD = "text-base-content/70 shrink-0";
 const INFO_VALUE = "text-right min-w-0 break-words";
-/** A folded part at the foot of the page. */
-const FOLD = "collapse collapse-arrow bg-base-100 border border-base-300";
 
 /** The picture that goes with each "In short" fact. */
 const KNOW_ICONS: Record<KnowItem["id"], typeof LuGlobe> = {
@@ -308,6 +316,7 @@ export default component$(() => {
   const helper = useStore<HelperState>({
     open: false,
     wish: "simple",
+    stuck: false,
     track: buildSelection.value.track,
     risk: buildSelection.value.risk,
   });
@@ -316,6 +325,8 @@ export default component$(() => {
   const moreInfo = useSignal(false);
   /** The folded part to open, when a link elsewhere on the page leads to it. */
   const fold = useSignal<string>();
+  /** The kind of add-ons whose list is open at the foot of the page. */
+  const addonKind = useSignal<string>();
 
   useVisibleTask$(({ cleanup }) => {
     const el = heroRef.value;
@@ -907,6 +918,7 @@ export default component$(() => {
                               helper.track = next.track;
                               helper.risk = next.risk;
                               helper.wish = "simple";
+                              helper.stuck = false;
                               helper.open = true;
                             }}
                           >
@@ -938,6 +950,7 @@ export default component$(() => {
                               helper.track = track;
                               helper.risk = risk;
                               helper.wish = "simple";
+                              helper.stuck = false;
                               helper.open = true;
                             }}
                           >
@@ -1348,30 +1361,69 @@ export default component$(() => {
         </section>
       )}
 
-      {/* What used to sit in tabs, folded at the foot of the page: there
-          for who looks for it, out of the way for who came to install. */}
-      <section class="flex flex-col gap-2">
+      {/* What used to sit in tabs, at the foot of the page: there for who
+          looks for it, out of the way for who came to install. First what
+          comes from the project, then, in a block of its own, what Tuxery
+          says about its own page. */}
+      <section>
         <h2 class={SECTION_TITLE}>More about {a.name}</h2>
 
         {/* Extensions, plugins, themes, language packs, ... — never cards of their own. */}
         {a.companions && a.companions.length > 0 && (
-          <div id="addons" class="scroll-mt-28">
-            <h3 class="text-lg font-bold mb-3">Add-ons</h3>
-            <div class="flex flex-col gap-2 max-w-3xl">
-              {groupCompanions(a.companions).map(([kind, companions]) => {
-                const total = a.companionCounts?.[kind] ?? companions.length;
-                return (
-                  <details key={kind} class="collapse collapse-arrow bg-base-200">
-                    <summary class="collapse-title text-sm font-medium">
-                      {COMPANION_KIND_LABELS[kind]} ({total})
-                    </summary>
-                    <div class="collapse-content">
+          <div id="addons" class={[RULE, "scroll-mt-28"]}>
+            <div>
+              <h3 class={RULE_TITLE}>Add-ons</h3>
+              <p class={RULE_SAY}>
+                Extras made for {a.name}, as distributions package them. Pick a kind to see them.
+              </p>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap gap-2">
+                {groupCompanions(a.companions).map(([kind, companions]) => {
+                  const open = addonKind.value === kind;
+                  return (
+                    <button
+                      key={kind}
+                      type="button"
+                      class={[
+                        "btn rounded-full gap-2 pr-3 font-semibold",
+                        open ? "btn-primary" : "bg-base-100 border-base-300",
+                      ]}
+                      aria-expanded={open}
+                      onClick$={() => (addonKind.value = open ? undefined : kind)}
+                    >
+                      {COMPANION_KIND_LABELS[kind]}
+                      <span
+                        class={[
+                          "badge badge-sm font-bold",
+                          open ? "bg-primary-content/20 border-0 text-primary-content" : "",
+                        ]}
+                      >
+                        {a.companionCounts?.[kind] ?? companions.length}
+                      </span>
+                      <LuChevronDown
+                        class={["transition-transform", open && "rotate-180"]}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              {groupCompanions(a.companions)
+                .filter(([kind]) => kind === addonKind.value)
+                .map(([kind, companions]) => {
+                  const total = a.companionCounts?.[kind] ?? companions.length;
+                  return (
+                    <div key={kind} class="mt-4">
                       {total > companions.length && (
                         <p class="text-xs text-base-content/70 mb-2">
                           The {companions.length} found in the most sources, out of {total}.
                         </p>
                       )}
-                      <ul class="flex flex-col gap-1 text-sm">
+                      <ul
+                        class="flex flex-col gap-1 text-sm"
+                        aria-label={COMPANION_KIND_LABELS[kind]}
+                      >
                         {companions.map((companion) => (
                           <li key={companion.name}>
                             <span class="font-medium">{companion.name}</span>
@@ -1392,69 +1444,73 @@ export default component$(() => {
                         ))}
                       </ul>
                     </div>
-                  </details>
-                );
-              })}
+                  );
+                })}
             </div>
           </div>
         )}
 
         {(homepage || officialLinks.length > 0) && (
-          <div id="links" class="scroll-mt-28 mt-4">
-            <h3 class="text-lg font-bold mb-3">Links from the people who make {a.name}</h3>
-            <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div id="links" class={[RULE, "scroll-mt-28"]}>
+            <div>
+              <h3 class={RULE_TITLE}>From the people who make {a.name}</h3>
+              <p class={RULE_SAY}>Their own pages, outside Tuxery.</p>
+            </div>
+            <ul class="grid gap-x-8 gap-y-1 sm:grid-cols-2 xl:grid-cols-3 min-w-0">
               {homepage && (
-                <a href={homepage} class={LINK_TILE} target="_blank" rel="noopener">
-                  <span class={LINK_TILE_ICON}>
-                    <LuGlobe aria-hidden="true" />
-                  </span>
-                  <span class="flex flex-col min-w-0">
-                    <span class="font-semibold leading-snug">
-                      {homepage === attribution?.url ? "Store page" : "Website"}
+                <li>
+                  <a href={homepage} class={PLAIN_LINK} target="_blank" rel="noopener">
+                    <LuGlobe class={PLAIN_LINK_ICON} aria-hidden="true" />
+                    <span class="flex flex-col min-w-0">
+                      <span class={PLAIN_LINK_WORD}>
+                        {homepage === attribution?.url ? "Store page" : "Website"}
+                      </span>
+                      <span class="text-xs text-base-content/70 truncate">{hostOf(homepage)}</span>
                     </span>
-                    <span class="text-xs text-base-content/70 truncate">{hostOf(homepage)}</span>
-                  </span>
-                </a>
+                  </a>
+                </li>
               )}
               {officialLinks.map((link) => {
                 const Icon = LINK_ICONS[link.type];
                 return (
-                  <a
-                    key={link.type}
-                    href={link.href}
-                    class={LINK_TILE}
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    <span class={LINK_TILE_ICON}>
-                      <Icon aria-hidden="true" />
-                    </span>
-                    <span class="flex flex-col min-w-0">
-                      <span class="font-semibold leading-snug">{link.label}</span>
-                      <span class="text-xs text-base-content/70 truncate">{hostOf(link.href)}</span>
-                    </span>
-                  </a>
+                  <li key={link.type}>
+                    <a href={link.href} class={PLAIN_LINK} target="_blank" rel="noopener">
+                      <Icon class={PLAIN_LINK_ICON} aria-hidden="true" />
+                      <span class="flex flex-col min-w-0">
+                        <span class={PLAIN_LINK_WORD}>{link.label}</span>
+                        <span class="text-xs text-base-content/70 truncate">
+                          {hostOf(link.href)}
+                        </span>
+                      </span>
+                    </a>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         )}
 
-        <details id="sources" class={[FOLD, "scroll-mt-28"]} open={fold.value === "sources"}>
-          <summary class="collapse-title font-semibold">
-            Where this page's information comes from
-            <span class="block text-sm font-normal text-base-content/70">
-              {installSourcePackages.length === 1
-                ? "1 listing"
-                : `${installSourcePackages.length} listings`}{" "}
-              from {sourceGroups.length === 1 ? "1 place" : `${sourceGroups.length} places`}
+        <div class="mt-6 rounded-3xl border border-primary/25 bg-primary/10 px-5 pt-5 sm:px-7 sm:pt-7">
+          <div class="flex flex-col sm:flex-row items-start gap-x-4 gap-y-2 pb-5">
+            <span class="badge bg-base-100 border-base-300 font-extrabold mt-1">
+              <span>
+                Tux<span class="text-primary">ery</span>
+              </span>
             </span>
-          </summary>
-          <div class="collapse-content">
-            {installSourcePackages.length > 0 ? (
-              <>
+            <div>
+              <h3 class="text-xl font-extrabold">About this page</h3>
+              <p class="text-base-content/70 max-w-prose">
+                Tuxery put this page together by itself, from public listings. Here is where it
+                comes from, and how you can make it better.
+              </p>
+            </div>
+          </div>
+
+          <div id="sources" class={[OUR_RULE, "scroll-mt-28"]}>
+            <h4 class={RULE_TITLE}>Where it comes from</h4>
+            <div class="min-w-0">
+              {installSourcePackages.length > 0 ? (
                 <p>
-                  This page merges{" "}
                   <b class="font-extrabold">
                     {installSourcePackages.length === 1
                       ? "1 listing"
@@ -1464,179 +1520,203 @@ export default component$(() => {
                   <b class="font-extrabold">
                     {sourceGroups.length === 1 ? "1 place" : `${sourceGroups.length} places`}
                   </b>
-                  :
+                  {installSourcePackages.length > 1 && ", merged into one page"}.
+                  {stats.value.generatedAt &&
+                    ` Last updated ${formatReleaseDate(stats.value.generatedAt)}.`}
                 </p>
-                <ul class="mt-2 flex flex-wrap gap-1.5">
-                  {sourceGroups.map((group) => (
-                    <li key={group} class="badge badge-outline">
-                      {group}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p class="text-base-content/70">No source lists a package for it yet.</p>
-            )}
-            {confidence.length > 0 && (
-              <ul class="mt-3 flex flex-col gap-1 text-sm">
-                {confidence.map((note) => (
-                  <li key={note.text} title={note.title} class="inline-flex items-start gap-1.5">
-                    {note.tone === "good" ? (
-                      <LuCheck class="text-success shrink-0 mt-0.5" aria-hidden="true" />
-                    ) : (
-                      <LuAlertTriangle class="text-warning shrink-0 mt-0.5" aria-hidden="true" />
-                    )}
-                    {note.text}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {stats.value.generatedAt && (
-              <p class="mt-3 text-sm text-base-content/70">
-                Catalog last updated {formatReleaseDate(stats.value.generatedAt)}.
-              </p>
-            )}
-            {availableViaAll.length > 0 && (
-              <p class="mt-3 text-xs text-base-content/70">
-                Every package, all editions and versions: {availableViaAll.join(", ")}
-              </p>
-            )}
-            {/* What each source says, side by side: where the merged page's
-                name, version or license came from, and where sources differ. */}
-            {installSourcePackages.length > 1 && (
-              <details class="mt-3">
-                <summary class="link link-primary cursor-pointer w-fit">
-                  See how each source lists it
-                </summary>
-                <div class="mt-2 overflow-x-auto rounded-box border border-base-300">
-                  <table class="table table-sm">
-                    <thead>
-                      <tr>
-                        <th>Source</th>
-                        <th>Name</th>
-                        <th>Version</th>
-                        <th>Built by</th>
-                        <th>License</th>
-                        <th>Description</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {installSourcePackages.map((pkg) => (
-                        <tr key={`${pkg.source}:${pkg.name}`} class="align-top">
-                          <td class="whitespace-nowrap">{formatSourceLabel(pkg)}</td>
-                          <td class="font-mono text-xs break-all">{pkg.name}</td>
-                          <td class="font-mono text-xs break-all">
-                            {pkg.version && pkg.version !== "unknown" ? pkg.version : "—"}
-                          </td>
-                          <td class="whitespace-nowrap">
-                            {provenanceInfo(pkg.provenance)?.label ?? "—"}
-                          </td>
-                          <td class="text-xs min-w-24 break-words">{pkg.license ?? "—"}</td>
-                          <td class="text-xs min-w-60">{pkg.description ?? "—"}</td>
-                        </tr>
+              ) : (
+                <p class="text-base-content/70">No source lists a package for it yet.</p>
+              )}
+              {installSourcePackages.length > 0 && (
+                <button
+                  type="button"
+                  class="link link-primary text-sm mt-1"
+                  aria-expanded={fold.value === "sources"}
+                  onClick$={() => (fold.value = fold.value === "sources" ? undefined : "sources")}
+                >
+                  {fold.value === "sources" ? "Hide the details" : "See the details"}
+                </button>
+              )}
+              {fold.value === "sources" && (
+                <div class="mt-3">
+                  <ul class="flex flex-wrap gap-1.5" aria-label="Places">
+                    {sourceGroups.map((group) => (
+                      <li key={group} class="badge badge-outline bg-base-100">
+                        {group}
+                      </li>
+                    ))}
+                  </ul>
+                  {confidence.length > 0 && (
+                    <ul class="mt-3 flex flex-col gap-1 text-sm">
+                      {confidence.map((note) => (
+                        <li
+                          key={note.text}
+                          title={note.title}
+                          class="inline-flex items-start gap-1.5"
+                        >
+                          {note.tone === "good" ? (
+                            <LuCheck class="text-success shrink-0 mt-0.5" aria-hidden="true" />
+                          ) : (
+                            <LuAlertTriangle
+                              class="text-warning shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                          )}
+                          {note.text}
+                        </li>
                       ))}
-                    </tbody>
-                  </table>
+                    </ul>
+                  )}
+                  {availableViaAll.length > 0 && (
+                    <p class="mt-3 text-xs text-base-content/70">
+                      Every package, all editions and versions: {availableViaAll.join(", ")}
+                    </p>
+                  )}
+                  {/* What each source says, side by side: where the merged page's
+                    name, version or license came from, and where sources differ. */}
+                  {installSourcePackages.length > 1 && (
+                    <details class="mt-3">
+                      <summary class="link link-primary cursor-pointer w-fit">
+                        See how each source lists it
+                      </summary>
+                      <div class="mt-2 overflow-x-auto rounded-box border border-base-300">
+                        <table class="table table-sm">
+                          <thead>
+                            <tr>
+                              <th>Source</th>
+                              <th>Name</th>
+                              <th>Version</th>
+                              <th>Built by</th>
+                              <th>License</th>
+                              <th>Description</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {installSourcePackages.map((pkg) => (
+                              <tr key={`${pkg.source}:${pkg.name}`} class="align-top">
+                                <td class="whitespace-nowrap">{formatSourceLabel(pkg)}</td>
+                                <td class="font-mono text-xs break-all">{pkg.name}</td>
+                                <td class="font-mono text-xs break-all">
+                                  {pkg.version && pkg.version !== "unknown" ? pkg.version : "—"}
+                                </td>
+                                <td class="whitespace-nowrap">
+                                  {provenanceInfo(pkg.provenance)?.label ?? "—"}
+                                </td>
+                                <td class="text-xs min-w-24 break-words">{pkg.license ?? "—"}</td>
+                                <td class="text-xs min-w-60">{pkg.description ?? "—"}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </details>
+                  )}
                 </div>
-              </details>
-            )}
+              )}
+            </div>
           </div>
-        </details>
 
-        <div
-          id="improve"
-          class="scroll-mt-28 mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
-        >
-          <div>
-            <h3 class="text-lg font-bold mb-1">What this page is missing</h3>
-            {issues.length > 0 ? (
-              <>
-                <p class="text-sm text-base-content/70 mb-3">
-                  Details this page doesn't have, or isn't sure about. If you know the answer, tell
-                  us: it takes one click and one sentence.
-                </p>
-                <ul class="flex flex-col gap-2">
+          <div id="improve" class={[OUR_RULE, "scroll-mt-28"]}>
+            <div>
+              <h4 class={RULE_TITLE}>What is missing</h4>
+              {issues.length > 0 && (
+                <p class={RULE_SAY}>If you know the answer, tell us: one click, one sentence.</p>
+              )}
+            </div>
+            <div class="min-w-0">
+              {issues.length > 0 ? (
+                <ul>
                   {issues.map((issue) => (
-                    <li
-                      key={issue.id}
-                      class="flex items-baseline justify-between gap-3 rounded-box border border-base-300 px-3 py-2.5 text-sm"
-                    >
-                      <span>
-                        <span class="font-medium">{issue.title}.</span>
-                        <span class="text-base-content/70"> {issue.detail}</span>
-                      </span>
-                      <a href={fixUrl(issue.field)} class="link link-primary whitespace-nowrap">
-                        Help fix it
+                    <li key={issue.id}>
+                      <a href={fixUrl(issue.field)} class={PLAIN_LINK}>
+                        <LuHelpCircle class={PLAIN_LINK_ICON} aria-hidden="true" />
+                        <span class="flex flex-col flex-1 min-w-0">
+                          <span class={PLAIN_LINK_WORD}>{issue.title}</span>
+                          <span class="text-xs text-base-content/70">{issue.detail}</span>
+                        </span>
+                        <span class="text-sm font-semibold text-primary whitespace-nowrap">
+                          Help fix it
+                        </span>
                       </a>
                     </li>
                   ))}
                 </ul>
-              </>
-            ) : (
-              <p class="text-sm text-base-content/70">Nothing that we know of.</p>
-            )}
-            <a
-              href={labelledIssuesUrl("help wanted")}
-              class="link text-sm text-base-content/70 inline-block mt-3"
-              target="_blank"
-              rel="noopener"
-            >
-              Other ways to help the catalog
-            </a>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold mb-3">Something else?</h3>
-            <div class="grid gap-2.5 sm:grid-cols-2">
-              <a href={fixUrl()} class={LINK_TILE}>
-                <span class={LINK_TILE_ICON}>
-                  <LuPencil aria-hidden="true" />
-                </span>
-                <span class="flex flex-col min-w-0">
-                  <span class="font-semibold leading-snug">Report a problem</span>
-                  <span class="text-xs text-base-content/70">
-                    A wrong name, description, link or category
-                  </span>
-                </span>
-              </a>
-              <a href={fixUrl("Icon or screenshots")} class={LINK_TILE}>
-                <span class={LINK_TILE_ICON}>
-                  <LuImage aria-hidden="true" />
-                </span>
-                <span class="flex flex-col min-w-0">
-                  <span class="font-semibold leading-snug">Wrong screenshot or icon?</span>
-                  <span class="text-xs text-base-content/70">
-                    Tell us which one and what it should be
-                  </span>
-                </span>
-              </a>
+              ) : (
+                <p class="text-base-content/70">Nothing that we know of.</p>
+              )}
               <a
-                href={feedbackUrl({ from: location.url.pathname, kind: "other" })}
-                class={LINK_TILE}
+                href={labelledIssuesUrl("help wanted")}
+                class="link text-sm text-base-content/70 inline-block mt-2"
+                target="_blank"
+                rel="noopener"
               >
-                <span class={LINK_TILE_ICON}>
-                  <LuFlag aria-hidden="true" />
-                </span>
-                <span class="flex flex-col min-w-0">
-                  <span class="font-semibold leading-snug">
-                    {isGame ? "Report this game" : "Report this app"}
-                  </span>
-                  <span class="text-xs text-base-content/70">Something harmful or misleading</span>
-                </span>
-              </a>
-              <a href={`/claim/?app=${encodeURIComponent(a.id)}`} rel="nofollow" class={LINK_TILE}>
-                <span class={LINK_TILE_ICON}>
-                  <LuBadgeCheck aria-hidden="true" />
-                </span>
-                <span class="flex flex-col min-w-0">
-                  <span class="font-semibold leading-snug">
-                    {isGame ? "Is this your game?" : "Is this your app?"}
-                  </span>
-                  <span class="text-xs text-base-content/70">
-                    Tell us and help keep this page accurate
-                  </span>
-                </span>
+                Other ways to help the catalog
               </a>
             </div>
+          </div>
+
+          <div class={OUR_RULE}>
+            <div>
+              <h4 class={RULE_TITLE}>Something else?</h4>
+              <p class={RULE_SAY}>Tell us, we read everything.</p>
+            </div>
+            <ul class="grid gap-x-8 gap-y-1 sm:grid-cols-2 min-w-0">
+              <li>
+                <a href={fixUrl()} class={PLAIN_LINK}>
+                  <LuPencil class={PLAIN_LINK_ICON} aria-hidden="true" />
+                  <span class="flex flex-col min-w-0">
+                    <span class={PLAIN_LINK_WORD}>Report a problem</span>
+                    <span class="text-xs text-base-content/70">
+                      A wrong name, description, link or category
+                    </span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href={fixUrl("Icon or screenshots")} class={PLAIN_LINK}>
+                  <LuImage class={PLAIN_LINK_ICON} aria-hidden="true" />
+                  <span class="flex flex-col min-w-0">
+                    <span class={PLAIN_LINK_WORD}>Wrong screenshot or icon?</span>
+                    <span class="text-xs text-base-content/70">
+                      Tell us which one and what it should be
+                    </span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={feedbackUrl({ from: location.url.pathname, kind: "other" })}
+                  class={PLAIN_LINK}
+                >
+                  <LuFlag class={PLAIN_LINK_ICON} aria-hidden="true" />
+                  <span class="flex flex-col min-w-0">
+                    <span class={PLAIN_LINK_WORD}>
+                      {isGame ? "Report this game" : "Report this app"}
+                    </span>
+                    <span class="text-xs text-base-content/70">
+                      Something harmful or misleading
+                    </span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`/claim/?app=${encodeURIComponent(a.id)}`}
+                  rel="nofollow"
+                  class={PLAIN_LINK}
+                >
+                  <LuBadgeCheck class={PLAIN_LINK_ICON} aria-hidden="true" />
+                  <span class="flex flex-col min-w-0">
+                    <span class={PLAIN_LINK_WORD}>
+                      {isGame ? "Is this your game?" : "Is this your app?"}
+                    </span>
+                    <span class="text-xs text-base-content/70">
+                      Tell us and help keep this page accurate
+                    </span>
+                  </span>
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
       </section>

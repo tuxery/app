@@ -186,6 +186,7 @@ export const InstallTable = component$<{
     helper.track = track.value;
     helper.risk = risk.value;
     helper.wish = "simple";
+    helper.stuck = false;
     helper.open = true;
   });
 

@@ -110,9 +110,9 @@ test("the one-time setup is one link away from the buttons, in the helper @priva
   await page.goto(FIREFOX);
   const dialog = page.getByRole("dialog", { name: "Help me choose how to install Firefox" });
   await page.getByRole("button", { name: "See what to do" }).click();
-  await expect(dialog.getByText("Take it from Flathub.")).toBeVisible();
+  await expect(dialog.getByText("From Flathub.")).toBeVisible();
   await expect(dialog.getByText("Flatpak has to know where Flathub is")).toBeVisible();
-  await expect(dialog.getByRole("link", { name: "Open in your software center" })).toHaveAttribute(
+  await expect(dialog.getByRole("link", { name: "Install Firefox" })).toHaveAttribute(
     "href",
     "appstream://org.mozilla.firefox",
   );
@@ -121,34 +121,46 @@ test("the one-time setup is one link away from the buttons, in the helper @priva
   await expect(dialog).toBeHidden();
 });
 
-test('"Help me choose" asks what matters most and answers in the same pop-up @private-caches', async ({
+test('"Help me choose" has everything picked already, and each answer changes in the same pop-up @private-caches', async ({
   page,
 }) => {
   await page.goto(FIREFOX);
   await page.getByRole("button", { name: "Help me choose" }).first().click();
   const dialog = page.getByRole("dialog", { name: "Help me choose how to install Firefox" });
-  await expect(dialog.getByRole("heading", { name: "What matters most to you?" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Install Firefox" })).toBeVisible();
 
-  // The system can be said right there, and is remembered.
-  await dialog.getByRole("combobox", { name: "Your Linux" }).selectOption({ label: "Fedora" });
-  await expect(dialog.getByText("Take it from Fedora.")).toBeVisible();
+  // Nothing to answer first: one button installs, and no setup is in the way.
+  await expect(dialog.getByRole("link", { name: "Install Firefox" })).toHaveAttribute(
+    "href",
+    "appstream://org.mozilla.firefox",
+  );
+  await expect(dialog.getByText("Flatpak has to know where Flathub is")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Nothing happened?" }).click();
+  await expect(dialog.getByText("Flatpak has to know where Flathub is")).toBeVisible();
+
+  // The system can be said right there, and is remembered. Asking for
+  // help never ends on a command: the click stays, from a store.
+  await dialog.getByRole("button", { name: "Change: Your computer" }).click();
+  await dialog.getByRole("radio", { name: "Fedora", exact: true }).check();
+  await expect(dialog.getByRole("link", { name: "Install Firefox" })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("tuxery:settings")))
     .toContain('"osId":"fedora"');
 
-  // Each answer names one way and shows what to do with it.
-  await dialog.getByRole("button", { name: /^Keep it apart/ }).click();
-  await expect(dialog.getByText("Take it from Flathub.")).toBeVisible();
-  await dialog.getByRole("button", { name: /^Use a terminal/ }).click();
-  await expect(dialog.getByText("Open the app called Terminal.")).toBeVisible();
+  // A line to paste is one answer away.
+  await dialog.getByRole("button", { name: "Change: How" }).click();
+  await dialog.getByRole("radio", { name: /^With a line to paste/ }).check();
+  await expect(dialog.getByText("From Fedora.")).toBeVisible();
   await expect(dialog.getByText("sudo dnf install firefox")).toBeVisible();
 
   // The other editions and versions are picked right there, without
   // leaving the page: Debian has Firefox ESR itself.
-  const edition = dialog.getByRole("combobox", { name: "Edition" });
-  if ((await edition.count()) > 0) {
-    await dialog.getByRole("combobox", { name: "Your Linux" }).selectOption({ label: "Debian" });
-    await edition.selectOption({ label: "ESR" });
+  const which = dialog.getByRole("button", { name: "Change: Which one" });
+  if ((await which.count()) > 0) {
+    await dialog.getByRole("button", { name: "Change: Your computer" }).click();
+    await dialog.getByRole("radio", { name: "Debian", exact: true }).check();
+    await which.click();
+    await dialog.getByRole("radio", { name: "ESR", exact: true }).check();
     await expect(dialog.getByText("sudo apt install firefox-esr")).toBeVisible();
     await expect(page).toHaveURL(FIREFOX);
   }
@@ -259,9 +271,9 @@ test("a product page lists its relations and add-ons, linking related products",
   // Then the same category's apps.
   await expect(page.getByRole("heading", { name: "More in Web Browsers" })).toBeVisible();
 
-  // Hundreds of language packs, at the foot of the page, folded by kind
-  // with their full count.
-  const languagePacks = page.locator("summary", { hasText: /^Language packs \(\d+\)$/ });
+  // Hundreds of language packs, at the foot of the page: one button per
+  // kind with its full count, which opens the list.
+  const languagePacks = page.getByRole("button", { name: /^Language packs \d+$/ });
   await expect(languagePacks).toBeVisible();
   await languagePacks.click();
   await expect(page.getByText(/^The 100 found in the most sources, out of \d+\.$/)).toBeVisible();
@@ -270,9 +282,10 @@ test("a product page lists its relations and add-ons, linking related products",
 test("the sidebar's links open the folded parts they lead to", async ({ page }) => {
   await page.goto(FIREFOX);
   const sources = page.locator("#sources");
-  await expect(sources.getByText(/^This page merges/)).toBeHidden();
+  const places = sources.getByRole("list", { name: "Places" });
+  await expect(places).toBeHidden();
   await page.getByRole("button", { name: "Where this comes from" }).click();
-  await expect(sources.getByText(/^This page merges/)).toBeVisible();
+  await expect(places).toBeVisible();
 });
 
 test("a product has one page: its editions are picked from it, and their old addresses lead back", async ({
@@ -294,7 +307,8 @@ test("a product has one page: its editions are picked from it, and their old add
   await expect(info.getByText("Standard", { exact: true })).toBeVisible();
   await esr.click();
   const dialog = page.getByRole("dialog", { name: "Help me choose how to install Firefox" });
-  await expect(dialog.getByRole("combobox", { name: "Edition" })).toHaveValue("esr");
+  await dialog.getByRole("button", { name: "Change: Which one" }).click();
+  await expect(dialog.getByRole("radio", { name: "ESR", exact: true })).toBeChecked();
   await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
 
   // The table of ways to install holds every edition too.
