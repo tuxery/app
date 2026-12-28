@@ -24,7 +24,12 @@ import {
   recommendInstallOption,
   type InstallRecommendation,
 } from "~/install-recommendation";
-import { recommendedGroupIds, type OsCatalogEntry } from "~/os-catalog";
+import {
+  nativeGroupIds,
+  preferredGroupIds,
+  recommendedGroupIds,
+  type OsCatalogEntry,
+} from "~/os-catalog";
 import { httpUrl } from "~/safe-url";
 import {
   CROSS_DISTRO_GROUP_IDS,
@@ -232,7 +237,7 @@ export function waysForSystem(
   const here = ways.filter(fits);
   const group = recommendedGroup(
     [...new Set(here.map((way) => way.group))],
-    os?.distroGroupId,
+    preferredGroupIds(os),
     used,
     readyFormats(os),
   );
@@ -263,7 +268,7 @@ export function recommendationFor(
   return recommendInstallOption(
     groups,
     os,
-    os !== undefined && packages.some((pkg) => groupOf(pkg.source) === os.distroGroupId),
+    packages.some((pkg) => nativeGroupIds(os).includes(groupOf(pkg.source))),
   );
 }
 

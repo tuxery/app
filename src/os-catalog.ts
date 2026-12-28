@@ -23,15 +23,34 @@ import { CROSS_DISTRO_GROUP_IDS } from "~/settings";
  * the other way: Ubuntu's own official flavors (Kubuntu, Xubuntu,
  * Lubuntu, ...) differ only by desktop environment, never by package
  * source defaults, so they were never candidates for their own tile in
- * the first place. These are best-effort, general-knowledge facts about
- * each distro's defaults, not independently re-verified against each
- * one's current release notes — flag anything wrong and it's a one-line
- * fix.
+ * the first place.
+ *
+ * What each distribution ships and favours was checked against its own
+ * documentation on 2026-12-28 (release notes, help pages, package
+ * metadata). What could not be confirmed there stays on the cautious side:
+ * a format is only "ready" when the distribution says so itself.
  */
 export interface OsCatalogEntry {
   id: string;
   label: string;
   distroGroupId: string;
+  /**
+   * The distribution this one is built on, when it installs that one's
+   * packages as they are: Linux Mint and Pop!_OS take most of their
+   * software straight from Ubuntu's repositories, MX Linux from Debian's.
+   * Their own group (`distroGroupId`) only holds what they write
+   * themselves (a few dozen apps), so without this a Mint user would be
+   * told Ubuntu's `apt` packages are for another system.
+   */
+  baseGroupId?: string;
+  /**
+   * A cross-distro format the distribution itself names as its way to
+   * install apps, ahead of its package manager: elementary OS's AppCenter
+   * only installs Flatpaks.
+   */
+  favoursGroupId?: string;
+  /** Formats the distribution blocks out of the box: Snap on Linux Mint. Never put forward there. */
+  blockedGroupIds?: string[];
   preActivatedRepoIds: string[];
 }
 
@@ -42,16 +61,18 @@ export const OS_CATALOG: OsCatalogEntry[] = [
     id: "linux-mint",
     label: "Linux Mint",
     distroGroupId: "Linux Mint",
-    // Ships Flatpak with Flathub pre-added; famously discourages Snap by
-    // default rather than just leaving it uninstalled (a real distinction
-    // from every other entry here) — not modeled separately yet, Snap
-    // still just shows as "recommended, needs setup" like anywhere else.
+    baseGroupId: "Ubuntu",
+    // Ships Flatpak with Flathub added. Snap is blocked on purpose since
+    // Mint 20 (`/etc/apt/preferences.d/nosnap.pref`, see Mint's user
+    // guide): apt refuses to install snapd until that file is removed.
+    blockedGroupIds: ["Snap"],
     preActivatedRepoIds: ["flathub"],
   },
   {
     id: "pop-os",
     label: "Pop!_OS",
     distroGroupId: "Pop!_OS",
+    baseGroupId: "Ubuntu",
     preActivatedRepoIds: ["flathub"],
   },
   {
@@ -61,20 +82,28 @@ export const OS_CATALOG: OsCatalogEntry[] = [
     // compatible, so its native packages come from the same "Ubuntu"
     // group everything else Ubuntu-based uses.
     distroGroupId: "Ubuntu",
-    // The one real, already-modeled distinction: elementary AppCenter is
-    // its own bundled app store, not an optional extra — the specialRepo
-    // already exists (settings.ts's "elementary-appcenter") but no tile
-    // used to reference it.
-    preActivatedRepoIds: ["elementary-appcenter"],
+    // AppCenter is Flatpak only, and elementary names Flatpak "the way to
+    // install apps on elementary OS". Its own remote comes with the
+    // system, and so does Flathub since OS 8.
+    favoursGroupId: "Flatpak",
+    preActivatedRepoIds: ["elementary-appcenter", "flathub"],
   },
   {
     id: "zorin",
     label: "Zorin OS",
     distroGroupId: "Ubuntu",
-    preActivatedRepoIds: [],
+    // Zorin's help: its Software store installs "from the Zorin OS & Ubuntu
+    // APT repositories, Flathub, and the Snap Store out of the box".
+    preActivatedRepoIds: ["flathub", "snap-store"],
   },
   { id: "deepin", label: "Deepin", distroGroupId: "Deepin", preActivatedRepoIds: [] },
-  { id: "mx-linux", label: "MX Linux", distroGroupId: "MX Linux", preActivatedRepoIds: [] },
+  {
+    id: "mx-linux",
+    label: "MX Linux",
+    distroGroupId: "MX Linux",
+    baseGroupId: "Debian",
+    preActivatedRepoIds: [],
+  },
   { id: "fedora", label: "Fedora", distroGroupId: "Fedora", preActivatedRepoIds: [] },
   { id: "arch", label: "Arch Linux", distroGroupId: "Arch Linux", preActivatedRepoIds: [] },
   {
@@ -117,9 +146,27 @@ export function findOsEntry(id: string | undefined): OsCatalogEntry | undefined 
   return id ? OS_CATALOG.find((entry) => entry.id === id) : undefined;
 }
 
-/** This entry's own native group plus every cross-distro format/storefront — see this file's header comment and `~/settings`'s `CROSS_DISTRO_GROUP_IDS`. */
+/** The groups whose packages are this system's own: its group, then the one it is built on. */
+export function nativeGroupIds(entry: OsCatalogEntry | undefined): string[] {
+  if (!entry) return [];
+  return entry.baseGroupId ? [entry.distroGroupId, entry.baseGroupId] : [entry.distroGroupId];
+}
+
+/**
+ * The groups to look in first, in order: the format the distribution
+ * favours over its own packages when it names one, then its native groups.
+ */
+export function preferredGroupIds(entry: OsCatalogEntry | undefined): string[] {
+  if (!entry) return [];
+  return [...(entry.favoursGroupId ? [entry.favoursGroupId] : []), ...nativeGroupIds(entry)];
+}
+
+/** This entry's native groups plus every cross-distro format/storefront it doesn't block — see this file's header comment and `~/settings`'s `CROSS_DISTRO_GROUP_IDS`. */
 export function recommendedGroupIds(entry: OsCatalogEntry): Set<string> {
-  return new Set([entry.distroGroupId, ...CROSS_DISTRO_GROUP_IDS]);
+  const blocked = new Set(entry.blockedGroupIds);
+  return new Set(
+    [...nativeGroupIds(entry), ...CROSS_DISTRO_GROUP_IDS].filter((group) => !blocked.has(group)),
+  );
 }
 
 /**

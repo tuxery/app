@@ -4,7 +4,12 @@
 // install-recommendation.spec.ts.
 
 import type { PackageSourceId } from "~/catalog-types";
-import { recommendedGroupIds, type OsCatalogEntry } from "~/os-catalog";
+import {
+  nativeGroupIds,
+  preferredGroupIds,
+  recommendedGroupIds,
+  type OsCatalogEntry,
+} from "~/os-catalog";
 
 /** The cross-distribution format each ready-made setup belongs to (`OsCatalogEntry.preActivatedRepoIds`). */
 const READY_FORMATS: Record<string, string> = {
@@ -24,19 +29,22 @@ export function readyFormats(os: OsCatalogEntry | undefined): string[] {
 
 /**
  * The way to install an app this page recommends, among the platform
- * groups it's on: the selected OS's own packages (its package manager,
- * nothing to set up), else a format the OS comes with (`ready`: Snap on
+ * groups it's on: the selected OS's own packages, or those of the
+ * distribution it is built on (`osGroups`, in the order to look: a format
+ * the OS favours comes first there; its package
+ * manager, nothing to set up), else a format the OS comes with (`ready`: Snap on
  * Ubuntu), else Flatpak (works on every distribution), else the first
  * group the OS uses, else the first one listed. Snap comes last wherever
  * the OS doesn't ship it.
  */
 export function recommendedGroup(
   present: string[],
-  osGroup: string | undefined,
+  osGroups: readonly string[],
   usedByOs: Set<string> | undefined,
   ready: readonly string[] = [],
 ): string | undefined {
-  if (osGroup && present.includes(osGroup)) return osGroup;
+  const native = osGroups.find((group) => present.includes(group));
+  if (native) return native;
   const shipped = ready.find((group) => present.includes(group));
   if (shipped) return shipped;
   if (present.includes("Flatpak")) return "Flatpak";
@@ -74,8 +82,8 @@ export interface InstallRecommendation {
  * openSUSE Tumbleweed, NixOS with Nixpkgs) or another distribution's that
  * it is based on (Zorin OS and elementary OS use Ubuntu's, Manjaro Arch's).
  */
-function ownsItsGroup(os: OsCatalogEntry): boolean {
-  return os.label.startsWith(os.distroGroupId) || os.distroGroupId === "Nixpkgs";
+function ownsGroup(os: OsCatalogEntry, group: string): boolean {
+  return group === os.distroGroupId && (os.label.startsWith(group) || group === "Nixpkgs");
 }
 
 /**
@@ -95,20 +103,23 @@ export function recommendInstallOption(
   if (!os) return undefined;
   const group = recommendedGroup(
     groups.map((entry) => entry.group),
-    os.distroGroupId,
+    preferredGroupIds(os),
     recommendedGroupIds(os),
     readyFormats(os),
   );
   if (!group) return undefined;
   const badge = `Recommended for ${os.label}`;
 
-  if (group === os.distroGroupId) {
+  if (group === os.favoursGroupId) {
+    return { group, badge, reason: `${os.label} installs its apps as ${group}s.` };
+  }
+  if (nativeGroupIds(os).includes(group)) {
     const sources = groups.find((entry) => entry.group === group)?.sources ?? [];
     if (sources.every((source) => COMMUNITY_SOURCES.has(source))) return { group, badge };
     return {
       group,
       badge,
-      reason: ownsItsGroup(os)
+      reason: ownsGroup(os, group)
         ? `It comes from ${os.label} itself and updates with the rest of your system.`
         : `It's made for ${group}, which ${os.label} is based on, and updates with the rest of your system.`,
     };
