@@ -41,6 +41,10 @@ const LOCAL_TURSO_URL = "http://localhost:8080";
 // the build date, so two builds of one commit are one version. "dev" and an
 // empty date outside a git checkout (a source tarball).
 function appCommit(): { commit: string; date: string } {
+  // An image build has no git checkout: the Dockerfile passes the commit in.
+  if (process.env.APP_COMMIT) {
+    return { commit: process.env.APP_COMMIT, date: process.env.APP_COMMIT_DATE ?? "" };
+  }
   try {
     const [commit, date] = execFileSync("git", ["log", "-1", "--format=%h%n%cI"], {
       encoding: "utf8",
