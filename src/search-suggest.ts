@@ -16,6 +16,10 @@ export interface SuggestEntry {
   icon?: string;
   /** The name's own words of `MIN_QUERY_LENGTH` letters or more, lower case: "Chromium Web Browser" is also found as "chromium". */
   words: string[];
+  /** The label's words, as compared: Firefox, in "Web Browsers", is also found as "browser". */
+  labelWords: string[];
+  /** The terms catalog's editors picked this very app for, as compared: "browser" for Firefox, "photoshop" for GIMP. */
+  terms: string[];
 }
 
 /**
@@ -31,7 +35,15 @@ export function normalizeForCompare(text: string): string {
     .replaceAll(/[^\p{L}\p{N}]/gu, "");
 }
 
-/** Catalog's `searchSuggest` meta value (`[[id, name, label, icon], ...]`, the last two optional: a list published before them has neither) as entries; anything else reads as an empty list. */
+/** The words of a name or a label, each as compared, without the ones shorter than `minLength`. */
+function comparedWords(text: string, minLength: number): string[] {
+  return text
+    .split(/[^\p{L}\p{N}]+/u)
+    .map(normalizeForCompare)
+    .filter((word) => word.length >= minLength);
+}
+
+/** Catalog's `searchSuggest` meta value (`[[id, name, label, icon, terms], ...]`, the last three optional: a list published before them has none) as entries; anything else reads as an empty list. */
 export function parseSuggestEntries(value: unknown): SuggestEntry[] {
   if (typeof value !== "string") return [];
   let parsed: unknown;
@@ -44,19 +56,22 @@ export function parseSuggestEntries(value: unknown): SuggestEntry[] {
   const entries: SuggestEntry[] = [];
   for (const item of parsed) {
     if (!Array.isArray(item)) continue;
-    const [id, name, label, icon] = item as unknown[];
+    const [id, name, label, icon, terms] = item as unknown[];
     if (typeof id !== "string" || typeof name !== "string") continue;
     const key = normalizeForCompare(name);
     if (!key) continue;
-    const words = name
-      .split(/[^\p{L}\p{N}]+/u)
-      .map(normalizeForCompare)
-      .filter((word) => word.length >= MIN_QUERY_LENGTH && word !== key);
     entries.push({
       id,
       name,
       key,
-      words,
+      words: comparedWords(name, MIN_QUERY_LENGTH).filter((word) => word !== key),
+      labelWords: typeof label === "string" ? comparedWords(label, MIN_KIND_LENGTH) : [],
+      terms: Array.isArray(terms)
+        ? terms
+            .filter((term): term is string => typeof term === "string")
+            .map(normalizeForCompare)
+            .filter(Boolean)
+        : [],
       ...(typeof label === "string" && label ? { label } : {}),
       ...(typeof icon === "string" && icon ? { icon } : {}),
     });
@@ -66,6 +81,9 @@ export function parseSuggestEntries(value: unknown): SuggestEntry[] {
 
 /** The shortest query worth correcting: below it, one typo away is too many different words. */
 const MIN_QUERY_LENGTH = 4;
+
+/** The fewest characters compared with what an app is, rather than with its name: its label's words and the terms picked for it. */
+const MIN_KIND_LENGTH = 3;
 
 /**
  * How many typos a query of this length may have: one up to 7 characters
@@ -158,12 +176,23 @@ function startsWithinOneTypo(name: string, typed: string): boolean {
 export const SUGGEST_MIN_LENGTH = 2;
 
 /**
- * The apps to suggest while somebody types, best first, `limit` at most:
- * the names starting with what was typed, then those with a word starting
- * with it, then those containing it, then (from four characters) those it
- * is one typo away from starting ("firfo": Firefox). Inside each group the
- * list's own order, most prominent first. Runs in the browser on catalog's
- * `searchSuggest` list, so typing never costs a request.
+ * The apps to suggest while somebody types, best first, `limit` at most.
+ * Somebody types a name ("fire") or what they are after ("browser",
+ * "photoshop"), and both must lead to the app people mean:
+ *
+ * 1. the app named exactly that;
+ * 2. the names starting with what was typed, and the apps catalog's editors
+ *    picked for a term starting with it (Firefox for "browser", as in the
+ *    full search: names alone offered "DB Browser for SQLite");
+ * 3. the names with a word starting with it, and the apps whose label has
+ *    one ("Web Browsers", "Email Clients");
+ * 4. the names containing it;
+ * 5. from four characters, the names it is one typo away from starting
+ *    ("firfo": Firefox).
+ *
+ * Inside each group the list's own order, most prominent first. Runs in
+ * the browser on catalog's `searchSuggest` list, so typing never costs a
+ * request.
  */
 export function suggestApps(
   typed: string,
@@ -172,16 +201,26 @@ export function suggestApps(
 ): SuggestEntry[] {
   const key = normalizeForCompare(typed);
   if (key.length < SUGGEST_MIN_LENGTH) return [];
-  const tiers: SuggestEntry[][] = [[], [], [], []];
+  const byKind = key.length >= MIN_KIND_LENGTH;
+  const startsWithKey = (word: string): boolean => word.startsWith(key);
+  const tiers: SuggestEntry[][] = [[], [], [], [], []];
+  // Once the second group fills the list by itself, only an app named
+  // exactly that can still enter it.
+  let full = false;
   for (const entry of entries) {
-    if (entry.key.startsWith(key)) tiers[0]?.push(entry);
-    else if (entry.words.some((word) => word.startsWith(key))) tiers[1]?.push(entry);
-    else if (key.length >= 3 && entry.key.includes(key)) tiers[2]?.push(entry);
+    if (entry.key === key) tiers[0]?.push(entry);
+    else if (full) continue;
+    else if (entry.key.startsWith(key) || (byKind && entry.terms.some(startsWithKey))) {
+      full = tiers[1]?.push(entry) === limit;
+    } else if (
+      entry.words.some(startsWithKey) ||
+      (byKind && entry.labelWords.some(startsWithKey))
+    ) {
+      tiers[2]?.push(entry);
+    } else if (key.length >= 3 && entry.key.includes(key)) tiers[3]?.push(entry);
     else if (key.length >= MIN_QUERY_LENGTH && startsWithinOneTypo(entry.key, key)) {
-      tiers[3]?.push(entry);
+      tiers[4]?.push(entry);
     }
-    // The first group fills the list by itself: nothing further down can enter it.
-    if ((tiers[0]?.length ?? 0) >= limit) break;
   }
   return tiers.flat().slice(0, limit);
 }

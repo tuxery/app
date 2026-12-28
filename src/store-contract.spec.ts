@@ -63,8 +63,16 @@ describe("store contract (store-contract.json)", () => {
   it("reads the best-known apps under the contract's key", () => {
     expect(SEARCH_SUGGEST_META_KEY).toBe(contract.searchSuggest.metaKey);
     // The order `parseSuggestEntries` reads an entry in.
-    const [entry] = parseSuggestEntries(JSON.stringify([contract.searchSuggest.fields]));
-    expect(entry).toMatchObject({ id: "id", name: "name", label: "label", icon: "icon" });
+    // Each field holds its own name; the last one is a list of terms.
+    const fields = contract.searchSuggest.fields;
+    const [entry] = parseSuggestEntries(JSON.stringify([[...fields.slice(0, 4), fields.slice(4)]]));
+    expect(entry).toMatchObject({
+      id: "id",
+      name: "name",
+      label: "label",
+      icon: "icon",
+      terms: ["terms"],
+    });
   });
 
   it("selects the summary columns", () => {

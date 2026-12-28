@@ -48,6 +48,20 @@ test("Escape closes the suggestions, and the header's search has them too", asyn
   await expect(search).toHaveAttribute("aria-expanded", "false");
 });
 
+test("a kind of app, or a product from another system, suggests the apps people mean", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const search = page.getByRole("combobox", { name: "Search apps and games" });
+  await search.click();
+  // No app of these is named so: catalog's editors picked them for the word.
+  await search.pressSequentially("browser");
+  await expect(page.getByRole("option").first()).toHaveText(/^Firefox/);
+  await search.fill("");
+  await search.pressSequentially("photoshop");
+  await expect(page.getByRole("option").first()).toHaveText(/^GIMP/);
+});
+
 test("a typo still suggests the app it is one letter from", async ({ page }) => {
   await page.goto("/");
   const search = page.getByRole("combobox", { name: "Search apps and games" });
