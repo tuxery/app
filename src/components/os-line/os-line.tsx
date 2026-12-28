@@ -12,16 +12,21 @@ export const QUICK_OS_IDS = ["ubuntu", "fedora", "linux-mint", "debian", "arch"]
  * The OS line under the homepage's search: every card's source icons
  * depend on the visitor's system, so it's asked for right where they
  * start. With none picked yet, one button per common system and "Other…";
- * once picked, a single "Install options for <OS> · Change" line. The
- * choice is the same `osId` setting as the header's "Choose your system",
- * kept in the browser, so the edge-cached page stays the same for
- * everyone: the line is empty, at its own height, until the saved
- * settings are read.
+ * once picked, a single "Install options for <OS> · Change" line.
+ * "Change" offers the systems again without forgetting the one picked: it
+ * stays marked among them (added in front when it isn't one of the common
+ * ones), so the line says the same as the header and as the next page
+ * load. The choice is the same `osId` setting as the header's "Choose your
+ * system", kept in the browser, so the edge-cached page stays the same for
+ * everyone: the line is empty, at its own height, until the saved settings
+ * are read.
  */
 export const OsLine = component$<{ align?: "center" | "start" }>(({ align = "center" }) => {
   const settings = useSettings();
   const changing = useSignal(false);
   const os = findOsEntry(settings.osId.value);
+  const quickIds: readonly string[] = QUICK_OS_IDS;
+  const offered = os && !quickIds.includes(os.id) ? [os.id, ...quickIds] : quickIds;
   return (
     <div
       class={[
@@ -44,12 +49,15 @@ export const OsLine = component$<{ align?: "center" | "start" }>(({ align = "cen
       ) : (
         <>
           <span class="text-base-content/70">Your system:</span>
-          {QUICK_OS_IDS.map((id) => (
+          {offered.map((id) => (
             <button
               key={id}
               type="button"
-              aria-pressed={settings.osId.value === id}
-              class="btn btn-xs h-7 rounded-full font-normal gap-1.5 pl-0.5"
+              aria-pressed={os?.id === id}
+              class={[
+                "btn btn-xs h-7 rounded-full font-normal gap-1.5 pl-0.5",
+                os?.id === id && "btn-primary",
+              ]}
               onClick$={() => {
                 settings.osId.value = id;
                 changing.value = false;
