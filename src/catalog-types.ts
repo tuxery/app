@@ -654,6 +654,10 @@ export interface BrowseResult {
   ageFilter?: boolean;
   /** The free-text query had no word long enough to look up (`~/search-fts`'s `SEARCH_MIN_WORD_LENGTH`): nothing was searched, and /browse says so instead of "no apps found". */
   queryTooShort?: boolean;
+  /** No app has every word of the query: these have at least one of them. */
+  matchedAny?: boolean;
+  /** The query matched nothing, and these are the results for this close well-known name instead ("firefx": "Firefox"). */
+  correctedQuery?: string;
 }
 
 export function formatBytes(bytes: number): string {

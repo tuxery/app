@@ -1,0 +1,176 @@
+// Pure half of "did you mean": finds the well-known app a search that
+// matched nothing was probably after ("firefx", "libre ofice"), among the
+// names catalog publishes for it (`searchSuggest`, the few thousand most
+// prominent apps, most prominent first; see `tuxery/catalog`'s
+// `search-index.ts`). Run by `~/catalog` only when a search has no result.
+
+/** One app of catalog's `searchSuggest` list. */
+export interface SuggestEntry {
+  id: string;
+  name: string;
+  /** The name as compared: see `normalizeForCompare`. */
+  key: string;
+  /** The name's own words of `MIN_QUERY_LENGTH` letters or more, lower case: "Chromium Web Browser" is also found as "chromium". */
+  words: string[];
+}
+
+/**
+ * A name or a query as compared: lower case, without diacritics, letters
+ * and digits only. Spaces go too, so "libre ofice" is one letter away from
+ * "LibreOffice".
+ */
+export function normalizeForCompare(text: string): string {
+  return text
+    .normalize("NFD")
+    .replaceAll(/\p{M}/gu, "")
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]/gu, "");
+}
+
+/** Catalog's `searchSuggest` meta value (`[[id, name], ...]`) as entries; anything else reads as an empty list. */
+export function parseSuggestEntries(value: unknown): SuggestEntry[] {
+  if (typeof value !== "string") return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const entries: SuggestEntry[] = [];
+  for (const item of parsed) {
+    if (!Array.isArray(item)) continue;
+    const [id, name] = item as unknown[];
+    if (typeof id !== "string" || typeof name !== "string") continue;
+    const key = normalizeForCompare(name);
+    if (!key) continue;
+    const words = name
+      .split(/[^\p{L}\p{N}]+/u)
+      .map(normalizeForCompare)
+      .filter((word) => word.length >= MIN_QUERY_LENGTH && word !== key);
+    entries.push({ id, name, key, words });
+  }
+  return entries;
+}
+
+/** The shortest query worth correcting: below it, one typo away is too many different words. */
+const MIN_QUERY_LENGTH = 4;
+
+/**
+ * How many typos a query of this length may have: one up to 7 characters
+ * ("firefx"), two beyond ("thunderbrid", "libreofice"). A third of the
+ * word wrong is another word.
+ */
+function maxDistance(length: number): number {
+  return length <= 7 ? 1 : 2;
+}
+
+/**
+ * The number of single-character edits between two strings (insert, delete,
+ * replace, or swap two neighbours: "fierfox"), or `max + 1` as soon as it
+ * is known to exceed `max`.
+ */
+export function editDistance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let twoBack: number[] = [];
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let value = Math.min(
+        (previous[j] as number) + 1,
+        (current[j - 1] as number) + 1,
+        (previous[j - 1] as number) + cost,
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        value = Math.min(value, (twoBack[j - 2] as number) + 1);
+      }
+      current.push(value);
+      if (value < rowMin) rowMin = value;
+    }
+    if (rowMin > max) return max + 1;
+    twoBack = previous;
+    previous = current;
+  }
+  return previous[b.length] as number;
+}
+
+/**
+ * What a query that matched nothing was most likely meant to be: the name
+ * of the closest app within `maxDistance` typos, the most prominent among
+ * equally close ones (the list's order), or else the closest single word of
+ * a name ("chromum": "chromium", from "Chromium Web Browser"). `undefined`
+ * when nothing is close enough, or the query is too short to tell.
+ */
+export function closestQuery(query: string, entries: readonly SuggestEntry[]): string | undefined {
+  const key = normalizeForCompare(query);
+  if (key.length < MIN_QUERY_LENGTH) return undefined;
+  const max = maxDistance(key.length);
+
+  let best: string | undefined;
+  let bestDistance = max + 1;
+  for (const entry of entries) {
+    const distance = editDistance(key, entry.key, bestDistance - 1);
+    if (distance < bestDistance) {
+      // Distance 0 is the query under another spelling ("Libre Office"):
+      // still worth searching for under the app's own name.
+      best = entry.name;
+      bestDistance = distance;
+      if (distance <= 1) return best;
+    }
+  }
+  if (best !== undefined) return best;
+
+  for (const entry of entries) {
+    for (const word of entry.words) {
+      const distance = editDistance(key, word, bestDistance - 1);
+      if (distance < bestDistance) {
+        best = word;
+        bestDistance = distance;
+        if (distance <= 1) return best;
+      }
+    }
+  }
+  return best;
+}
+
+/** Whether `name` starts with `typed` give or take one typo: a letter missing, one too many, a wrong one or two swapped. */
+function startsWithinOneTypo(name: string, typed: string): boolean {
+  return [typed.length - 1, typed.length, typed.length + 1].some(
+    (length) => editDistance(typed, name.slice(0, length), 1) <= 1,
+  );
+}
+
+/** The fewest characters typed before anything is suggested. */
+export const SUGGEST_MIN_LENGTH = 2;
+
+/**
+ * The apps to suggest while somebody types, best first, `limit` at most:
+ * the names starting with what was typed, then those with a word starting
+ * with it, then those containing it, then (from four characters) those it
+ * is one typo away from starting ("firfo": Firefox). Inside each group the
+ * list's own order, most prominent first. Runs in the browser on catalog's
+ * `searchSuggest` list, so typing never costs a request.
+ */
+export function suggestApps(
+  typed: string,
+  entries: readonly SuggestEntry[],
+  limit = 6,
+): SuggestEntry[] {
+  const key = normalizeForCompare(typed);
+  if (key.length < SUGGEST_MIN_LENGTH) return [];
+  const tiers: SuggestEntry[][] = [[], [], [], []];
+  for (const entry of entries) {
+    if (entry.key.startsWith(key)) tiers[0]?.push(entry);
+    else if (entry.words.some((word) => word.startsWith(key))) tiers[1]?.push(entry);
+    else if (key.length >= 3 && entry.key.includes(key)) tiers[2]?.push(entry);
+    else if (key.length >= MIN_QUERY_LENGTH && startsWithinOneTypo(entry.key, key)) {
+      tiers[3]?.push(entry);
+    }
+    // The first group fills the list by itself: nothing further down can enter it.
+    if ((tiers[0]?.length ?? 0) >= limit) break;
+  }
+  return tiers.flat().slice(0, limit);
+}

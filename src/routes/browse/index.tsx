@@ -483,6 +483,16 @@ export default component$(() => {
         </div>
       ) : (
         <>
+          {browse.value.correctedQuery ? (
+            <p data-testid="search-corrected">
+              Nothing found for "{query}". Here are the results for{" "}
+              <strong>{browse.value.correctedQuery}</strong>.
+            </p>
+          ) : browse.value.matchedAny ? (
+            <p data-testid="search-any-word" class="text-base-content/70">
+              No app has all these words. These have at least one of them.
+            </p>
+          ) : null}
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <p class="text-sm text-base-content/70">
               Showing {browse.value.total.toLocaleString()}

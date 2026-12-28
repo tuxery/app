@@ -39,7 +39,14 @@ import {
 } from "~/browse-keys";
 import { noteQueryFailure } from "~/catalog-status";
 import { normalizeBrowseOptions, toPageIndex } from "~/browse-page";
-import { buildFtsClause } from "~/search-fts";
+import { buildFtsClause, type MatchMode } from "~/search-fts";
+import {
+  APPS_SEARCH_COLUMNS,
+  buildRankedOrder,
+  FTS_SEARCH_COLUMNS,
+  type SearchColumns,
+} from "~/search-rank";
+import { closestQuery, parseSuggestEntries, type SuggestEntry } from "~/search-suggest";
 import type { ServerEnv } from "~/server-env";
 import { createTtlCache } from "~/ttl-cache";
 import { findAppSitemapPart, type CategorySize } from "~/sitemap";
@@ -313,8 +320,9 @@ export type TypeFilter = "all" | "game" | "app";
 export type SortOption = "relevance" | "name-asc" | "name-desc";
 
 /**
- * How a free-text search's matches are ranked (which apps match is
- * `~/search-fts`'s `buildFtsClause`). Scores an exact name match highest,
+ * How a free-text search's matches were ranked before catalog's search
+ * index version 2, and still are on a dataset published before it (see
+ * `searchIndexVersion`; `~/search-rank` is the ranking since). Scores an exact name match highest,
  * then a name that starts with the query, then per-word name/description
  * hits — length-normalized (matched words as a fraction of the name's own
  * length), so a short, close match like "Zen" outranks a long compound name
@@ -621,6 +629,124 @@ async function searchFtsOnly(
     : { apps, total: count };
 }
 
+/** `meta` key naming the layout of catalog's search index — pinned by store-contract.json's `searchIndex`. */
+export const SEARCH_INDEX_META_KEY = "searchIndex";
+
+/** The layout `~/search-rank` needs: `apps_fts` carries each app's keywords and prominence — pinned by store-contract.json. */
+export const SEARCH_INDEX_VERSION = 2;
+
+/** `meta` key of the best-known apps' names — pinned by store-contract.json's `searchSuggest`. */
+export const SEARCH_SUGGEST_META_KEY = "searchSuggest";
+
+// The search index's layout, cached per isolate like `browseKeysCache`. A
+// stale 1 after catalog publishes version 2 only keeps the previous ranking
+// for a few minutes: its query runs on either layout.
+let searchIndexCache: { version: number; expiresAt: number } | undefined;
+
+/** The version of the search index the database holds: 1 without the `meta` row (a dataset published before it existed). One primary-key read per isolate and `LISTING_CACHE_TTL_MS`. */
+async function searchIndexVersion(db: Client): Promise<number> {
+  if (searchIndexCache && searchIndexCache.expiresAt > Date.now()) return searchIndexCache.version;
+  const result = await db.execute({
+    sql: `SELECT value FROM meta WHERE key = ?`,
+    args: [SEARCH_INDEX_META_KEY],
+  });
+  let version = 1;
+  try {
+    const parsed = JSON.parse(String(result.rows[0]?.value ?? "null")) as { version?: unknown };
+    if (typeof parsed?.version === "number") version = parsed.version;
+  } catch {
+    // Not JSON: read as the first layout.
+  }
+  searchIndexCache = { version, expiresAt: Date.now() + LISTING_CACHE_TTL_MS };
+  return version;
+}
+
+// Catalog's best-known app names, parsed once per isolate and
+// `LISTING_CACHE_TTL_MS`: one `meta` row of about 150 KB, read only when a
+// search matched nothing.
+let suggestCache: { entries: SuggestEntry[]; expiresAt: number } | undefined;
+
+async function suggestEntries(db: Client): Promise<SuggestEntry[]> {
+  if (suggestCache && suggestCache.expiresAt > Date.now()) return suggestCache.entries;
+  const result = await db.execute({
+    sql: `SELECT value FROM meta WHERE key = ?`,
+    args: [SEARCH_SUGGEST_META_KEY],
+  });
+  const entries = parseSuggestEntries(result.rows[0]?.value);
+  suggestCache = { entries, expiresAt: Date.now() + LISTING_CACHE_TTL_MS };
+  return entries;
+}
+
+/**
+ * Catalog's best-known app names as it stores them (`[[id, name], ...]`,
+ * most prominent first), for `/api/search-suggest/`: the browser filters
+ * them as somebody types (`~/search-suggest`'s `suggestApps`). `undefined`
+ * when the catalog can't be read or was published before the list existed.
+ */
+export async function getSearchSuggestJson(env: ServerEnv): Promise<string | undefined> {
+  const db = getClient(env);
+  if (!db) return undefined;
+  return cachedListing<string | undefined>("searchSuggestJson", undefined, async () => {
+    const result = await db.execute({
+      sql: `SELECT value FROM meta WHERE key = ?`,
+      args: [SEARCH_SUGGEST_META_KEY],
+    });
+    const value = result.rows[0]?.value;
+    return typeof value === "string" ? value : undefined;
+  });
+}
+
+/** Whether any app matches, stopping at the first: about one row read. */
+async function ftsHasMatch(db: Client, match: string): Promise<boolean> {
+  const result = await db.execute({
+    sql: `SELECT 1 FROM apps_fts WHERE apps_fts MATCH ? LIMIT 1`,
+    args: [match],
+  });
+  return result.rows.length > 0;
+}
+
+/** What a free-text search will look for, once it is known that something matches. */
+interface SearchPlan {
+  /** The query searched: the one typed, or its correction. */
+  text: string;
+  mode: MatchMode;
+  /** Set when `text` isn't what was typed (see `BrowseResult.correctedQuery`). */
+  correctedQuery?: string;
+}
+
+/**
+ * Decides what to search for, from what the index holds (filters aside, so
+ * a page and the ones the infinite scroll loads after it always agree):
+ *
+ * 1. the apps with every word typed ("video editor" is a video editor);
+ * 2. when none has them all, the apps with any of them;
+ * 3. when no app has even one, the same two steps for the closest
+ *    well-known name (`~/search-suggest`: "firefx" is Firefox).
+ *
+ * `undefined` when nothing matches at all. Each step is one `ftsHasMatch`.
+ */
+async function planSearch(db: Client, trimmed: string): Promise<SearchPlan | undefined> {
+  const resolve = async (text: string): Promise<MatchMode | undefined> => {
+    const all = buildFtsClause(text, "all");
+    if (!all) return undefined;
+    if (await ftsHasMatch(db, all.match)) return "all";
+    if (all.words === 1) return undefined;
+    const any = buildFtsClause(text, "any");
+    return any && (await ftsHasMatch(db, any.match)) ? "any" : undefined;
+  };
+
+  const mode = await resolve(trimmed);
+  if (mode) return { text: trimmed, mode };
+  const corrected = closestQuery(trimmed, await suggestEntries(db));
+  if (corrected === undefined || corrected.toLowerCase() === trimmed.toLowerCase()) {
+    return undefined;
+  }
+  const correctedMode = await resolve(corrected);
+  return correctedMode
+    ? { text: corrected, mode: correctedMode, correctedQuery: corrected }
+    : undefined;
+}
+
 export interface BrowseOptions {
   interfaceFilter?: InterfaceFilter;
   typeFilter?: TypeFilter;
@@ -675,12 +801,21 @@ export async function browseApps(
 
   // /browse's `server$` call passes whatever the client sent here too.
   const trimmed = typeof query === "string" ? query.trim() : "";
-  const fts = buildFtsClause(trimmed);
   // Nothing the index can look up (see `buildFtsClause`): no search at all.
-  if (trimmed && !fts) return { apps: [], total: 0, queryTooShort: true, ...supported };
+  if (trimmed && !buildFtsClause(trimmed))
+    return { apps: [], total: 0, queryTooShort: true, ...supported };
 
-  const runBrowseQuery = async (): Promise<BrowseResult> => {
-    const { orderBy, orderArgs } = buildSearchOrder(trimmed);
+  // `text` is the free-text query searched (the one typed or its
+  // correction, see `planSearch`), `ranked` whether the dataset has the
+  // fields `~/search-rank` scores with.
+  const runBrowseQuery = async (
+    text: string,
+    mode: MatchMode,
+    ranked: boolean,
+  ): Promise<BrowseResult> => {
+    const fts = text ? buildFtsClause(text, mode) : undefined;
+    const searchOrder = (columns: SearchColumns) =>
+      ranked ? buildRankedOrder(text, columns) : buildSearchOrder(text);
 
     const conditions: string[] = [];
     const conditionArgs: (string | number)[] = [];
@@ -725,7 +860,7 @@ export async function browseApps(
     // No free-text query and at least one filter: try the precomputed
     // count (and, for a source-only page, id list) before any live query.
     let precomputed: PrecomputedBrowse | undefined;
-    if (!trimmed && conditions.length > 0) {
+    if (!text && conditions.length > 0) {
       try {
         precomputed = await readPrecomputedBrowse(db, {
           interfaceFilter,
@@ -750,6 +885,7 @@ export async function browseApps(
     }
 
     if (fts && conditions.length === 1) {
+      const { orderBy, orderArgs } = searchOrder(FTS_SEARCH_COLUMNS);
       return searchFtsOnly(
         db,
         fts.match,
@@ -759,11 +895,12 @@ export async function browseApps(
         countTotal,
       );
     }
+    const { orderBy, orderArgs } = searchOrder(APPS_SEARCH_COLUMNS);
 
     const countRows = async (): Promise<number> => {
       if (precomputed) return precomputed.total;
       // Never read by the caller (see `countTotal`): -1 rather than a guess.
-      if (trimmed && !countTotal) return -1;
+      if (text && !countTotal) return -1;
       if (conditions.length === 0) return (await getStats(env)).total;
       const result = await db.execute({
         sql: `SELECT COUNT(*) as count FROM apps ${where}`,
@@ -796,12 +933,27 @@ export async function browseApps(
   // catalog's turso-client.ts) was paying two uncached full-table scans
   // — one for COUNT(*), one for the page itself — on every single visit
   // to a source's browse/store page.
+  const runSearch = async (): Promise<BrowseResult> => {
+    // A dataset published before the ranked index: the previous search, as it was.
+    if ((await searchIndexVersion(db)) < SEARCH_INDEX_VERSION) {
+      return runBrowseQuery(trimmed, "any", false);
+    }
+    const plan = await planSearch(db, trimmed);
+    if (!plan) return { apps: [], total: 0 };
+    const found = await runBrowseQuery(plan.text, plan.mode, true);
+    return {
+      ...found,
+      ...(plan.mode === "any" ? { matchedAny: true } : {}),
+      ...(plan.correctedQuery === undefined ? {} : { correctedQuery: plan.correctedQuery }),
+    };
+  };
+
   const result = trimmed
-    ? await safely({ apps: [], total: 0 }, runBrowseQuery)
+    ? await safely({ apps: [], total: 0 }, runSearch)
     : await cachedListing(
         `browseApps:${interfaceFilter}:${typeFilter}:${category ?? ""}:${subcategory ?? ""}:${source ?? ""}:${license ?? ""}:${age ?? ""}:${sort}:${page}`,
         { apps: [], total: 0 },
-        runBrowseQuery,
+        () => runBrowseQuery("", "any", false),
       );
   return { ...result, ...supported };
 }

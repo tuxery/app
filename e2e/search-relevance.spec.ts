@@ -59,3 +59,56 @@ test("/games page lists a real by-genre category grid", async ({ page }) => {
   await expect(grid).toBeVisible();
   await expect(grid.getByRole("link", { name: /Strategy/ })).toBeVisible();
 });
+
+test("a word that names a kind of app puts the well-known ones first @private-caches", async ({
+  page,
+}) => {
+  // Before the ranked search the first results for "browser" were the
+  // shortest names containing the word: browsers, BrowserOS, browserify.
+  await page.goto("/browse/?q=browser");
+  const titles = await page.locator("h3.card-title").allTextContents();
+  expect(titles.slice(0, 5)).toContain("Firefox");
+  expect(titles.slice(0, 10)).not.toContain("browserify");
+});
+
+test("a product people know from another system leads to what replaces it here @private-caches", async ({
+  page,
+}) => {
+  // Catalog's config/search-keywords.json: no name or description says "photoshop".
+  await page.goto("/browse/?q=photoshop");
+  const titles = await page.locator("h3.card-title").allTextContents();
+  expect(titles.slice(0, 3)).toContain("GIMP");
+});
+
+test("a search of several words keeps the apps that have them all @private-caches", async ({
+  page,
+}) => {
+  await page.goto("/browse/?q=video%20editor");
+  await expect(page.getByTestId("search-any-word")).toHaveCount(0);
+  const titles = await page.locator("h3.card-title").allTextContents();
+  expect(titles.slice(0, 5)).toContain("Kdenlive");
+});
+
+test("when no app has every word, the ones with any of them are shown, and the page says so @private-caches", async ({
+  page,
+}) => {
+  await page.goto("/browse/?q=firefox%20qqzzxxqq");
+  await expect(page.getByTestId("search-any-word")).toBeVisible();
+  const titles = await page.locator("h3.card-title").allTextContents();
+  expect(titles[0]).toBe("Firefox");
+});
+
+test("a typo in a well-known name shows that app's results, and the page says which @private-caches", async ({
+  page,
+}) => {
+  await page.goto("/browse/?q=firefx");
+  await expect(page.getByTestId("search-corrected")).toContainText("Firefox");
+  const titles = await page.locator("h3.card-title").allTextContents();
+  expect(titles[0]).toBe("Firefox");
+});
+
+test("a search nothing resembles still says nothing was found", async ({ page }) => {
+  await page.goto("/browse/?q=qqzzxxqqvv");
+  await expect(page.getByText('Nothing found for "qqzzxxqqvv"')).toBeVisible();
+  await expect(page.getByTestId("search-corrected")).toHaveCount(0);
+});

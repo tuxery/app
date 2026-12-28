@@ -88,12 +88,25 @@ its API, which Flathub asked us not to collect data from.
 
 ## Search and browse
 
-Search results are ordered by how well they match what you typed: an
-exact name first, then names that start with your words, then matches in
-the name and description. Shorter, closer names come before long ones, so
-"zen browser" finds the Zen browser before its extensions. Popularity
-plays no part in search. When you browse without searching, lists are
-alphabetical.
+Search looks for your words in an app's name, its description, its
+category and the names of its packages. We also add words people often
+type, such as "photoshop" for image editors or "navigateur" for web
+browsers. That list is
+[public](https://github.com/tuxery/catalog/blob/main/config/search-keywords.json),
+and you can [suggest a word](/feedback/).
+
+An app whose name is exactly what you typed comes first. After that,
+results are ordered by how well they match and by how well known the app
+is: how much it's used, how many people rated it, and whether it's a
+desktop app with a window. That's why "browser" shows Firefox before a
+small tool named "browsers".
+
+If you type several words, you get the apps that have all of them. If
+none does, you get the apps that have any of them. If nothing matches and
+your search is one typo away from a well-known app, we show that app's
+results and say so.
+
+When you browse without searching, lists are alphabetical.
 
 ## How often lists change
 
