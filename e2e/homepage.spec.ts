@@ -69,8 +69,22 @@ test("picking a system on the OS line keeps it, and Change offers the systems ag
     .toContain('"osId":"fedora"');
   await expect(page.locator("header").getByRole("link", { name: "Fedora" })).toBeVisible();
 
+  // Change offers the systems again, the one picked still marked: nothing
+  // was removed, as the header and a reload both say.
   await line.getByRole("button", { name: "Change" }).click();
   await expect(line.getByRole("button", { name: "Ubuntu" })).toBeVisible();
+  await expect(line.getByRole("button", { name: "Fedora" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(line.getByRole("button", { name: "Ubuntu" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await expect(page.locator("header").getByRole("link", { name: "Fedora" })).toBeVisible();
+  await page.reload();
+  await expect(line.getByText("Install options for")).toBeVisible();
+  await expect(line.getByText("Fedora")).toBeVisible();
 });
 
 test("the featured creator card asks its question and leads to the creator's page", async ({
