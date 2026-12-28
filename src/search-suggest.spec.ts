@@ -37,6 +37,8 @@ describe("parseSuggestEntries", () => {
       name: "Chromium Web Browser",
       key: "chromiumwebbrowser",
       words: ["chromium", "browser"],
+      labelWords: [],
+      terms: [],
     });
     // A one-word name has no word besides itself.
     expect(ENTRIES[0]?.words).toEqual([]);
@@ -53,8 +55,21 @@ describe("parseSuggestEntries", () => {
       label: "Web Browsers",
       icon: "https://example.org/firefox.png",
     });
+    expect(firefox?.labelWords).toEqual(["web", "browsers"]);
     expect(xz).not.toHaveProperty("label");
     expect(xz).not.toHaveProperty("icon");
+  });
+
+  it("reads the terms picked for an app, as compared, after an icon or an empty one", () => {
+    const [firefox, gimp] = parseSuggestEntries(
+      JSON.stringify([
+        ["firefox", "Firefox", "Web Browsers", "https://example.org/firefox.png", ["Web browser"]],
+        ["gimp", "GIMP", "Image Viewers & Tools", "", ["photoshop", 7]],
+      ]),
+    );
+    expect(firefox?.terms).toEqual(["webbrowser"]);
+    expect(gimp?.terms).toEqual(["photoshop"]);
+    expect(gimp).not.toHaveProperty("icon");
   });
 
   it("reads anything else as an empty list", () => {
@@ -139,5 +154,61 @@ describe("suggestApps", () => {
   it("waits for two characters, and stops at the limit", () => {
     expect(names("f")).toEqual([]);
     expect(names("fi", 1)).toEqual(["Firefox"]);
+  });
+});
+
+// Most prominent first. Comparing names alone, "browser" found the three
+// apps named so and never Firefox.
+function kindEntries(withTerms: boolean): ReturnType<typeof parseSuggestEntries> {
+  return parseSuggestEntries(
+    JSON.stringify([
+      ["firefox", "Firefox", "Web Browsers", "", withTerms ? ["browser", "navigateur"] : []],
+      ["gimp", "GIMP", "Image Viewers & Tools", "", withTerms ? ["photoshop"] : []],
+      ["chromium", "Chromium Web Browser", "Web Browsers", "", withTerms ? ["browser"] : []],
+      ["sqlitebrowser", "DB Browser for SQLite", "Databases"],
+      ["thunderbird", "Thunderbird", "Email Clients"],
+      ["browseros", "BrowserOS", "Web Browsers"],
+      ["mail", "Mail", "Email Clients"],
+      ["mailspring", "Mailspring", "Email Clients"],
+    ]),
+  );
+}
+
+function kinds(typed: string, withTerms = true, limit?: number): string[] {
+  return suggestApps(typed, kindEntries(withTerms), limit).map((entry) => entry.name);
+}
+
+describe("suggestApps, by what an app is", () => {
+  it("puts the apps picked for a term with the names starting with it, most prominent first", () => {
+    expect(kinds("browser")).toEqual([
+      "Firefox",
+      "Chromium Web Browser",
+      "BrowserOS",
+      "DB Browser for SQLite",
+    ]);
+    expect(kinds("navig")).toEqual(["Firefox"]);
+    expect(kinds("photoshop")).toEqual(["GIMP"]);
+  });
+
+  it("finds an app by its label's words, with the names that have such a word", () => {
+    // A list published before the terms: Firefox still comes up for "browser".
+    expect(kinds("browser", false)).toEqual([
+      "BrowserOS",
+      "Firefox",
+      "Chromium Web Browser",
+      "DB Browser for SQLite",
+    ]);
+    expect(kinds("email")).toEqual(["Thunderbird", "Mail", "Mailspring"]);
+  });
+
+  it("puts the app named exactly that first, even past a full list", () => {
+    expect(kinds("mail")).toEqual(["Mail", "Mailspring"]);
+    expect(kinds("mail", true, 1)).toEqual(["Mail"]);
+    expect(kinds("browser", true, 2)).toEqual(["Firefox", "Chromium Web Browser"]);
+  });
+
+  it("compares names only below three characters", () => {
+    // Neither Firefox's term nor its label: two letters start too many words.
+    expect(kinds("br")).toEqual(["BrowserOS", "Chromium Web Browser", "DB Browser for SQLite"]);
   });
 });
