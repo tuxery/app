@@ -10,14 +10,7 @@ import {
 } from "@qwik.dev/core";
 import { routeLoader$, useLocation, useNavigate, type RequestHandler } from "@qwik.dev/router";
 import { AbortMessage, ServerError } from "@qwik.dev/router/middleware/request-handler";
-import {
-  LuCloudOff,
-  LuLayoutGrid,
-  LuMenu,
-  LuSearch,
-  LuSettings,
-  LuUser,
-} from "@qwikest/icons/lucide";
+import { LuCloudOff, LuLayoutGrid, LuMenu, LuSettings, LuUser } from "@qwikest/icons/lucide";
 import { getStats, isCatalogAvailable } from "~/catalog";
 import { EMPTY_STATS } from "~/catalog-types";
 import {
@@ -29,11 +22,11 @@ import {
 import { Footer } from "~/components/footer/footer";
 import { HoverTipHost } from "~/components/hover-tip/hover-tip";
 import { Logo } from "~/components/logo/logo";
+import { SearchBox } from "~/components/search-box/search-box";
 import { OS_LOGOS } from "~/data/logos";
 import { docsDoorOf, GUIDES_HREF } from "~/docs-nav";
 import { TuxeryLogo } from "~/components/tuxery-logo/tuxery-logo";
 import { findOsEntry } from "~/os-catalog";
-import { SEARCH_MIN_WORD_LENGTH } from "~/search-fts";
 import { resolveServerEnv } from "~/server-env";
 import { CANONICAL_ORIGIN, robotsHeader } from "~/seo";
 import { useProvideSettings } from "~/settings";
@@ -258,19 +251,7 @@ export default component$(() => {
         </div>
 
         <div class="navbar-center hidden sm:flex">
-          <form action="/browse" method="get" class="w-full max-w-xs">
-            <label class="input input-sm flex items-center gap-2">
-              <LuSearch class="text-base-content/70" />
-              <input
-                type="search"
-                name="q"
-                minLength={SEARCH_MIN_WORD_LENGTH}
-                placeholder="Search…"
-                aria-label="Search Tuxery"
-                class="grow"
-              />
-            </label>
-          </form>
+          <SearchBox small class="w-full max-w-xs" label="Search Tuxery" placeholder="Search…" />
         </div>
 
         <div class="navbar-end gap-1">

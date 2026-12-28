@@ -63,7 +63,7 @@ test("searching from the homepage hero, by tap, reaches real results", async ({ 
   // keyboard's own "Go"/"Search" action key maps to Enter, so that's the
   // realistic touch flow here, not a button tap.
   await page.goto("/");
-  const searchInput = page.getByRole("searchbox", { name: "Search apps and games" });
+  const searchInput = page.getByRole("combobox", { name: "Search apps and games" });
   await searchInput.tap();
   await searchInput.fill("firefox");
   await searchInput.press("Enter");

@@ -27,6 +27,7 @@ import {
 import { AGE_BRACKETS, AGE_FILTERS } from "~/catalog-types";
 import { FAMILY_GAMES, HOME_LISTINGS, MUST_HAVE } from "~/home-rows";
 import { APPS_SEARCH_COLUMNS, FTS_SEARCH_COLUMNS, pickedKeyword } from "~/search-rank";
+import { parseSuggestEntries } from "~/search-suggest";
 
 // Pins what this repo reads from catalog's Turso rows to store-contract.json,
 // the file catalog's publish() is pinned to on its side (CI keeps the two
@@ -61,6 +62,9 @@ describe("store contract (store-contract.json)", () => {
 
   it("reads the best-known apps under the contract's key", () => {
     expect(SEARCH_SUGGEST_META_KEY).toBe(contract.searchSuggest.metaKey);
+    // The order `parseSuggestEntries` reads an entry in.
+    const [entry] = parseSuggestEntries(JSON.stringify([contract.searchSuggest.fields]));
+    expect(entry).toMatchObject({ id: "id", name: "name", label: "label", icon: "icon" });
   });
 
   it("selects the summary columns", () => {

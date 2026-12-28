@@ -42,6 +42,21 @@ describe("parseSuggestEntries", () => {
     expect(ENTRIES[0]?.words).toEqual([]);
   });
 
+  it("reads the label and the icon when catalog publishes them", () => {
+    const [firefox, xz] = parseSuggestEntries(
+      JSON.stringify([
+        ["firefox", "Firefox", "Web Browsers", "https://example.org/firefox.png"],
+        ["xz", "xz", ""],
+      ]),
+    );
+    expect(firefox).toMatchObject({
+      label: "Web Browsers",
+      icon: "https://example.org/firefox.png",
+    });
+    expect(xz).not.toHaveProperty("label");
+    expect(xz).not.toHaveProperty("icon");
+  });
+
   it("reads anything else as an empty list", () => {
     expect(parseSuggestEntries(undefined)).toEqual([]);
     expect(parseSuggestEntries("not json")).toEqual([]);

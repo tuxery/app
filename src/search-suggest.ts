@@ -10,6 +10,10 @@ export interface SuggestEntry {
   name: string;
   /** The name as compared: see `normalizeForCompare`. */
   key: string;
+  /** Where the app sits (its subcategory, else its category), when catalog gives one. */
+  label?: string;
+  /** The app's icon, for the best-known apps only: as catalog publishes it, to be checked before it becomes a `src`. */
+  icon?: string;
   /** The name's own words of `MIN_QUERY_LENGTH` letters or more, lower case: "Chromium Web Browser" is also found as "chromium". */
   words: string[];
 }
@@ -27,7 +31,7 @@ export function normalizeForCompare(text: string): string {
     .replaceAll(/[^\p{L}\p{N}]/gu, "");
 }
 
-/** Catalog's `searchSuggest` meta value (`[[id, name], ...]`) as entries; anything else reads as an empty list. */
+/** Catalog's `searchSuggest` meta value (`[[id, name, label, icon], ...]`, the last two optional: a list published before them has neither) as entries; anything else reads as an empty list. */
 export function parseSuggestEntries(value: unknown): SuggestEntry[] {
   if (typeof value !== "string") return [];
   let parsed: unknown;
@@ -40,7 +44,7 @@ export function parseSuggestEntries(value: unknown): SuggestEntry[] {
   const entries: SuggestEntry[] = [];
   for (const item of parsed) {
     if (!Array.isArray(item)) continue;
-    const [id, name] = item as unknown[];
+    const [id, name, label, icon] = item as unknown[];
     if (typeof id !== "string" || typeof name !== "string") continue;
     const key = normalizeForCompare(name);
     if (!key) continue;
@@ -48,7 +52,14 @@ export function parseSuggestEntries(value: unknown): SuggestEntry[] {
       .split(/[^\p{L}\p{N}]+/u)
       .map(normalizeForCompare)
       .filter((word) => word.length >= MIN_QUERY_LENGTH && word !== key);
-    entries.push({ id, name, key, words });
+    entries.push({
+      id,
+      name,
+      key,
+      words,
+      ...(typeof label === "string" && label ? { label } : {}),
+      ...(typeof icon === "string" && icon ? { icon } : {}),
+    });
   }
   return entries;
 }
