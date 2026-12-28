@@ -106,6 +106,7 @@ import {
   ProductGallery,
   ScreenshotCreditLine,
   ScreenshotViewer,
+  galleryItems,
 } from "~/components/product/product-gallery";
 import { UnifiedRating } from "~/components/unified-rating/unified-rating";
 import { pageAttribution } from "~/install-methods";
@@ -451,7 +452,8 @@ export default component$(() => {
   // name, and the gallery then starts at the second one.
   const hero = screenshots.length === 0 ? "plain" : isGame ? "cine" : "shot";
   const galleryFrom = hero === "shot" ? 1 : 0;
-  const hasGallery = screenshots.length > galleryFrom || Boolean(a.videos?.length);
+  const gallery = galleryItems(screenshots, a.videos ?? [], hero === "shot");
+  const hasGallery = gallery.length > galleryFrom;
   const picks = storePicks(a.storeCollections);
   const installSourcePackages = a.packages.filter((pkg) => isInstallSource(pkg.source));
   const availableViaAll = availableViaLabels(installSourcePackages);
@@ -759,36 +761,7 @@ export default component$(() => {
         <div class="min-w-0 flex flex-col gap-10">
           {hasGallery && (
             <section>
-              <ProductGallery
-                screenshots={screenshots}
-                appName={a.name}
-                from={galleryFrom}
-                viewer={viewer}
-              />
-              {a.videos?.length ? (
-                <div class="mt-2 flex gap-3 overflow-x-auto p-1">
-                  {a.videos.map((src) => (
-                    // Silent demos (the catalog keeps no video with sound):
-                    // only their first frame loads until someone plays one.
-                    // Alone on the page, they take the room screenshots would.
-                    <video
-                      key={src}
-                      src={src}
-                      controls
-                      muted
-                      playsInline
-                      preload="metadata"
-                      class={[
-                        "rounded-box shrink-0 bg-base-200 max-w-full",
-                        screenshots.length > galleryFrom ? "h-48" : "max-h-96",
-                      ]}
-                      data-shot
-                    >
-                      <track kind="captions" label="No captions available" />
-                    </video>
-                  ))}
-                </div>
-              ) : null}
+              <ProductGallery items={gallery} appName={a.name} from={galleryFrom} viewer={viewer} />
               {shotsCredit && (
                 <p class="mt-2 text-xs text-base-content/70">
                   <ScreenshotCreditLine
@@ -1765,9 +1738,7 @@ export default component$(() => {
         totalWays={ways.length}
         onSeeAll$={showAllWays}
       />
-      {screenshots.length > 0 && (
-        <ScreenshotViewer screenshots={screenshots} appName={a.name} index={viewer} />
-      )}
+      {gallery.length > 0 && <ScreenshotViewer items={gallery} appName={a.name} index={viewer} />}
     </div>
   );
 });
