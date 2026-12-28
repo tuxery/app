@@ -34,10 +34,11 @@ export const InstallButtons = component$<{
 }>(({ action, canChoose, setupHint, under, cine, compact, selection, helper }) => {
   const nothingOpened = useSignal(false);
 
-  const open = $((wish: Wish) => {
+  const open = $((wish: Wish, stuck = false) => {
     helper.track = selection.track;
     helper.risk = selection.risk;
     helper.wish = wish;
+    helper.stuck = stuck;
     helper.open = true;
   });
 
@@ -111,7 +112,7 @@ export const InstallButtons = component$<{
       {setupHint && (
         <p class="text-sm">
           First time using {setupHint}? It needs a short setup, once.{" "}
-          <button type="button" class="link" onClick$={() => open("simple")}>
+          <button type="button" class="link" onClick$={() => open("simple", true)}>
             See what to do
           </button>
         </p>

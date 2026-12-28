@@ -1,21 +1,36 @@
-import { component$, isBrowser, useSignal, useTask$ } from "@qwik.dev/core";
-import { LuShield, LuTerminal, LuThumbsUp } from "@qwikest/icons/lucide";
+import { component$, isBrowser, Slot, useSignal, useTask$, type QRL } from "@qwik.dev/core";
+import {
+  LuExternalLink,
+  LuMonitor,
+  LuMousePointerClick,
+  LuPackage,
+  LuWallet,
+  LuX,
+} from "@qwikest/icons/lucide";
 import type { CatalogApp, Risk } from "~/catalog-types";
-import type { CostNote } from "~/cost-notes";
-import { installWays, needsSetup, recommendationFor, waysForSystem } from "~/install-ways";
+import { PackageChecks } from "~/components/package-checks/package-checks";
+import { sourceCostNote, type CostNote } from "~/cost-notes";
+import {
+  installWays,
+  mainAction,
+  needsSetup,
+  recommendationFor,
+  waysForSystem,
+} from "~/install-ways";
 import { findOsEntry, OS_CATALOG } from "~/os-catalog";
 import {
   editionsOf,
   packagesOf,
-  selectEdition,
+  selectionLabel,
+  versionDescription,
   versionsByEdition,
   type BuildSelection,
 } from "~/product-builds";
 import { useSettings } from "~/settings";
-import { InstallSteps } from "./install-steps";
+import { CommandLine, DeepLinkButton, SetupBlock } from "./install-steps";
 
-/** What the visitor says matters most: each one leads to one way to install. */
-export type Wish = "simple" | "apart" | "terminal";
+/** How the visitor wants to install: with a click where one can, or with a line to paste. */
+export type Wish = "simple" | "terminal";
 
 /** The helper's state, owned by the page so its buttons can open it on a given answer. */
 export interface HelperState {
@@ -24,22 +39,93 @@ export interface HelperState {
   /** The edition and version it answers for: the page's own until the visitor picks another. */
   track: string | undefined;
   risk: Risk | undefined;
+  /** Shows what to do when the button opened nothing. */
+  stuck: boolean;
 }
 
-const WISH =
-  "flex flex-col items-start gap-1 text-left rounded-box border p-3.5 min-h-28 cursor-pointer";
-const WISH_ON = "border-primary bg-primary/10 ring-1 ring-primary";
-const WISH_OFF = "border-base-300 hover:border-base-content/40";
+type RowId = "os" | "which" | "how";
+
+/** One answer of the helper: what it is about, what was picked, and a button that opens its choices. */
+const HelperRow = component$<{
+  label: string;
+  value: string;
+  open: boolean;
+  onToggle$: QRL<() => void>;
+}>(({ label, value, open, onToggle$ }) => (
+  <div
+    class={[
+      "rounded-2xl border-[1.5px]",
+      open ? "bg-base-100 border-primary shadow-md" : "bg-base-200 border-transparent",
+    ]}
+  >
+    <div class="flex items-center gap-3 px-3 py-2.5">
+      <span class="size-10 shrink-0 rounded-xl bg-primary/15 text-primary text-xl grid place-items-center">
+        <Slot name="icon" />
+      </span>
+      <span class="flex-1 min-w-0 flex flex-col leading-snug">
+        <span class="text-xs text-base-content/70">{label}</span>
+        <span class="font-bold">{value}</span>
+      </span>
+      <button
+        type="button"
+        class={["btn btn-sm rounded-full", open ? "btn-primary" : "bg-base-100 text-primary"]}
+        aria-expanded={open}
+        aria-label={`${open ? "Done" : "Change"}: ${label}`}
+        onClick$={onToggle$}
+      >
+        {open ? "Done" : "Change"}
+      </button>
+    </div>
+    {open && (
+      <div class="px-3 pb-3">
+        <Slot />
+      </div>
+    )}
+  </div>
+));
+
+const OPTIONS = "grid gap-1.5 sm:grid-cols-2";
+
+/** One choice of a row: a radio button with a word and, when it helps, a sentence. */
+const HelperOption = component$<{
+  group: string;
+  title: string;
+  detail?: string;
+  checked: boolean;
+  onPick$: QRL<() => void>;
+}>(({ group, title, detail, checked, onPick$ }) => (
+  <label
+    class={[
+      "flex items-center gap-2.5 rounded-xl border px-3 py-2 min-h-12 cursor-pointer",
+      checked ? "border-primary bg-primary/10" : "border-base-300 hover:border-base-content/40",
+    ]}
+  >
+    <input
+      type="radio"
+      class="radio radio-sm radio-primary"
+      name={group}
+      checked={checked}
+      onChange$={onPick$}
+    />
+    <span class="flex flex-col leading-snug min-w-0">
+      <span class="font-semibold text-sm">{title}</span>
+      {detail && <span class="text-xs text-base-content/70">{detail}</span>}
+    </span>
+  </label>
+));
 
 /**
- * "Help me choose": one question, "What matters most to you?", instead of
- * a tour of the sources. Each answer names one way to install and shows
- * what to do, in the same pop-up: the simplest for the visitor's system,
- * the one kept apart from the rest of the system, or a command to paste.
- * The pop-up keeps one size whatever the answer.
+ * "Help me choose": everything is already picked (the visitor's system,
+ * the regular edition, a click rather than a command), one row each, and
+ * one button installs. A row opens to change its answer. Nothing has to
+ * be understood first: the one-time setup of a source only shows behind
+ * "Nothing happened?". The pop-up keeps one size whatever is open.
  */
 export const InstallHelper = component$<{
-  app: Pick<CatalogApp, "id" | "name" | "homepage" | "packages" | "compatibilityWarnings">;
+  app: Pick<
+    CatalogApp,
+    "id" | "name" | "iconUrl" | "homepage" | "packages" | "compatibilityWarnings"
+  >;
   costs: CostNote[];
   state: HelperState;
   totalWays: number;
@@ -47,6 +133,7 @@ export const InstallHelper = component$<{
 }>(({ app, costs, state, totalWays, onSeeAll$ }) => {
   const settings = useSettings();
   const dialog = useSignal<HTMLDialogElement>();
+  const row = useSignal<RowId>();
 
   useTask$(({ track }) => {
     const open = track(() => state.open);
@@ -57,9 +144,13 @@ export const InstallHelper = component$<{
 
   const os = findOsEntry(settings.osId.value);
   const selection: BuildSelection = { track: state.track, risk: state.risk };
-  const editions = editionsOf(app.packages);
   const versionsFor = versionsByEdition(app.packages);
-  const versions = versionsFor[state.track ?? ""] ?? [];
+  const builds = editionsOf(app.packages).flatMap((edition) =>
+    (versionsFor[edition.value ?? ""] ?? []).map((version) => ({
+      track: edition.value,
+      risk: version.value,
+    })),
+  );
   const ways = installWays(packagesOf(app.packages, selection), app.homepage);
   const forSystem = waysForSystem(ways, settings.installGroups.value, os);
   const listed = forSystem.here.length > 0 ? forSystem.here : forSystem.elsewhere;
@@ -67,164 +158,199 @@ export const InstallHelper = component$<{
   const recommendation = forSystem.best
     ? recommendationFor(forSystem.here, os, app.packages)
     : undefined;
-  // "Kept apart" only when it names another way than the simplest one.
-  const apart = listed.find((way) => way.sandboxed && way !== best);
-  const withCommand = best?.command ? best : listed.find((way) => way.command);
-  const wishes = [
-    {
-      id: "simple" as const,
-      title: "Keep it simple",
-      say: os ? `What ${os.label} recommends` : "What works on every Linux",
-      Icon: LuThumbsUp,
-      way: best,
-    },
-    {
-      id: "apart" as const,
-      title: "Keep it apart",
-      say: "It can't touch the rest of my system",
-      Icon: LuShield,
-      way: apart,
-    },
-    {
-      id: "terminal" as const,
-      title: "Use a terminal",
-      say: "I'd rather paste a command",
-      Icon: LuTerminal,
-      way: withCommand,
-    },
-  ].filter((wish) => wish.way !== undefined);
-  const current = wishes.find((wish) => wish.id === state.wish) ?? wishes[0];
-  const way = current?.way;
+  // A click where one can start it, even from another place than the one
+  // put forward: someone who asked for help shouldn't land on a command.
+  const byClick = (best ? [best, ...listed] : listed).find(
+    (entry) => mainAction(entry).kind !== "steps",
+  );
+  const byCommand = best?.command ? best : listed.find((entry) => entry.command);
+  const terminal = byCommand !== undefined && (state.wish === "terminal" || !byClick);
+  const way = terminal ? byCommand : (byClick ?? best);
+  const action = way && !terminal ? mainAction(way) : undefined;
+  const setupToDo = way ? needsSetup(way, settings.installGroups.value, os) : false;
+  const warning = app.compatibilityWarnings?.find((entry) => entry.source === way?.id);
+  const sourceCost = way ? sourceCostNote(way.id) : undefined;
+  const version = way?.pkg.version && way.pkg.version !== "unknown" ? way.pkg.version : undefined;
+
   return (
     <dialog
       ref={dialog}
       class="modal modal-bottom sm:modal-middle"
       aria-label={`Help me choose how to install ${app.name}`}
-      onClose$={() => (state.open = false)}
+      onClose$={() => {
+        state.open = false;
+        state.stuck = false;
+        row.value = undefined;
+      }}
     >
-      {/* One height for every answer: a box that grew and shrank moved the
-          choices under the pointer. The answer scrolls inside when it is
+      {/* One height whatever is open: a box that grew and shrank moved the
+          buttons under the pointer. The rows scroll inside when they are
           longer. */}
-      <div class="modal-box sm:max-w-2xl flex flex-col gap-4 h-[85dvh] sm:h-[min(38rem,85dvh)] max-h-none overflow-hidden">
-        <div class="flex items-baseline justify-between gap-3">
-          <h2 class="text-xl font-extrabold">What matters most to you?</h2>
-          <form method="dialog">
-            <button type="submit" class="link link-primary text-sm">
-              Close
+      <div class="modal-box p-0 sm:max-w-xl flex flex-col h-[85dvh] sm:h-[min(40rem,85dvh)] max-h-none overflow-hidden">
+        <div class="flex items-center gap-3.5 p-5 pb-4">
+          {app.iconUrl && (
+            <img
+              src={app.iconUrl}
+              alt=""
+              width={48}
+              height={48}
+              class="size-12 shrink-0 object-contain"
+            />
+          )}
+          <div class="flex-1 min-w-0">
+            <h2 class="text-xl font-extrabold leading-tight">Install {app.name}</h2>
+            <p class="text-sm text-base-content/70">
+              We picked what suits most people. Change anything you like.
+            </p>
+          </div>
+          <form method="dialog" class="self-start">
+            <button
+              type="submit"
+              class="btn btn-circle btn-sm btn-ghost bg-base-200"
+              aria-label="Close"
+            >
+              <LuX aria-hidden="true" />
             </button>
           </form>
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <label class="flex items-center gap-2">
-            <span class="text-base-content/70">
-              {os ? "Your Linux" : "Which Linux do you use?"}
-            </span>
-            <select
-              class="select select-sm w-auto"
-              aria-label="Your Linux"
-              onChange$={(_, element) => (settings.osId.value = element.value || undefined)}
-            >
-              <option value="" selected={!os}>
-                I don't know
-              </option>
-              {OS_CATALOG.map((entry) => (
-                <option key={entry.id} value={entry.id} selected={entry.id === os?.id}>
-                  {entry.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {editions.length > 1 && (
-            <label class="flex items-center gap-2">
-              <span class="text-base-content/70">Edition</span>
-              <select
-                class="select select-sm w-auto"
-                aria-label="Edition"
-                onChange$={(_, element) => {
-                  const next = selectEdition(versionsFor, element.value || undefined, {
-                    track: state.track,
-                    risk: state.risk,
-                  });
-                  state.track = next.track;
-                  state.risk = next.risk;
-                }}
-              >
-                {editions.map((edition) => (
-                  <option
-                    key={edition.label}
-                    value={edition.value ?? ""}
-                    selected={edition.value === state.track}
-                  >
-                    {edition.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {versions.length > 1 && (
-            <label class="flex items-center gap-2">
-              <span class="text-base-content/70">Version</span>
-              <select
-                class="select select-sm w-auto"
-                aria-label="Version"
-                onChange$={(_, element) =>
-                  (state.risk = (element.value || undefined) as Risk | undefined)
-                }
-              >
-                {versions.map((version) => (
-                  <option
-                    key={version.label}
-                    value={version.value ?? ""}
-                    selected={version.value === state.risk}
-                  >
-                    {version.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {!os && (
-            <a href="/docs/start/#which-linux-do-i-have" class="link text-base-content/70">
+        <div class="flex-1 min-h-0 overflow-y-auto px-5 pb-4 flex flex-col gap-2">
+          <HelperRow
+            label="Your computer"
+            value={os ? os.label : "I don't know which Linux I have"}
+            open={row.value === "os"}
+            onToggle$={() => (row.value = row.value === "os" ? undefined : "os")}
+          >
+            <LuMonitor q:slot="icon" aria-hidden="true" />
+            <div class={OPTIONS} role="radiogroup" aria-label="Your computer">
+              <HelperOption
+                group="helper-os"
+                title="I don't know"
+                detail="We pick what works on any Linux"
+                checked={!os}
+                onPick$={() => (settings.osId.value = undefined)}
+              />
+              {OS_CATALOG.map((entry) => {
+                const id = entry.id;
+                return (
+                  <HelperOption
+                    key={id}
+                    group="helper-os"
+                    title={entry.label}
+                    checked={id === os?.id}
+                    onPick$={() => (settings.osId.value = id)}
+                  />
+                );
+              })}
+            </div>
+            <a href="/docs/start/#which-linux-do-i-have" class="link text-sm inline-block mt-2">
               How do I know which Linux I have?
             </a>
+          </HelperRow>
+
+          {builds.length > 1 && (
+            <HelperRow
+              label="Which one"
+              value={
+                !state.track && !state.risk
+                  ? `${selectionLabel(selection)}, the one most people use`
+                  : selectionLabel(selection)
+              }
+              open={row.value === "which"}
+              onToggle$={() => (row.value = row.value === "which" ? undefined : "which")}
+            >
+              <LuPackage q:slot="icon" aria-hidden="true" />
+              <div class={OPTIONS} role="radiogroup" aria-label="Which one">
+                {builds.map((build) => {
+                  const { track, risk } = build;
+                  return (
+                    <HelperOption
+                      key={`${track ?? ""}/${risk ?? ""}`}
+                      group="helper-which"
+                      title={selectionLabel(build)}
+                      detail={
+                        risk
+                          ? versionDescription(risk)
+                          : track
+                            ? undefined
+                            : "The one most people use"
+                      }
+                      checked={track === state.track && risk === state.risk}
+                      onPick$={() => {
+                        state.track = track;
+                        state.risk = risk;
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </HelperRow>
           )}
-        </div>
 
-        {wishes.length > 1 && (
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {wishes.map((wish) => {
-              // Only the id goes into the handler: the rest of a wish (its
-              // icon, a component) can't be carried to the browser.
-              const id = wish.id;
-              return (
-                <button
-                  key={wish.id}
-                  type="button"
-                  class={[WISH, wish.id === current?.id ? WISH_ON : WISH_OFF]}
-                  aria-pressed={wish.id === current?.id}
-                  onClick$={() => (state.wish = id)}
-                >
-                  <span class="size-10 rounded-field bg-base-200 grid place-items-center text-primary text-xl mb-1">
-                    <wish.Icon aria-hidden="true" />
-                  </span>
-                  <span class="font-bold leading-snug">{wish.title}</span>
-                  <span class="text-xs text-base-content/70 leading-snug">{wish.say}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+          {byClick && byCommand && (
+            <HelperRow
+              label="How"
+              value={
+                terminal
+                  ? "With a line to paste"
+                  : mainAction(byClick).kind === "install"
+                    ? "With a click, in my app store"
+                    : "With a click, on the web"
+              }
+              open={row.value === "how"}
+              onToggle$={() => (row.value = row.value === "how" ? undefined : "how")}
+            >
+              <LuMousePointerClick q:slot="icon" aria-hidden="true" />
+              <div class={OPTIONS} role="radiogroup" aria-label="How">
+                <HelperOption
+                  group="helper-how"
+                  title="With a click"
+                  detail={
+                    mainAction(byClick).kind === "install"
+                      ? "In the app store of my computer"
+                      : "On a web page"
+                  }
+                  checked={!terminal}
+                  onPick$={() => (state.wish = "simple")}
+                />
+                <HelperOption
+                  group="helper-how"
+                  title="With a line to paste"
+                  detail="In the app called Terminal"
+                  checked={terminal}
+                  onPick$={() => (state.wish = "terminal")}
+                />
+              </div>
+            </HelperRow>
+          )}
 
-        <div class="flex-1 min-h-0 overflow-y-auto -m-1 p-1 flex flex-col gap-3 border-t border-dashed border-base-300 pt-4">
           {way ? (
-            <>
-              <p>
-                <span class="font-semibold">Take it from {way.label}.</span>{" "}
-                {current?.id === "simple" && recommendation?.reason
-                  ? recommendation.reason
-                  : way.pros}
+            <div class="flex flex-col gap-2 px-1 pt-2">
+              <p class="text-sm text-base-content/80">
+                <span class="font-semibold text-base-content">From {way.label}.</span>{" "}
+                {!terminal && recommendation?.reason ? recommendation.reason : way.pros}
               </p>
+              {warning && (
+                <div
+                  class={[
+                    "text-sm rounded-field p-3 flex flex-col gap-1",
+                    warning.severity === "warning"
+                      ? "bg-warning/15 text-warning-content"
+                      : "bg-info/15 text-info-content",
+                  ]}
+                >
+                  <p>{warning.issue}</p>
+                  {warning.fix && <code class="font-mono text-xs break-all">{warning.fix}</code>}
+                </div>
+              )}
+              {/* Before the button: an issue should be read before anything is installed. */}
+              <PackageChecks checks={way.pkg.checks} version={version} />
+              {sourceCost && (
+                <p class="flex items-start gap-1.5 text-sm text-base-content/70">
+                  <LuWallet class="text-base shrink-0 mt-0.5" aria-hidden="true" />
+                  {sourceCost}
+                </p>
+              )}
               {costs.map((note) => {
                 const [before, after] = note.link ? note.text.split(note.link.phrase) : [note.text];
                 return (
@@ -239,35 +365,111 @@ export const InstallHelper = component$<{
                   </p>
                 );
               })}
-              <InstallSteps
-                key={`${current?.id}:${way.id}:${way.pkg.name}`}
-                way={way}
-                setupToDo={needsSetup(way, settings.installGroups.value, os)}
-                compatWarnings={app.compatibilityWarnings}
-                mode={current?.id === "terminal" ? "terminal" : "click"}
-              />
-            </>
+              {/* A command fails without its setup, so that one is said up
+                  front. A click is tried first: its setup waits behind
+                  "Nothing happened?". */}
+              {terminal && setupToDo && <SetupBlock way={way} title="Before the first time" />}
+              {!terminal && state.stuck && (
+                <div class="flex flex-col gap-2">
+                  {setupToDo && way.setup ? (
+                    <SetupBlock way={way} title={`Your computer may not know ${way.label} yet`} />
+                  ) : (
+                    <p class="text-sm">Not every computer knows how to open this kind of link.</p>
+                  )}
+                  <p class="text-sm">
+                    {byCommand && (
+                      <>
+                        You can also{" "}
+                        <button
+                          type="button"
+                          class="link link-primary"
+                          onClick$={() => {
+                            state.wish = "terminal";
+                            state.stuck = false;
+                          }}
+                        >
+                          use a line to paste
+                        </button>{" "}
+                        instead.{" "}
+                      </>
+                    )}
+                    <a href="/docs/install/#nothing-happened" class="link">
+                      More help
+                    </a>
+                  </p>
+                </div>
+              )}
+              {way.attribution && <p class="text-xs text-base-content/70">{way.attribution}</p>}
+            </div>
           ) : (
-            <p class="text-base-content/70">
+            <p class="text-base-content/70 px-1 pt-2">
               No source Tuxery reads provides this one. Check the project's website.
             </p>
           )}
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          <span class="flex-1" />
-          {totalWays > 1 && (
-            <button
-              type="button"
-              class="link link-primary"
-              onClick$={() => {
-                state.open = false;
-                return onSeeAll$();
-              }}
-            >
-              See all {totalWays} ways to install
-            </button>
+        <div class="border-t border-base-300 bg-primary/10 px-5 pt-4 pb-3 flex flex-col gap-2">
+          {way && terminal && way.command && (
+            <>
+              <CommandLine command={way.command} />
+              <p class="text-sm text-center text-base-content/70">
+                Paste it in the app called Terminal, then press Enter.{" "}
+                <a href="/docs/install/#using-a-terminal" class="link">
+                  New to the terminal?
+                </a>
+              </p>
+            </>
           )}
+          {way && action?.kind === "install" && (
+            <>
+              <DeepLinkButton
+                key={action.url}
+                url={action.url}
+                needsFrame={action.needsFrame}
+                class="btn btn-primary btn-lg w-full"
+                label={`Install ${app.name}`}
+              />
+              <p class="text-sm text-center text-base-content/70">
+                Your app store opens on {app.name}'s page. Press Install there.
+              </p>
+            </>
+          )}
+          {way && action?.kind === "page" && (
+            <a
+              href={action.url}
+              class="btn btn-primary btn-lg w-full gap-2"
+              target="_blank"
+              rel="noopener"
+            >
+              {action.label}
+              <LuExternalLink aria-hidden="true" />
+            </a>
+          )}
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm min-h-8">
+            {way && action?.kind === "install" && (
+              <button
+                type="button"
+                class="link link-primary"
+                aria-expanded={state.stuck}
+                onClick$={() => (state.stuck = !state.stuck)}
+              >
+                Nothing happened?
+              </button>
+            )}
+            <span class="flex-1" />
+            {totalWays > 1 && (
+              <button
+                type="button"
+                class="link link-primary"
+                onClick$={() => {
+                  state.open = false;
+                  return onSeeAll$();
+                }}
+              >
+                See all {totalWays} ways to install
+              </button>
+            )}
+          </div>
         </div>
       </div>
       <form method="dialog" class="modal-backdrop">

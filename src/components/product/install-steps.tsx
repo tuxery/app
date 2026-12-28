@@ -77,6 +77,45 @@ export const DeepLinkButton = component$<{
 });
 
 /**
+ * What has to be done once before a source works at all (adding Flathub,
+ * installing an AUR helper), with the button that remembers it is done.
+ */
+export const SetupBlock = component$<{ way: InstallWay; title?: string }>(
+  ({ way, title = "Do this once first" }) => {
+    const settings = useSettings();
+    const setupId = way.setupId;
+    if (!way.setup) return null;
+    return (
+      <div class="rounded-field bg-base-200 p-3 flex flex-col gap-2">
+        <p class="text-sm font-semibold">{title}</p>
+        <p class="text-sm text-base-content/80">{way.setup.note}</p>
+        {way.setup.kind === "link" ? (
+          <a
+            href={way.setup.url}
+            class="link link-primary text-sm break-all"
+            target="_blank"
+            rel="noopener"
+          >
+            {way.setup.url}
+          </a>
+        ) : (
+          <CommandLine command={way.setup.command} />
+        )}
+        {setupId && (
+          <button
+            type="button"
+            class="btn btn-sm btn-outline self-start"
+            onClick$={() => setSourceActivated(settings.installGroups, setupId, "on")}
+          >
+            I've already done this
+          </button>
+        )}
+      </div>
+    );
+  },
+);
+
+/**
  * How to install from one source, top to bottom in the order to do it: what
  * an outside review found, the one-time setup, the button that starts the
  * install, then the terminal command for those who prefer it.
@@ -92,11 +131,9 @@ export const InstallSteps = component$<{
    */
   mode?: "click" | "terminal";
 }>(({ way, setupToDo, compatWarnings, mode }) => {
-  const settings = useSettings();
   const action = mainAction(way);
   const warning = compatWarnings?.find((entry) => entry.source === way.id);
   const costNote = sourceCostNote(way.id);
-  const setupId = way.setupId;
   const version = way.pkg.version && way.pkg.version !== "unknown" ? way.pkg.version : undefined;
 
   return (
@@ -125,33 +162,7 @@ export const InstallSteps = component$<{
         </p>
       )}
 
-      {setupToDo && way.setup && (
-        <div class="rounded-field bg-base-200 p-3 flex flex-col gap-2">
-          <p class="text-sm font-semibold">Do this once first</p>
-          <p class="text-sm text-base-content/80">{way.setup.note}</p>
-          {way.setup.kind === "link" ? (
-            <a
-              href={way.setup.url}
-              class="link link-primary text-sm break-all"
-              target="_blank"
-              rel="noopener"
-            >
-              {way.setup.url}
-            </a>
-          ) : (
-            <CommandLine command={way.setup.command} />
-          )}
-          {setupId && (
-            <button
-              type="button"
-              class="btn btn-sm btn-outline self-start"
-              onClick$={() => setSourceActivated(settings.installGroups, setupId, "on")}
-            >
-              I've already done this
-            </button>
-          )}
-        </div>
-      )}
+      {setupToDo && <SetupBlock way={way} />}
 
       {way.deepLink && mode !== "terminal" && (
         <DeepLinkButton
