@@ -61,12 +61,10 @@ test("the header has one install button and a helper, and names where the app co
   await chooseSystem(page, "Ubuntu", "ubuntu");
   await page.goto(FIREFOX);
   // The system applies client-side after load: these wait for it.
-  await expect(header.getByText("By Mozilla · from Ubuntu")).toBeVisible();
-  await expect(header.getByRole("link", { name: "Install", exact: true })).toHaveAttribute(
-    "href",
-    "apt:firefox",
-  );
-  // Nothing to set up for Ubuntu's own package.
+  // Ubuntu's own store puts Snap first, and so does the page.
+  await expect(header.getByText("By Mozilla · from Snap Store")).toBeVisible();
+  await expect(header.getByRole("button", { name: "Install", exact: true })).toBeVisible();
+  // Nothing to set up: Snap comes with Ubuntu.
   await expect(header.getByText(/^First time using/)).toHaveCount(0);
 });
 

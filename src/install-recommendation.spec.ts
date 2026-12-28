@@ -145,24 +145,32 @@ describe("recommendInstallOption", () => {
     ).toEqual({ group: "Snap", badge: "Recommended for Fedora" });
   });
 
-  it("follows the format a system comes with before Flatpak: Snap on Ubuntu", () => {
+  it("puts Snap first on Ubuntu, before its own deb packages, and nowhere else", () => {
     const ubuntu = findOsEntry("ubuntu");
     const groups = [
       { group: "Flatpak", sources: ["flatpak-flathub" as const] },
       { group: "Snap", sources: ["snap-snapcraft" as const] },
+      { group: "Ubuntu", sources: ["deb-ubuntu" as const] },
     ];
     expect(recommendInstallOption(groups, ubuntu)).toEqual({
       group: "Snap",
       badge: "Recommended for Ubuntu",
-      reason: "Ubuntu doesn't provide this app itself. Snap comes with Ubuntu, ready to use.",
+      reason: "Snap comes with Ubuntu: it's what its own app store installs first.",
     });
-    // Ubuntu's own package still comes first when there is one.
+    // No Snap of it: Ubuntu's own package, before Flatpak.
     expect(
-      recommendInstallOption([...groups, { group: "Ubuntu", sources: ["deb-ubuntu"] }], ubuntu)
-        ?.group,
+      recommendInstallOption(
+        groups.filter((entry) => entry.group !== "Snap"),
+        ubuntu,
+      )?.group,
     ).toBe("Ubuntu");
-    // Fedora comes with neither: Flatpak, as before.
-    expect(recommendInstallOption(groups, findOsEntry("fedora"))?.group).toBe("Flatpak");
+    // The systems built on Ubuntu each choose otherwise.
+    expect(recommendInstallOption(groups, findOsEntry("zorin"))?.group).toBe("Ubuntu");
+    expect(recommendInstallOption(groups, findOsEntry("linux-mint"))?.group).toBe("Ubuntu");
+    // Fedora comes with neither: Flatpak.
+    expect(recommendInstallOption(groups.slice(0, 2), findOsEntry("fedora"))?.group).toBe(
+      "Flatpak",
+    );
   });
 
   it("keeps Snap for last where the system doesn't come with it", () => {

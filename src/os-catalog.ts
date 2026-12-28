@@ -46,7 +46,7 @@ export interface OsCatalogEntry {
   /**
    * A cross-distro format the distribution itself names as its way to
    * install apps, ahead of its package manager: elementary OS's AppCenter
-   * only installs Flatpaks.
+   * only installs Flatpaks, Ubuntu's store puts Snap first.
    */
   favoursGroupId?: string;
   /** Formats the distribution blocks out of the box: Snap on Linux Mint. Never put forward there. */
@@ -55,7 +55,20 @@ export interface OsCatalogEntry {
 }
 
 export const OS_CATALOG: OsCatalogEntry[] = [
-  { id: "ubuntu", label: "Ubuntu", distroGroupId: "Ubuntu", preActivatedRepoIds: ["snap-store"] },
+  {
+    id: "ubuntu",
+    label: "Ubuntu",
+    distroGroupId: "Ubuntu",
+    // Ubuntu's own store puts Snap first, and Ubuntu is moving further
+    // that way: Snap before its deb packages. The official flavors
+    // (Kubuntu, Xubuntu...) follow the same policy: "Ubuntu and its
+    // flavors consider debs and snaps the default experience", and none
+    // installs Flatpak by default since 23.04. Ubuntu only: the systems
+    // built on it (Mint, Pop!_OS, Zorin OS, elementary OS) each choose
+    // otherwise.
+    favoursGroupId: "Snap",
+    preActivatedRepoIds: ["snap-store"],
+  },
   { id: "debian", label: "Debian", distroGroupId: "Debian", preActivatedRepoIds: [] },
   {
     id: "linux-mint",
