@@ -55,6 +55,56 @@ describe("recommendInstallOption", () => {
     });
   });
 
+  it("counts the packages of the distribution a system is built on as its own", () => {
+    // Linux Mint's group only holds what Mint writes itself: the rest
+    // comes straight from Ubuntu's repositories.
+    expect(
+      recommendInstallOption(
+        [
+          { group: "Flatpak", sources: ["flatpak-flathub"] },
+          { group: "Ubuntu", sources: ["deb-ubuntu"] },
+        ],
+        os("linux-mint"),
+      ),
+    ).toEqual({
+      group: "Ubuntu",
+      badge: "Recommended for Linux Mint",
+      reason:
+        "It's made for Ubuntu, which Linux Mint is based on, and updates with the rest of your system.",
+    });
+    expect(
+      recommendInstallOption([{ group: "Debian", sources: ["deb-debian"] }], os("mx-linux"))?.group,
+    ).toBe("Debian");
+  });
+
+  it("follows a distribution that names a format as its way to install apps", () => {
+    expect(
+      recommendInstallOption(
+        [
+          { group: "Flatpak", sources: ["flatpak-flathub"] },
+          { group: "Ubuntu", sources: ["deb-ubuntu"] },
+        ],
+        os("elementary"),
+      ),
+    ).toEqual({
+      group: "Flatpak",
+      badge: "Recommended for elementary OS",
+      reason: "elementary OS installs its apps as Flatpaks.",
+    });
+  });
+
+  it("never puts forward a format the distribution blocks: Snap on Linux Mint", () => {
+    expect(
+      recommendInstallOption(
+        [
+          { group: "Snap", sources: ["snap-snapcraft"] },
+          { group: "AppImage", sources: ["appimage"] },
+        ],
+        os("linux-mint"),
+      )?.group,
+    ).toBe("AppImage");
+  });
+
   it("gives no reason when the system's group only has community sources", () => {
     expect(
       recommendInstallOption([{ group: "Arch Linux", sources: ["pacman-aur"] }], os("arch")),

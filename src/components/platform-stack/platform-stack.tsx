@@ -4,7 +4,7 @@ import { HoverTip, type TipPlacement } from "~/components/hover-tip/hover-tip";
 import { Logo } from "~/components/logo/logo";
 import { INSTALL_GROUP_LOGOS } from "~/data/logos";
 import { recommendedGroup, readyFormats } from "~/install-recommendation";
-import { findOsEntry, recommendedGroupIds } from "~/os-catalog";
+import { findOsEntry, preferredGroupIds, recommendedGroupIds } from "~/os-catalog";
 import { useSettings } from "~/settings";
 
 /** How many platform logos show before the "+N" chip. */
@@ -46,7 +46,7 @@ export const PlatformStack = component$<PlatformStackProps>(
     );
     const first = recommendedGroup(
       present,
-      osEntry?.distroGroupId,
+      preferredGroupIds(osEntry),
       usedByOs,
       readyFormats(osEntry),
     );
