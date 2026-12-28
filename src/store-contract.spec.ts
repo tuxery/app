@@ -18,11 +18,15 @@ import {
   AGE_BRACKET_COLUMN,
   CATEGORY_PREVIEW_SIZE,
   listingRowsKey,
+  SEARCH_INDEX_META_KEY,
+  SEARCH_INDEX_VERSION,
+  SEARCH_SUGGEST_META_KEY,
   SUMMARY_COLUMNS,
   TRENDING_PAGE_SIZE,
 } from "~/catalog";
 import { AGE_BRACKETS, AGE_FILTERS } from "~/catalog-types";
 import { FAMILY_GAMES, HOME_LISTINGS, MUST_HAVE } from "~/home-rows";
+import { APPS_SEARCH_COLUMNS, FTS_SEARCH_COLUMNS, pickedKeyword } from "~/search-rank";
 
 // Pins what this repo reads from catalog's Turso rows to store-contract.json,
 // the file catalog's publish() is pinned to on its side (CI keeps the two
@@ -43,6 +47,22 @@ const BROWSE_KEYS_FIELDS = {
 } satisfies Record<keyof BrowseKeys, true>;
 
 describe("store contract (store-contract.json)", () => {
+  it("reads the search index's layout under its key, and ranks with its columns", () => {
+    expect(SEARCH_INDEX_META_KEY).toBe(contract.searchIndex.metaKey);
+    expect(SEARCH_INDEX_VERSION).toBe(contract.searchIndex.version);
+    for (const column of Object.values(FTS_SEARCH_COLUMNS)) {
+      expect(contract.searchIndex.ftsColumns).toContain(column);
+    }
+    expect(APPS_SEARCH_COLUMNS).toMatchObject(contract.searchIndex.appsColumns);
+    expect(pickedKeyword("photoshop")).toBe(
+      contract.searchIndex.pickedKeyword.replace("{term}", "photoshop"),
+    );
+  });
+
+  it("reads the best-known apps under the contract's key", () => {
+    expect(SEARCH_SUGGEST_META_KEY).toBe(contract.searchSuggest.metaKey);
+  });
+
   it("selects the summary columns", () => {
     expect(SUMMARY_COLUMNS.split(", ")).toEqual(contract.summaryColumns);
   });

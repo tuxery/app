@@ -19,13 +19,22 @@ function isSearchableWord(word: string): boolean {
 }
 
 /**
+ * How a query of several words is matched: `all` keeps the apps that have
+ * every word ("video editor" is a video editor), `any` those with at least
+ * one. `~/catalog` asks for `all` first and falls back on `any` only when
+ * no app has them all.
+ */
+export type MatchMode = "all" | "any";
+
+/**
  * The free-text condition as a lookup in catalog's `apps_fts` index (an
- * FTS5 table, trigram tokenizer, over id/name/short_description — see
- * `tuxery/catalog`'s `APPS_FTS_SQL`): the apps with any of the query's words
- * in one of those three fields, as a substring, whatever the case. Its cost
- * grows with the number of matches — see `~/catalog`'s `searchFtsOnly`.
- * `match` is the bare FTS5 query, `where` the same lookup as a condition on
- * `apps`.
+ * FTS5 table, trigram tokenizer, over id/name/short_description and, since
+ * search index version 2, the app's keywords — see `tuxery/catalog`'s
+ * `search-index.ts`): the apps with the query's words (`mode`) in one of
+ * those fields, as a substring, whatever the case. Its cost grows with the
+ * number of matches — see `~/catalog`'s `searchFtsOnly`. `match` is the
+ * bare FTS5 query, `where` the same lookup as a condition on `apps`,
+ * `words` how many words it looks up.
  *
  * It is the only way a free-text query reaches the database. The alternative
  * for what the index can't look up, a `LIKE '%word%'`, reads every row of
@@ -37,15 +46,19 @@ function isSearchableWord(word: string): boolean {
  */
 export function buildFtsClause(
   trimmed: string,
-): { where: string; whereArgs: string[]; match: string } | undefined {
+  mode: MatchMode = "any",
+): { where: string; whereArgs: string[]; match: string; words: number } | undefined {
   const words = trimmed.split(/\s+/).filter(isSearchableWord).slice(0, MAX_WORDS);
   if (words.length === 0) return undefined;
   // Each word quoted as an FTS5 string (inner quotes doubled), so user
   // input is never parsed as FTS5 query syntax (AND/NOT/*/column filters).
-  const match = words.map((word) => `"${word.replaceAll('"', '""')}"`).join(" OR ");
+  const match = words
+    .map((word) => `"${word.replaceAll('"', '""')}"`)
+    .join(mode === "all" ? " AND " : " OR ");
   return {
     where: "id IN (SELECT id FROM apps_fts WHERE apps_fts MATCH ?)",
     whereArgs: [match],
     match,
+    words: words.length,
   };
 }

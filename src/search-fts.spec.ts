@@ -7,7 +7,14 @@ describe("buildFtsClause", () => {
       where: "id IN (SELECT id FROM apps_fts WHERE apps_fts MATCH ?)",
       whereArgs: ['"zen" OR "browser"'],
       match: '"zen" OR "browser"',
+      words: 2,
     });
+  });
+
+  it("ANDs the words when asked for the apps that have them all", () => {
+    expect(buildFtsClause("video editor", "all")?.match).toBe('"video" AND "editor"');
+    // Words too short to look up don't count: one word left, nothing to combine.
+    expect(buildFtsClause("vs code", "all")).toMatchObject({ match: '"code"', words: 1 });
   });
 
   it("never lets user input through as FTS5 syntax", () => {
