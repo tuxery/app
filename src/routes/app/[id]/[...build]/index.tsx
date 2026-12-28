@@ -341,6 +341,25 @@ export default component$(() => {
     cleanup(() => observer.disconnect());
   });
 
+  // Pictures and videos are hot-linked from wherever each source keeps
+  // them: one that no longer loads leaves the page instead of a broken tile.
+  useVisibleTask$(({ cleanup }) => {
+    const drop = (media: Element) => {
+      (media.closest<HTMLElement>("[data-shot]") ?? (media as HTMLElement)).hidden = true;
+    };
+    for (const img of document.querySelectorAll<HTMLImageElement>(
+      "[data-shot] img, img[data-shot]",
+    )) {
+      if (img.complete && img.naturalWidth === 0) drop(img);
+    }
+    const onError = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-shot]")) drop(target);
+    };
+    document.addEventListener("error", onError, true);
+    cleanup(() => document.removeEventListener("error", onError, true));
+  });
+
   const showFold = $((id: string) => {
     fold.value = id;
     document.getElementById(id)?.scrollIntoView({ block: "start" });
@@ -599,6 +618,7 @@ export default component$(() => {
             alt=""
             class="absolute inset-0 w-full h-full object-cover"
             fetchPriority="high"
+            data-shot
           />
         )}
         <div
@@ -681,6 +701,7 @@ export default component$(() => {
             <button
               type="button"
               class="hidden md:block rounded-box overflow-hidden border border-base-300 shadow-xl cursor-zoom-in bg-base-100 max-h-[26rem]"
+              data-shot
               aria-label={`Open screenshot 1 of ${screenshots.length} of ${a.name}`}
               onClick$={() => (viewer.value = 0)}
             >
@@ -726,6 +747,7 @@ export default component$(() => {
         <button
           type="button"
           class="md:hidden rounded-box overflow-hidden border border-base-300 cursor-zoom-in"
+          data-shot
           aria-label={`Open screenshot 1 of ${screenshots.length} of ${a.name}`}
           onClick$={() => (viewer.value = 0)}
         >
@@ -746,7 +768,22 @@ export default component$(() => {
               {a.videos?.length ? (
                 <div class="mt-2 flex gap-3 overflow-x-auto p-1">
                   {a.videos.map((src) => (
-                    <video key={src} src={src} controls class="h-48 rounded-box shrink-0">
+                    // Silent demos (the catalog keeps no video with sound):
+                    // only their first frame loads until someone plays one.
+                    // Alone on the page, they take the room screenshots would.
+                    <video
+                      key={src}
+                      src={src}
+                      controls
+                      muted
+                      playsInline
+                      preload="metadata"
+                      class={[
+                        "rounded-box shrink-0 bg-base-200 max-w-full",
+                        screenshots.length > galleryFrom ? "h-48" : "max-h-96",
+                      ]}
+                      data-shot
+                    >
                       <track kind="captions" label="No captions available" />
                     </video>
                   ))}

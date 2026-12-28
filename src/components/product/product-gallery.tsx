@@ -119,6 +119,7 @@ export const ProductGallery = component$<{
                 ? `Open screenshot ${position + 1} of ${screenshots.length} of ${appName}, and ${folded} more`
                 : `Open screenshot ${position + 1} of ${screenshots.length} of ${appName}`
             }
+            data-shot
             onClick$={() => (viewer.value = position)}
           >
             <img src={src} alt="" loading="lazy" class="w-full h-full object-cover object-top" />
