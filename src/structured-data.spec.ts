@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applicationCategory, jsonLdScript, softwareApplication } from "./structured-data";
+import { applicationCategory, jsonLdScript, softwareApplication, webSite } from "./structured-data";
 
 const URL = "https://tuxery.store/app/org.mozilla.firefox/";
 
@@ -78,6 +78,17 @@ describe("applicationCategory", () => {
     expect(applicationCategory({ category: "Developer Tools" })).toBe("DeveloperApplication");
     expect(applicationCategory({ category: "Science" })).toBeUndefined();
     expect(applicationCategory({ category: "To Classify" })).toBeUndefined();
+  });
+});
+
+describe("webSite", () => {
+  it("names the site by its name, not by its address", () => {
+    expect(webSite()).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Tuxery",
+      url: "https://tuxery.store/",
+    });
   });
 });
 

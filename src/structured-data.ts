@@ -11,6 +11,7 @@
 // Pure, unit-tested in structured-data.spec.ts.
 
 import type { CatalogApp } from "~/catalog-types";
+import { CANONICAL_ORIGIN, SITE_NAME } from "~/seo";
 
 /**
  * The application types Google accepts for `applicationCategory`, per
@@ -87,6 +88,20 @@ export function softwareApplication(
     sameAs: app.homepage,
   };
   return Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined));
+}
+
+/**
+ * The `WebSite` the homepage carries: the name a search engine should show
+ * for the site. Left to work it out alone, it can take the address instead,
+ * which reads "tuxery store", and Tuxery isn't a store.
+ */
+export function webSite(): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: `${CANONICAL_ORIGIN}/`,
+  };
 }
 
 /**

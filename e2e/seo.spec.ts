@@ -2,7 +2,8 @@ import { test, expect } from "@playwright/test";
 
 // What search engines and link previews read: the sitemap (served here
 // because the E2E server is local, see `servesSitemap`), the robots meta,
-// the Open Graph tags, the app pages' JSON-LD, and the 404 page.
+// the Open Graph tags, the JSON-LD of the homepage and of the app pages,
+// and the 404 page.
 // Dataset-agnostic: the app it opens is the first one the sitemap lists.
 
 /** Every `<loc>` of a sitemap or sitemap index. */
@@ -60,6 +61,16 @@ test("an app page carries its link-preview tags and its JSON-LD", async ({ page,
   expect(jsonLd.url).toBe(appUrl);
   expect(jsonLd.operatingSystem).toBe("Linux");
   await expect(page).toHaveTitle(`${String(jsonLd.name)} — Tuxery`);
+});
+
+test("the homepage gives search engines the site's name", async ({ page }) => {
+  await page.goto("/");
+  const jsonLd = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}",
+  ) as Record<string, unknown>;
+  expect(jsonLd["@type"]).toBe("WebSite");
+  expect(jsonLd.name).toBe("Tuxery");
+  expect(jsonLd.url).toBe("https://tuxery.store/");
 });
 
 test("pages say noindex while the site is private, and describe themselves for link previews", async ({
