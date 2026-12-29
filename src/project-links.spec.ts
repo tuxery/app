@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projectLinks } from "~/project-links";
+import { projectLinks, steamPage } from "~/project-links";
 
 describe("projectLinks", () => {
   it("lists the project's links in a fixed order, with labels", () => {
@@ -24,5 +24,19 @@ describe("projectLinks", () => {
     expect(projectLinks({ contact: "mailto:dev@example.org" })).toEqual([]);
     expect(projectLinks({ donation: "javascript:alert(1)" })).toEqual([]);
     expect(projectLinks(undefined)).toEqual([]);
+  });
+});
+
+describe("steamPage", () => {
+  it("gives the game's Steam page, and nothing else a link could hold", () => {
+    const url = "https://store.steampowered.com/app/224760/";
+    expect(steamPage({ steam: url })).toBe(url);
+    expect(steamPage({ steam: "https://steam.example/app/1/" })).toBeUndefined();
+    expect(steamPage({})).toBeUndefined();
+    expect(steamPage(undefined)).toBeUndefined();
+  });
+
+  it("stays out of the project's own links", () => {
+    expect(projectLinks({ steam: "https://store.steampowered.com/app/224760/" })).toEqual([]);
   });
 });
