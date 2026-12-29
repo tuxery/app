@@ -41,9 +41,12 @@ inert account button and footer headings used invalid markup.
 Fixed since: **color contrast**. Links, secondary text, the green
 "Verified" badges, section and table headings were below the 4.5:1 ratio
 WCAG AA asks for normal text. The light theme's blue and green are now
-deeper, secondary text is never fainter than 70% of the text color, and
-the automated checks report no contrast issue in either theme, background
-photo included (re-checked 9 October 2026, 18 pages).
+deeper, and secondary text is never fainter than 70% of the text color.
+Some of it had come back, mostly in the light theme: the background photo
+greyed the page, and the "Copy" button of the commands was dark on dark.
+Re-checked on 29 December 2026 on 23 pages, in both themes, at desktop and
+phone widths, this time by measuring the colors on screen, background photo
+included: see the known gaps for what is left.
 
 Fixed since: the **screenshot row** on app pages couldn't be reached from
 the keyboard; each screenshot is now a button opening a full-size viewer
@@ -55,6 +58,10 @@ the keyboard; each screenshot is now a button opening a full-size viewer
   tiles, a homepage call to action, and the Edition/Version pickers of an
   app page: a voice-control user saying the visible label may not reach
   them.
+- **Contrast over a picture**: in the dark theme, small grey text can fall
+  slightly under 4.5:1 where the background photo is at its lightest. On a
+  phone, so can the last item of the path above a game's title, over its
+  screenshot.
 - **Headings** skip a level in search results.
 - **Not checked yet**: a full manual test with screen readers (Orca,
   NVDA, VoiceOver), 200% zoom and text spacing, Windows high-contrast

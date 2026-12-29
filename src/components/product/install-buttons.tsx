@@ -108,7 +108,7 @@ export const InstallButtons = component$<{
           </button>
         )}
       </div>
-      {under && <p class={["text-sm opacity-80", cine && "text-[#d7dfe8]"]}>{under}</p>}
+      {under && <p class={["text-sm opacity-90", cine && "text-[#d7dfe8]"]}>{under}</p>}
       {setupHint && (
         <p class="text-sm">
           First time using {setupHint}? It needs a short setup, once.{" "}

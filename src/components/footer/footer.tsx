@@ -39,7 +39,7 @@ export const Footer = component$<{ photo: HeroBackgroundPhoto | null }>(({ photo
                 AGPL v3
               </a>
             </p>
-            <p class="text-xs text-base-content/60 mt-3">
+            <p class="text-xs text-base-content/70 mt-3">
               <span>
                 App{" "}
                 {APP_COMMIT_DATE ? (
