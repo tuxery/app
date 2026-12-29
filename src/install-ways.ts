@@ -87,6 +87,7 @@ const SETUP_IDS: Partial<Record<PackageSourceId, string>> = {
   appimagehub: "appimage-integration",
   "pacman-aur": "arch-aur",
   "rpm-rpmfusion": "rpmfusion",
+  slackbuilds: "slackbuilds",
 };
 
 /** A source by the name people use for the place, where its install label says something else. */
@@ -106,6 +107,10 @@ const PROS: Partial<Record<PackageSourceId, string>> = {
   appimagehub: "One file to download and run. You update it yourself.",
   "pacman-aur": "Built on your computer from a recipe written by Arch users, not by Arch itself.",
   "rpm-rpmfusion": "From RPM Fusion, an extra software source for Fedora run by volunteers.",
+  slackbuilds:
+    "Built on your computer from a recipe written by Slackware users, not by Slackware itself.",
+  // `guix install` goes to the user's own profile, which a system update leaves alone.
+  guix: "It comes from Guix itself. Run guix upgrade to update it.",
   gog: "From GOG's shop: you download the game and keep it.",
   lutris: "Lutris sets the game up for you with a ready-made script.",
   "github-releases": "A download from the developers' own release page.",

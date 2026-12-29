@@ -153,6 +153,7 @@ export const OS_CATALOG: OsCatalogEntry[] = [
   { id: "solus", label: "Solus", distroGroupId: "Solus", preActivatedRepoIds: [] },
   { id: "gentoo", label: "Gentoo", distroGroupId: "Gentoo", preActivatedRepoIds: [] },
   { id: "nixos", label: "NixOS", distroGroupId: "Nixpkgs", preActivatedRepoIds: [] },
+  { id: "guix-system", label: "Guix System", distroGroupId: "Guix", preActivatedRepoIds: [] },
 ];
 
 export function findOsEntry(id: string | undefined): OsCatalogEntry | undefined {
@@ -204,5 +205,8 @@ export const OS_FAMILIES: { title: string; osIds: string[] }[] = [
   },
   { title: "Fedora and openSUSE", osIds: ["fedora", "opensuse-tumbleweed", "opensuse-leap"] },
   { title: "Arch based", osIds: ["arch", "manjaro"] },
-  { title: "Others", osIds: ["alpine", "void", "slackware", "solus", "gentoo", "nixos"] },
+  {
+    title: "Others",
+    osIds: ["alpine", "void", "slackware", "solus", "gentoo", "nixos", "guix-system"],
+  },
 ];

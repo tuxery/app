@@ -28,8 +28,11 @@ export const METHODS: Record<PackageSourceId, string> = {
   "apk-alpine": "Alpine's package index (APKINDEX), latest stable release.",
   "xbps-void": "Void's package index.",
   slackware: "Slackware's package trees: -current and the 15.0 release.",
+  slackbuilds:
+    "The project's GitHub mirror, read once a week: each build script's name, version, homepage and one-line description.",
   "eopkg-solus": "Solus's eopkg repository.",
   "ebuild-gentoo": "The Gentoo Portage tree.",
+  guix: "The package list Guix publishes in one file, read once a week.",
   gog: "Not read any more: GOG's User Agreement forbids collecting its data (see Open data).",
   lutris: "Lutris's installer API, limited to native Linux installers.",
   "github-releases": 'GitHub repositories tagged "linux-app" that publish a tagged release.',

@@ -238,10 +238,27 @@ export const defaultInstallGroups = (): InstallFormatGroup[] => [
   },
   { id: "Alpine Linux", label: "Alpine Linux", shown: "auto", specialRepos: [] },
   { id: "Void Linux", label: "Void Linux", shown: "auto", specialRepos: [] },
-  { id: "Slackware", label: "Slackware", shown: "auto", specialRepos: [] },
+  {
+    id: "Slackware",
+    label: "Slackware",
+    shown: "auto",
+    specialRepos: [
+      {
+        id: "slackbuilds",
+        label: "SlackBuilds.org (sbotools)",
+        activated: "auto",
+        setup: {
+          kind: "link",
+          url: "https://slackbuilds.org/repository/15.0/system/sbotools/",
+          note: "SlackBuilds.org gives recipes, not ready-made packages. sbotools builds and installs them for you: install it first, then run sudo sbocheck once to fetch the recipes.",
+        },
+      },
+    ],
+  },
   { id: "Solus", label: "Solus", shown: "auto", specialRepos: [] },
   { id: "Gentoo", label: "Gentoo", shown: "auto", specialRepos: [] },
   { id: "Nixpkgs", label: "Nixpkgs", shown: "auto", specialRepos: [] },
+  { id: "Guix", label: "Guix", shown: "auto", specialRepos: [] },
   { id: "Linux Mint", label: "Linux Mint", shown: "auto", specialRepos: [] },
   { id: "Pop!_OS", label: "Pop!_OS", shown: "auto", specialRepos: [] },
   { id: "Deepin", label: "Deepin", shown: "auto", specialRepos: [] },

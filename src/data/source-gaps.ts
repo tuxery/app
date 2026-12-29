@@ -303,6 +303,20 @@ export const SOURCE_ROWS: SourceRow[] = [
     fields: {},
   },
   {
+    id: "slackbuilds",
+    permission: "public-index",
+    permissionNote:
+      "Its build scripts must carry an open license, but nothing is said about the details that come with them. We keep only facts and the one-line description, and leave out maintainers' names.",
+    fields: {},
+  },
+  {
+    id: "guix",
+    permission: "not-needed",
+    permissionNote:
+      "Guix's package definitions are under the GPL-3.0 or later, descriptions included.",
+    fields: {},
+  },
+  {
     id: "eopkg-solus",
     permission: "agreed",
     permissionNote:

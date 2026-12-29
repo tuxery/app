@@ -107,6 +107,12 @@ const APPIMAGE_SETUP = {
   note: "Most distributions need a small helper to add AppImages to your app menu and keep them updated. We suggest Gear Lever (a Flatpak, so it works on any distribution). Skip this if your system already handles AppImages.",
 };
 
+const SBOTOOLS_SETUP = {
+  kind: "link" as const,
+  url: "https://slackbuilds.org/repository/15.0/system/sbotools/",
+  note: "SlackBuilds.org gives recipes, not ready-made packages. sbotools builds and installs them for you: install it first, then run sudo sbocheck once to fetch the recipes.",
+};
+
 export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
   "flatpak-flathub": {
     kind: "link",
@@ -222,6 +228,19 @@ export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
   "apk-alpine": { kind: "command", command: (pkg) => `sudo apk add ${pkg.name}` },
   "xbps-void": { kind: "command", command: (pkg) => `sudo xbps-install -S ${pkg.name}` },
   slackware: { kind: "command", command: (pkg) => `sudo slackpkg install ${pkg.name}` },
+  // sbotools, itself a SlackBuild: `sboinstall` also builds what the app
+  // depends on, which sbopkg doesn't.
+  slackbuilds: {
+    kind: "command",
+    command: (pkg) => `sudo sboinstall ${pkg.name}`,
+    // A search page: the package's own needs its category, which the
+    // catalog doesn't publish.
+    websiteLink: (pkg) => ({
+      url: `https://slackbuilds.org/result/?search=${encodeURIComponent(pkg.name)}&sv=15.0`,
+      label: "SlackBuilds.org",
+    }),
+    setup: SBOTOOLS_SETUP,
+  },
   "eopkg-solus": { kind: "command", command: (pkg) => `sudo eopkg install ${pkg.name}` },
   "ebuild-gentoo": { kind: "command", command: (pkg) => `sudo emerge ${pkg.name}` },
   // The attribute path (`firefox-esr`), not the pname (`firefox`) several
@@ -229,6 +248,14 @@ export const INSTALL_METHODS: Record<PackageSourceId, InstallMethod> = {
   "nix-nixpkgs": {
     kind: "command",
     command: (pkg) => `nix profile install nixpkgs#${pkg.appId ?? pkg.name}`,
+  },
+  guix: {
+    kind: "command",
+    command: (pkg) => `guix install ${pkg.name}`,
+    websiteLink: (pkg) => ({
+      url: `https://packages.guix.gnu.org/packages/${encodeURIComponent(pkg.name)}/`,
+      label: "Guix",
+    }),
   },
   gog: { kind: "link" },
   lutris: { kind: "link" },

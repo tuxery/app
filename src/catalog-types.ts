@@ -39,6 +39,7 @@ export type PackageSourceId =
   | "apk-alpine"
   | "xbps-void"
   | "slackware"
+  | "slackbuilds"
   | "eopkg-solus"
   | "ebuild-gentoo"
   | "deb-mint"
@@ -49,7 +50,8 @@ export type PackageSourceId =
   | "lutris"
   | "github-releases"
   | "vendor-repos"
-  | "brew-homebrew";
+  | "brew-homebrew"
+  | "guix";
 
 export const SOURCE_LABELS: Record<PackageSourceId, string> = {
   "flatpak-flathub": "Flathub (Flatpak)",
@@ -69,6 +71,7 @@ export const SOURCE_LABELS: Record<PackageSourceId, string> = {
   "apk-alpine": "Alpine Linux",
   "xbps-void": "Void Linux",
   slackware: "Slackware",
+  slackbuilds: "SlackBuilds.org",
   "eopkg-solus": "Solus",
   "ebuild-gentoo": "Gentoo",
   "deb-mint": "Linux Mint",
@@ -80,6 +83,7 @@ export const SOURCE_LABELS: Record<PackageSourceId, string> = {
   "github-releases": "GitHub Releases",
   "vendor-repos": "Vendor apt repository",
   "brew-homebrew": "Homebrew",
+  guix: "Guix",
 };
 
 /** Every known source, in a fixed order. Derived from `SOURCE_LABELS` so it can never drift out of sync with `PackageSourceId`. */
@@ -90,7 +94,8 @@ export const ALL_PACKAGE_SOURCE_IDS = Object.keys(SOURCE_LABELS) as PackageSourc
  * "Flatpak" regardless of remote (Flathub vs. elementary AppCenter),
  * "AppImage" regardless of feed (community vs. the hand-curated manual
  * seed), "Arch Linux" regardless of repo (AUR vs. official core/extra),
- * "Fedora" including its RPM Fusion addon repo. Everything else is
+ * "Fedora" including its RPM Fusion addon repo,
+ * "Slackware" including SlackBuilds.org. Everything else is
  * already one source per platform, so it's a 1:1 passthrough. Powers the
  * app-card dot-map (`components/app-card`) — one square per platform a
  * user would actually think of as distinct, not one per packaging
@@ -107,10 +112,11 @@ export const SOURCE_GROUP_MEMBERS: Record<string, PackageSourceId[]> = {
   openSUSE: ["rpm-opensuse"],
   "Alpine Linux": ["apk-alpine"],
   "Void Linux": ["xbps-void"],
-  Slackware: ["slackware"],
+  Slackware: ["slackware", "slackbuilds"],
   Solus: ["eopkg-solus"],
   Gentoo: ["ebuild-gentoo"],
   Nixpkgs: ["nix-nixpkgs"],
+  Guix: ["guix"],
   "Linux Mint": ["deb-mint"],
   "Pop!_OS": ["deb-popos"],
   Deepin: ["deb-deepin"],
