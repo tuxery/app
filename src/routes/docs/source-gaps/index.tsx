@@ -57,7 +57,7 @@ export default component$(() => {
         <h2 id="by-source" class="text-lg font-semibold mb-3">
           By source
         </h2>
-        <div class="overflow-x-auto border border-base-300 rounded-box">
+        <div class="overflow-x-auto border border-base-300 rounded-box bg-base-100">
           <table class="table table-xs sm:table-sm">
             <thead>
               <tr>
@@ -104,7 +104,7 @@ export default component$(() => {
             </tbody>
           </table>
         </div>
-        <p class="text-xs text-base-content/60 mt-2">
+        <p class="text-xs text-base-content/70 mt-2">
           Columns:{" "}
           {FIELD_KEYS.map((field, i) => (
             <span key={field}>

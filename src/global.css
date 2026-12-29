@@ -36,17 +36,38 @@ body {
 
 /* nord's stock primary (#5e81ac) is 3.5:1 on its own background, below
    the 4.5:1 WCAG AA asks for text — and links are primary-colored text.
-   Same hue, deeper: #46658e is 5.2:1 on base-100 and 4.9:1 on base-200.
+   Same hue, deeper. What counts is not base-100 but the darkest surface
+   text sits on: the page behind its photo (never darker than about
+   #dde0e4, see `.page-photo`) and the panels tinted with the primary.
    Text on the primary (buttons, the active sidebar item) turns light to
-   match: nord's dark primary-content would fall to ~3:1 on the deeper
-   blue, the light one is ~5.5:1. */
+   match: nord's dark primary-content would be too faint on the deeper
+   blue. */
 [data-theme="nord"] {
-  --color-primary: #46658e;
+  --color-primary: #3d5a80;
   --color-primary-content: #eceff4;
+  /* The other end of the homepage banner's gradient (nord's #81a1c1), deeper
+     for the light text that runs over it. */
+  --color-secondary: #5e80a6;
   /* Same reason for nord's green (#a3be8c, 1.8:1 as text — the
-     "Verified" badges): #4e6b3a is 5.2:1. */
-  --color-success: #4e6b3a;
+     "Verified" badges), also used on its own 15% tint. */
+  --color-success: #435d31;
   --color-success-content: #eceff4;
+  /* nord's text (#2e3440), a little deeper, so that secondary text
+     (base-content at 70%) stays above 4.5:1 on the page itself. */
+  --color-base-content: #1f2430;
+}
+
+/* nord's red, pink and yellow are fills: as text on a light surface they
+   are 1.4 to 3.5:1. Deeper as text only, so badges and alerts keep their
+   color. */
+[data-theme="nord"] .text-error {
+  color: #97303d;
+}
+[data-theme="nord"] .text-info {
+  color: #774a67;
+}
+[data-theme="nord"] .text-warning {
+  color: #755210;
 }
 
 /* daisyUI's stock dim theme ships a green primary (hue ~139) against
@@ -84,8 +105,9 @@ body {
    Unsplash hero photo. This adapts the generator recipe (originally fixed
    white rgba(), so it only ever looked right in light mode) onto daisyUI's
    own base-100/base-content tokens via color-mix, so the tint is light
-   glass in the light theme and dark glass in the dark theme automatically —
-   no separate dark-mode block needed. */
+   glass in the light theme and dark glass in the dark theme automatically.
+   The shadow and the top highlight can't be shared: see the light theme's
+   own block below. */
 .glass-card {
   background: color-mix(in srgb, var(--color-base-100) 55%, transparent);
   backdrop-filter: blur(16px);
@@ -120,6 +142,24 @@ body {
     color-mix(in srgb, var(--color-base-content) 30%, transparent),
     transparent
   );
+}
+
+/* The light theme's glass. A shadow that barely shows on the dark page is a
+   dirty grey halo on a light one, cut into a visible band by the rows that
+   scroll sideways: a short, faint one instead, that fits in their padding.
+   The highlight on the top edge is white (base-content would draw a dark
+   line), and the glass is more opaque, close to the plain base-100 cards
+   it sits next to. */
+[data-theme="nord"] .glass-card {
+  background: color-mix(in srgb, var(--color-base-100) 80%, transparent);
+  border-color: color-mix(in srgb, var(--color-base-content) 12%, transparent);
+  box-shadow:
+    0 1px 2px rgb(46 52 64 / 0.06),
+    0 4px 12px rgb(46 52 64 / 0.07),
+    inset 0 1px 0 rgb(255 255 255 / 0.7);
+}
+[data-theme="nord"] .glass-card::before {
+  background: none;
 }
 
 /* Typography for the docs' Markdown pages (each `index.mdx` under `routes/docs/`,
@@ -247,27 +287,40 @@ body {
    areas don't come up behind text. Light theme: any visible photo darkens
    a near-white page (soft-light barely shows at all there), so the photo
    is first turned into a pale grey texture and kept faint — the light
-   theme shows less of it than the dark one, on purpose. */
+   theme shows less of it than the dark one, on purpose. The low contrast
+   and high brightness also set a floor: even a black photo comes out light
+   grey, so the page is never darker than about #dde0e4 whatever the photo,
+   and text on it keeps its contrast. */
 .page-photo {
   filter: blur(8px) brightness(0.45);
   opacity: 0.5;
 }
 [data-theme="nord"] .page-photo {
-  filter: blur(8px) grayscale(1) contrast(0.5) brightness(1.6);
+  filter: blur(8px) grayscale(1) contrast(0.35) brightness(2);
   opacity: 0.2;
 }
 
 /* daisyUI dims a few parts' text by opacity or a translucent color —
-   footer and menu section titles, inactive tabs, table headers — which
+   footer and menu section titles, inactive tabs, table headers, form
+   labels and notes, the status page's figures — which
    put them below WCAG AA's 4.5:1 in both themes (2.2–4:1, found by the
    audit behind /docs/accessibility/). Same look, just less faint: the
    site-wide minimum for secondary text is base-content at 70%. */
 .footer-title,
 .menu-title,
 .tabs .tab:not(.tab-active),
+.label,
+.stat-title,
+.stat-desc,
 .table :where(thead, tfoot) :where(th, td) {
   opacity: 1;
   color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+}
+
+/* A panel tinted with the primary ("About this page"): the tint eats into
+   the contrast of secondary text, so it is a step less faint in there. */
+.tinted-panel .text-base-content\/70 {
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
 }
 
 /* The product page's header: a band as wide as the window, tinted with the

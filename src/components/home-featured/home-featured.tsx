@@ -38,7 +38,7 @@ export const FeatureCard = component$<{ feature: FeatureView }>(({ feature }) =>
         <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight text-balance">
           {feature.title}
         </h2>
-        <p class="opacity-90 max-w-md line-clamp-2">{feature.teaser}</p>
+        <p class="max-w-md line-clamp-2">{feature.teaser}</p>
         <span class="btn btn-sm bg-base-100 text-base-content border-0 self-start mt-1">
           {feature.action}
           {feature.external ? (

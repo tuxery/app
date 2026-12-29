@@ -213,7 +213,7 @@ export default component$(() => {
             <TermsRecord key={recordId} id={recordId} record={record} titled={records.length > 1} />
           ))
         )}
-        {disclaimer && <p class="text-xs text-base-content/60">{disclaimer}</p>}
+        {disclaimer && <p class="text-xs text-base-content/70">{disclaimer}</p>}
       </section>
 
       <div class="border border-base-300 rounded-box p-6 text-sm text-base-content/70">

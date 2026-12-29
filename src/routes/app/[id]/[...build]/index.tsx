@@ -644,7 +644,7 @@ export default component$(() => {
                     </li>
                   ),
                 )}
-                <li aria-current="page" class="product-hero-muted opacity-80">
+                <li aria-current="page" class="product-hero-muted">
                   {a.name}
                 </li>
               </ul>
@@ -1500,7 +1500,7 @@ export default component$(() => {
           </div>
         )}
 
-        <div class="mt-6 rounded-3xl border border-primary/25 bg-primary/10 px-5 pt-5 sm:px-7 sm:pt-7">
+        <div class="tinted-panel mt-6 rounded-3xl border border-primary/25 bg-primary/10 px-5 pt-5 sm:px-7 sm:pt-7">
           <div class="flex flex-col sm:flex-row items-start gap-x-4 gap-y-2 pb-5">
             <span class="badge bg-base-100 border-base-300 font-extrabold mt-1">
               <span>
