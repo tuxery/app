@@ -72,6 +72,15 @@ export const PERMISSIONS: Record<Permission, string> = {
   "not-needed": "Covered by its license",
 };
 
+/** The same in a word or two, for the table's narrow last column (the full label is its tooltip). */
+export const PERMISSIONS_SHORT: Record<Permission, string> = {
+  agreed: "Agreed",
+  limited: "With limits",
+  asked: "No answer yet",
+  "public-index": "Public index",
+  "not-needed": "By license",
+};
+
 export interface SourceNote {
   /** The field or topic the note explains. */
   what: string;

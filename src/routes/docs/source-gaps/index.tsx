@@ -7,6 +7,7 @@ import {
   cellOf,
   FIELDS,
   PERMISSIONS,
+  PERMISSIONS_SHORT,
   SOURCE_ROWS,
   todoNotes,
   type Availability,
@@ -60,23 +61,23 @@ export default component$(() => {
           <table class="table table-xs sm:table-sm">
             <thead>
               <tr>
-                <th class="bg-base-200 sticky left-0 z-10">Source</th>
+                <th class="bg-base-200 text-xs align-bottom sticky left-0 z-10">Source</th>
                 {FIELD_KEYS.map((field) => (
                   <th
                     key={field}
-                    class="bg-base-200 text-center whitespace-nowrap px-1"
+                    class="bg-base-200 text-center text-xs align-bottom px-1"
                     title={FIELDS[field].long}
                   >
                     {FIELDS[field].short}
                   </th>
                 ))}
-                <th class="bg-base-200 whitespace-nowrap">Permission</th>
+                <th class="bg-base-200 text-xs align-bottom">Permission</th>
               </tr>
             </thead>
             <tbody>
               {SOURCE_ROWS.map((row) => (
                 <tr key={row.id} class="hover:bg-base-200/50">
-                  <th class="bg-base-100 font-medium whitespace-nowrap sticky left-0 z-10">
+                  <th class="bg-base-100 font-medium max-w-32 sm:max-w-none sm:whitespace-nowrap sticky left-0 z-10">
                     {row.notes?.length || row.permissionNote ? (
                       <a href={`#${row.id}`} class="link link-hover">
                         {SOURCE_LABELS[row.id]}
@@ -93,8 +94,9 @@ export default component$(() => {
                   <td>
                     <span
                       class={["badge badge-sm whitespace-nowrap", PERMISSION_CLASS[row.permission]]}
+                      title={PERMISSIONS[row.permission]}
                     >
-                      {PERMISSIONS[row.permission]}
+                      {PERMISSIONS_SHORT[row.permission]}
                     </span>
                   </td>
                 </tr>
