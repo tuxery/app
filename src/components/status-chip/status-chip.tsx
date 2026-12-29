@@ -5,12 +5,12 @@ import { AVAILABILITY, type Availability, type Permission } from "~/data/source-
 // and the per-source pages: a symbol (readable without color) on a tinted chip.
 const STATUS: Record<Availability, { symbol: string; class: string }> = {
   yes: { symbol: "✓", class: "bg-success/15 text-success" },
-  none: { symbol: "—", class: "text-base-content/40" },
+  none: { symbol: "—", class: "text-base-content/70" },
   refused: { symbol: "✕", class: "bg-error/15 text-error" },
-  waiting: { symbol: "…", class: "bg-warning/20 text-warning-content" },
+  waiting: { symbol: "…", class: "bg-warning/20 text-base-content" },
   todo: { symbol: "+", class: "bg-info/15 text-info" },
   "kept-private": { symbol: "🔒", class: "bg-base-300 text-base-content/80" },
-  "not-applicable": { symbol: "n/a", class: "text-base-content/40 text-[0.65rem]" },
+  "not-applicable": { symbol: "n/a", class: "text-base-content/70 text-[0.65rem]" },
 };
 
 /** The badge color of each permission state, for the same pages. */
