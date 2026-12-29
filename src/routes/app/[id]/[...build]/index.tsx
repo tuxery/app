@@ -51,7 +51,7 @@ import { dataIssues, FIX_TOPICS, type FixField } from "~/data-issues";
 import { feedbackUrl } from "~/feedback";
 import { goodToKnow, type KnowItem } from "~/good-to-know";
 import { installWays, mainAction, needsSetup, waysForSystem } from "~/install-ways";
-import { projectLinks, type ProjectLinkType } from "~/project-links";
+import { projectLinks, steamPage, type ProjectLinkType } from "~/project-links";
 import { officialPage, opensOnWebsite } from "~/publisher-page";
 import { httpUrl } from "~/safe-url";
 import { sandboxSummary } from "~/sandbox";
@@ -436,6 +436,7 @@ export default component$(() => {
   const accessibility = accessibilityHints(a.kudos);
   const devices = deviceBadges(a.requirements);
   const officialLinks = projectLinks(a.links);
+  const steam = steamPage(a.links);
   const attribution = pageAttribution(a.packages);
   const homepage = httpUrl(a.homepage);
   // The site's own form, told which page and which detail it's about: no
@@ -1108,6 +1109,19 @@ export default component$(() => {
                   <a href={homepage} class="link link-primary" target="_blank" rel="noopener">
                     {hostOf(homepage)}
                   </a>
+                </dd>
+              </div>
+            )}
+            {steam && (
+              <div class={INFO_ROW}>
+                <dt class={INFO_WORD}>Steam</dt>
+                <dd class={INFO_VALUE}>
+                  <a href={steam} class="link link-primary" target="_blank" rel="noopener">
+                    Get it on Steam
+                  </a>
+                  <span class="block text-xs text-base-content/70">
+                    Wikidata lists a Linux version: check on Steam first.
+                  </span>
                 </dd>
               </div>
             )}

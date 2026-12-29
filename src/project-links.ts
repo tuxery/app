@@ -16,7 +16,18 @@ export type ProjectLinkType =
   | "faq"
   | "contact";
 
-export type ProjectLinks = Partial<Record<ProjectLinkType, string>>;
+export type ProjectLinks = Partial<Record<ProjectLinkType, string>> & {
+  /** The game's Steam page, by Wikidata (catalog's `StoreLinkType`): a place to buy it, not a link of the project. */
+  steam?: string;
+};
+
+const STEAM_PAGE = /^https:\/\/store\.steampowered\.com\/app\/\d+\/?$/;
+
+/** The game's Steam page, when the catalog has one and it is one. */
+export function steamPage(links: ProjectLinks | undefined): string | undefined {
+  const url = links?.steam;
+  return url && STEAM_PAGE.test(url) ? url : undefined;
+}
 
 const LABELS: [ProjectLinkType, string][] = [
   ["bugtracker", "Report a bug to the developers"],
