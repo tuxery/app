@@ -31,6 +31,14 @@ export const SITE_IS_PUBLIC = false;
 
 export const SITE_NAME = "Tuxery";
 
+/**
+ * What Tuxery is, in the words a newcomer already knows, shown wherever the
+ * name stands alone (under the wordmark in the header and the footer). The
+ * name is a made-up word; these three say what the site is about. Never
+ * "store": on this site a store is a place that provides an app.
+ */
+export const SITE_DESCRIPTOR = "Linux apps and games";
+
 /** What a shared link to a page without its own description says (the web manifest's description). */
 export const DEFAULT_DESCRIPTION =
   "Find Linux apps and games, and see every way to install them. Tuxery installs nothing itself: each Install button opens the store that provides the app.";
