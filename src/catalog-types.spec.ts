@@ -172,6 +172,17 @@ describe("age ratings", () => {
     );
   });
 
+  it("says when Tuxery set the age, next to what a milder source said", () => {
+    expect(ageRatingTip({ ageRating: { system: "tuxery", value: "18" }, ageBracket: 18 }, [])).toBe(
+      "Suitable for: 18+. Set by Tuxery, from what the app says about itself.",
+    );
+    expect(
+      ageRatingTip({ ageRating: { system: "tuxery", value: "18" }, ageBracket: 18 }, [
+        { source: "flatpak-flathub", ageRating: { system: "OARS", value: "moderate", minAge: 14 } },
+      ]),
+    ).toMatch(/Set by Tuxery.*\nFlathub \(Flatpak\): OARS moderate, 14\+$/);
+  });
+
   it("says an unrated app is not all ages", () => {
     expect(ageRatingTip({}, [])).toMatch(/^Unrated: .*doesn't make it suitable for all ages/);
   });

@@ -557,8 +557,11 @@ export function ageRatingTip(
     return "Unrated: no source rates this app's content, which doesn't make it suitable for all ages.";
   }
   const minAge = formatMinAge(value);
-  const head =
-    minAge === formatAgeBracket(bracket)
+  // Set by hand in the catalog, for adult content no source rated (its docs/age-ratings.md).
+  const byTuxery = app.ageRating?.system === "tuxery";
+  const head = byTuxery
+    ? `Suitable for: ${minAge}. Set by Tuxery, from what the app says about itself.`
+    : minAge === formatAgeBracket(bracket)
       ? `Suitable for: ${minAge} (the strictest of the sources)`
       : `Suitable for: ${formatAgeBracket(bracket)} (minimum age ${minAge}, the strictest of the sources, rounded up)`;
   const rows = summarizeAgeRatings(packages).map((row) => `${row.label}: ${row.detail}`);
