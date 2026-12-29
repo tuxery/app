@@ -26,6 +26,7 @@ import { SearchBox } from "~/components/search-box/search-box";
 import { OS_LOGOS } from "~/data/logos";
 import { docsDoorOf, GUIDES_HREF } from "~/docs-nav";
 import { TuxeryLogo } from "~/components/tuxery-logo/tuxery-logo";
+import { Wordmark } from "~/components/wordmark/wordmark";
 import { findOsEntry } from "~/os-catalog";
 import { resolveServerEnv } from "~/server-env";
 import { CANONICAL_ORIGIN, robotsHeader } from "~/seo";
@@ -227,9 +228,11 @@ export default component$(() => {
           <a href="/" class="btn btn-ghost text-xl px-2">
             <span class="flex items-center gap-2">
               <TuxeryLogo size={24} cutoutColor="var(--color-base-100)" />
-              <span>
-                Tux<span class="text-tuxery-gradient">ery</span>
-              </span>
+              {/* The second line needs room: none at lg (like the Beta badge
+                  next to it), and under 392px wide the badge would run into
+                  the settings button. The homepage and the footer say the
+                  same thing there. */}
+              <Wordmark descriptorClass="max-[24.5rem]:hidden lg:hidden xl:inline" />
             </span>
           </a>
           {/* Hidden at lg only, where the nav links and the search box already

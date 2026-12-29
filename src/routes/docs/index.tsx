@@ -6,11 +6,18 @@ export default component$(() => {
   return (
     <div class="flex flex-col gap-10 max-w-2xl">
       <section>
-        <div class="flex justify-center mb-6">
+        <figure class="flex flex-col items-center gap-2 mb-6">
           <TuxeryLogo size={96} cutoutColor="var(--color-base-100)" />
-        </div>
+          <figcaption class="text-sm text-base-content/70">
+            The penguin is Tux, the Linux mascot.
+          </figcaption>
+        </figure>
         <h1 class="text-3xl font-bold mb-3">About Tuxery</h1>
-        <p class="text-base-content/80">
+        <p class="text-lg">
+          Tuxery is a free site that lists apps and games for Linux. For each one, it shows the ways
+          to install it and sends you to the store that provides it.
+        </p>
+        <p class="text-base-content/80 mt-3">
           Tuxery wants to list every app and every game that exists for Linux, whatever the
           distribution and wherever it comes from. You won't be able to install all of it on your
           own computer, but you'll know it exists. Later, we'd also like to help users and the
@@ -22,7 +29,7 @@ export default component$(() => {
           game stores, companies' own repositories and some twenty distributions. It then recognizes
           the same app across all of them and shows it once, on one card, where you'd otherwise see
           it twenty times. Every Install button sends you to the official source. Tuxery doesn't
-          install or host anything itself.
+          sell, install or host anything itself.
         </p>
       </section>
 

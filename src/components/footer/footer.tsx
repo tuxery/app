@@ -1,5 +1,6 @@
 import { component$ } from "@qwik.dev/core";
 import { TuxeryLogo } from "~/components/tuxery-logo/tuxery-logo";
+import { Wordmark } from "~/components/wordmark/wordmark";
 import { commitUrl, formatDateRange, versionOf } from "~/build-info";
 import { DOCS_SECTIONS } from "~/docs-nav";
 import { useCatalogStats } from "~/routes/layout";
@@ -26,12 +27,10 @@ export const Footer = component$<{ photo: HeroBackgroundPhoto | null }>(({ photo
           <aside class="col-span-2 md:col-span-4 lg:col-span-2">
             <p class="text-lg font-bold flex items-center gap-2">
               <TuxeryLogo size={22} cutoutColor="var(--color-base-100)" />
-              <span>
-                Tux<span class="text-tuxery-gradient">ery</span>
-              </span>
+              <Wordmark />
             </p>
             <p class="text-sm text-base-content/70">
-              Tuxery installs nothing itself.
+              Tuxery is free. It doesn't sell or install anything itself.
               <br />
               Each Install button opens the store or site that provides the app.
             </p>

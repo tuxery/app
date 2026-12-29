@@ -26,7 +26,8 @@ export const HomeHero = component$<{ total: number }>(({ total }) => (
     </div>
     <p class="mt-3 text-sm text-base-content/70">
       Pick an app, and Tuxery shows how to install it on your Linux. The Install button opens your
-      software center or the store that provides the app.
+      software center or the store that provides the app. Tuxery is free, and doesn't sell or
+      install anything itself.
     </p>
     <OsLine align="start" />
   </section>
