@@ -133,6 +133,12 @@ export const ALL_SOURCE_GROUPS = Object.keys(SOURCE_GROUP_MEMBERS);
 /** See `CatalogApp.screenshotsOrigin`. `source` is any catalog source id, the metadata-only ones included (`deb-debian-appstream`). */
 export type ScreenshotsOrigin = { source: string } | { page: string; automatic?: true };
 
+/** What a publisher page says about itself (catalog's `PublisherPageInfo`): the site reads who wrote it. */
+export interface PublisherPageInfo {
+  /** The software's own publisher, or Tuxery correcting a page nobody claimed. */
+  writtenBy: "publisher" | "tuxery";
+}
+
 export interface SourcedPackage {
   source: PackageSourceId;
   name: string;
@@ -170,6 +176,8 @@ export interface SourcedPackage {
   storeCollections?: string[];
   /** Outside reviews of this package's recipe, one per checker — see `tuxery/catalog`'s `PackageCheck`. VAUR's review of AUR recipes only today. Absent: nobody checked it, which says nothing either way. */
   checks?: PackageCheck[];
+  /** Set on a publisher page only (catalog's `tuxery` source) — see `PublisherPageInfo` and `publisher-page.ts`. */
+  page?: PublisherPageInfo;
 }
 
 /** Who ran a `PackageCheck`. */

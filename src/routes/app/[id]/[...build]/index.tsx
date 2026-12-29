@@ -52,6 +52,7 @@ import { feedbackUrl } from "~/feedback";
 import { goodToKnow, type KnowItem } from "~/good-to-know";
 import { installWays, mainAction, needsSetup, waysForSystem } from "~/install-ways";
 import { projectLinks, type ProjectLinkType } from "~/project-links";
+import { officialPage, opensOnWebsite } from "~/publisher-page";
 import { httpUrl } from "~/safe-url";
 import { sandboxSummary } from "~/sandbox";
 import { screenshotCredit } from "~/screenshot-credit";
@@ -101,6 +102,7 @@ import { categoryPageHref, categoryTrail } from "~/categories";
 import { HorizontalScroller } from "~/components/horizontal-scroller/horizontal-scroller";
 import { InstallHelper, type HelperState } from "~/components/product/install-helper";
 import { InstallButtons } from "~/components/product/install-buttons";
+import { OpenWebsite } from "~/components/product/open-website";
 import { WaysToInstall } from "~/components/product/install-table";
 import {
   ProductGallery,
@@ -456,6 +458,9 @@ export default component$(() => {
   const hasGallery = gallery.length > galleryFrom;
   const picks = storePicks(a.storeCollections);
   const installSourcePackages = a.packages.filter((pkg) => isInstallSource(pkg.source));
+  // A page its publisher keeps, and where a page with nothing to install sends people.
+  const official = officialPage(a);
+  const opens = opensOnWebsite(a) ? homepage : undefined;
   const availableViaAll = availableViaLabels(installSourcePackages);
   const sourceGroups = ALL_SOURCE_GROUPS.filter((group) =>
     installSourcePackages.some((pkg) => SOURCE_GROUP_MEMBERS[group]?.includes(pkg.source)),
@@ -524,6 +529,13 @@ export default component$(() => {
   const size = installed.at(-1)?.bytes ?? facts.approxSizeBytes;
   // The figures under the header: the few a newcomer looks for first.
   const stickers = [
+    official && {
+      id: "official",
+      Icon: LuBadgeCheck,
+      tone: "bg-primary",
+      value: "Official page",
+      label: `kept by ${official.keptBy}`,
+    },
     facts.rating && {
       id: "rating",
       Icon: LuStar,
@@ -604,7 +616,7 @@ export default component$(() => {
               <span class="badge badge-outline badge-sm shrink-0">{selectionLabel(selection)}</span>
             )}
             <div class="flex-1" />
-            <InstallButtons {...buttons} compact />
+            {opens ? <OpenWebsite href={opens} compact /> : <InstallButtons {...buttons} compact />}
           </div>
         </div>
       )}
@@ -674,13 +686,26 @@ export default component$(() => {
             </div>
             <p class="text-lg md:text-xl">{a.shortDescription}</p>
             <div class="mt-2">
-              <InstallButtons
-                {...buttons}
-                setupHint={setupHint}
-                under={under}
-                cine={hero === "cine"}
-              />
-              {!best && (
+              {opens ? (
+                <>
+                  <OpenWebsite href={opens} cine={hero === "cine"} />
+                  <p class="mt-2 text-sm product-hero-muted max-w-md">
+                    Nothing to install: it opens on{" "}
+                    <a href={opens} class="link" target="_blank" rel="noopener">
+                      {hostOf(opens)}
+                    </a>
+                    .
+                  </p>
+                </>
+              ) : (
+                <InstallButtons
+                  {...buttons}
+                  setupHint={setupHint}
+                  under={under}
+                  cine={hero === "cine"}
+                />
+              )}
+              {!best && !opens && (
                 <p class="mt-2 text-sm product-hero-muted max-w-md">
                   No source Tuxery reads provides this one.{" "}
                   {homepage ? (
@@ -1298,9 +1323,12 @@ export default component$(() => {
       </div>
 
       {/* Full width from here: the table of ways to install needs the room. */}
-      <div id="ways" class="scroll-mt-28">
-        <WaysToInstall app={a} selection={selection} helper={helper} expanded={waysExpanded} />
-      </div>
+      {/* Not on a page with nothing to install: the Open button says it all. */}
+      {!opens && (
+        <div id="ways" class="scroll-mt-28">
+          <WaysToInstall app={a} selection={selection} helper={helper} expanded={waysExpanded} />
+        </div>
+      )}
 
       {/* Forks, successors, unofficial clients, ... — catalog's
           product-families relations — then apps of the same category. A
@@ -1510,8 +1538,13 @@ export default component$(() => {
             <div>
               <h3 class="text-xl font-extrabold">About this page</h3>
               <p class="text-base-content/70 max-w-prose">
-                Tuxery put this page together by itself, from public listings. Here is where it
-                comes from, and how you can make it better.
+                {official && opens
+                  ? `The people who make ${a.name} wrote this page themselves. It is shown here as they wrote it.`
+                  : official
+                    ? `${official.keptBy} keeps this page: what they wrote comes first, and Tuxery fills in the rest from public listings. Here is where it comes from, and how you can make it better.`
+                    : opens
+                      ? "Tuxery wrote this page by hand. Here is where it comes from, and how you can make it better."
+                      : "Tuxery put this page together by itself, from public listings. Here is where it comes from, and how you can make it better."}
               </p>
             </div>
           </div>
@@ -1535,7 +1568,11 @@ export default component$(() => {
                     ` Last updated ${formatReleaseDate(stats.value.generatedAt)}.`}
                 </p>
               ) : (
-                <p class="text-base-content/70">No source lists a package for it yet.</p>
+                <p class="text-base-content/70">
+                  {opens
+                    ? `${official ? "From its publisher" : "Written by Tuxery"}. No store or distribution lists it.`
+                    : "No source lists a package for it yet."}
+                </p>
               )}
               {installSourcePackages.length > 0 && (
                 <button
@@ -1710,21 +1747,33 @@ export default component$(() => {
                 </a>
               </li>
               <li>
-                <a
-                  href={`/claim/?app=${encodeURIComponent(a.id)}`}
-                  rel="nofollow"
-                  class={PLAIN_LINK}
-                >
-                  <LuBadgeCheck class={PLAIN_LINK_ICON} aria-hidden="true" />
-                  <span class="flex flex-col min-w-0">
-                    <span class={PLAIN_LINK_WORD}>
-                      {isGame ? "Is this your game?" : "Is this your app?"}
-                    </span>
-                    <span class="text-xs text-base-content/70">
-                      Tell us and help keep this page accurate
+                {official ? (
+                  <span class={PLAIN_LINK}>
+                    <LuBadgeCheck class={PLAIN_LINK_ICON} aria-hidden="true" />
+                    <span class="flex flex-col min-w-0">
+                      <span class="font-bold">Official page</span>
+                      <span class="text-xs text-base-content/70">
+                        {official.keptBy} keeps this page up to date
+                      </span>
                     </span>
                   </span>
-                </a>
+                ) : (
+                  <a
+                    href={`/claim/?app=${encodeURIComponent(a.id)}`}
+                    rel="nofollow"
+                    class={PLAIN_LINK}
+                  >
+                    <LuBadgeCheck class={PLAIN_LINK_ICON} aria-hidden="true" />
+                    <span class="flex flex-col min-w-0">
+                      <span class={PLAIN_LINK_WORD}>
+                        {isGame ? "Is this your game?" : "Is this your app?"}
+                      </span>
+                      <span class="text-xs text-base-content/70">
+                        Tell us and help keep this page accurate
+                      </span>
+                    </span>
+                  </a>
+                )}
               </li>
             </ul>
           </div>
