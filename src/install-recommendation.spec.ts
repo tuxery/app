@@ -44,6 +44,22 @@ describe("recommendInstallOption", () => {
     ).toBe("It comes from NixOS itself and updates with the rest of your system.");
   });
 
+  it("doesn't say a Guix package updates with the system: it has its own command", () => {
+    expect(
+      recommendInstallOption([{ group: "Guix", sources: ["guix"] }], os("guix-system")),
+    ).toEqual({
+      group: "Guix",
+      badge: "Recommended for Guix System",
+      reason: "It comes from Guix itself. Run guix upgrade to update it.",
+    });
+  });
+
+  it("gives no reason for a package only SlackBuilds.org has, like the AUR's", () => {
+    expect(
+      recommendInstallOption([{ group: "Slackware", sources: ["slackbuilds"] }], os("slackware")),
+    ).toEqual({ group: "Slackware", badge: "Recommended for Slackware" });
+  });
+
   it("says which distribution the packages are made for on a system based on another", () => {
     expect(
       recommendInstallOption([{ group: "Ubuntu", sources: ["deb-ubuntu"] }], os("zorin")),

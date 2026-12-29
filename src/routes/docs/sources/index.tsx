@@ -25,9 +25,11 @@ const GROUPS: { title: string; sources: PackageSourceId[] }[] = [
     title: "Other distributions",
     sources: [
       "nix-nixpkgs",
+      "guix",
       "apk-alpine",
       "xbps-void",
       "slackware",
+      "slackbuilds",
       "eopkg-solus",
       "ebuild-gentoo",
     ],

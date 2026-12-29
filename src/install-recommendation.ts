@@ -61,7 +61,11 @@ export function recommendedGroup(
  * is an extra software source for Fedora. A group that only has these
  * doesn't "come from the system itself".
  */
-const COMMUNITY_SOURCES: ReadonlySet<PackageSourceId> = new Set(["pacman-aur", "rpm-rpmfusion"]);
+const COMMUNITY_SOURCES: ReadonlySet<PackageSourceId> = new Set([
+  "pacman-aur",
+  "rpm-rpmfusion",
+  "slackbuilds",
+]);
 
 export interface InstallGroupSources {
   group: string;
@@ -123,6 +127,14 @@ export function recommendInstallOption(
   if (nativeGroupIds(os).includes(group)) {
     const sources = groups.find((entry) => entry.group === group)?.sources ?? [];
     if (sources.every((source) => COMMUNITY_SOURCES.has(source))) return { group, badge };
+    if (sources.includes("guix")) {
+      // Not "updates with your system": see PROS in install-ways.ts.
+      return {
+        group,
+        badge,
+        reason: "It comes from Guix itself. Run guix upgrade to update it.",
+      };
+    }
     return {
       group,
       badge,
