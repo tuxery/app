@@ -28,6 +28,7 @@ import {
 import { creatorPicks, getInfluencerPage } from "~/data/influencer-pages";
 import { useCatalogUnavailable } from "~/routes/layout";
 import { resolveServerEnv } from "~/server-env";
+import { jsonLdScript, webSite } from "~/structured-data";
 import {
   FAMILY_GAMES,
   HOME_ROWS,
@@ -338,6 +339,14 @@ export const head: DocumentHead = {
       name: "description",
       content:
         "Search every Linux app and game in one place. Tuxery shows each way to install it on your system and sends you to the store that provides it.",
+    },
+  ],
+  // The site's name, for search engines (`~/structured-data`).
+  scripts: [
+    {
+      key: "website",
+      props: { type: "application/ld+json" },
+      script: jsonLdScript(webSite()),
     },
   ],
 };
