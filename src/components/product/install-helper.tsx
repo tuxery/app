@@ -335,8 +335,8 @@ export const InstallHelper = component$<{
                   class={[
                     "text-sm rounded-field p-3 flex flex-col gap-1",
                     warning.severity === "warning"
-                      ? "bg-warning/15 text-warning-content"
-                      : "bg-info/15 text-info-content",
+                      ? "bg-warning/15 text-base-content"
+                      : "bg-info/15 text-base-content",
                   ]}
                 >
                   <p>{warning.issue}</p>

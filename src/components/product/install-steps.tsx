@@ -21,7 +21,9 @@ export const CommandLine = component$<{ command: string; clip?: boolean }>(({ co
       </code>
       <button
         type="button"
-        class="btn btn-sm btn-ghost shrink-0 gap-1"
+        // The box's own text color: a ghost button takes the page's, dark on
+        // dark in the light theme. On hover it gets the page's background too.
+        class="btn btn-sm btn-ghost shrink-0 gap-1 not-hover:text-neutral-content"
         onClick$={async () => {
           await navigator.clipboard.writeText(command);
           copied.value = true;
@@ -143,8 +145,8 @@ export const InstallSteps = component$<{
           class={[
             "text-sm rounded-field p-3 flex flex-col gap-1",
             warning.severity === "warning"
-              ? "bg-warning/15 text-warning-content"
-              : "bg-info/15 text-info-content",
+              ? "bg-warning/15 text-base-content"
+              : "bg-info/15 text-base-content",
           ]}
         >
           <p>{warning.issue}</p>
