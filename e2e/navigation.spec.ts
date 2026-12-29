@@ -42,7 +42,7 @@ test("an internal link navigates client-side: same document, new page", async ({
     () => ((window as unknown as { __sameDocument: boolean }).__sameDocument = true),
   );
 
-  await page.locator("header").getByRole("link", { name: "Games" }).click();
+  await page.locator("header").getByRole("link", { name: "Games", exact: true }).click();
   await expect(page).toHaveURL(/\/games\/$/);
   await expect(page.locator("main h1").first()).toHaveText("Games");
   expect(
@@ -63,7 +63,7 @@ test("a link opened in a new tab or with a modifier is left to the browser", asy
     context.waitForEvent("page"),
     page
       .locator("header")
-      .getByRole("link", { name: "Games" })
+      .getByRole("link", { name: "Games", exact: true })
       .click({ modifiers: ["ControlOrMeta"] }),
   ]);
   await expect(tab).toHaveURL(/\/games\/$/);
@@ -76,7 +76,7 @@ test("a returning visitor never sees the default theme or 'Choose your system' f
   await returningVisitor(page);
   await page.goto("/");
   await expect(page.locator("header").getByRole("link", { name: "Fedora" })).toBeVisible();
-  await page.locator("header").getByRole("link", { name: "Games" }).click();
+  await page.locator("header").getByRole("link", { name: "Games", exact: true }).click();
   await expect(page.locator("main h1").first()).toHaveText("Games");
 
   const states = await seen(page);
