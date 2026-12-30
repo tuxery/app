@@ -13,13 +13,13 @@
         },
         {
           "name": "@qwik.dev/core",
-          "version": "2.0.0-rc.2",
+          "version": "2.0.0-rc.6",
           "license": "MIT",
           "url": "https://github.com/QwikDev/qwik"
         },
         {
           "name": "@qwik.dev/router",
-          "version": "2.0.0-rc.2",
+          "version": "2.0.0-rc.6",
           "license": "MIT",
           "url": "https://github.com/QwikDev/qwik"
         },
@@ -31,19 +31,25 @@
         },
         {
           "name": "daisyui",
-          "version": "5.7.47",
+          "version": "5.8.3",
           "license": "MIT",
           "url": "https://github.com/saadeghi/daisyui"
         },
         {
           "name": "helpers4",
-          "version": "3.1.2",
-          "license": "LGPL-3.0",
+          "version": "3.1.12",
+          "license": "LGPL-3.0-or-later",
           "url": "https://github.com/helpers4/typescript"
         },
         {
+          "name": "oauth4webapi",
+          "version": "3.8.9",
+          "license": "MIT",
+          "url": "https://github.com/panva/oauth4webapi"
+        },
+        {
           "name": "tailwindcss",
-          "version": "4.3.3",
+          "version": "4.3.5",
           "license": "MIT",
           "url": "https://github.com/tailwindlabs/tailwindcss"
         }
@@ -56,31 +62,49 @@
       "packages": [
         {
           "name": "@libsql/client",
-          "version": "0.17.4",
+          "version": "0.18.0",
           "license": "MIT",
           "url": "https://github.com/tursodatabase/libsql-client-ts"
         },
         {
           "name": "fast-xml-parser",
-          "version": "5.10.1",
+          "version": "5.12.2",
           "license": "MIT",
           "url": "https://github.com/NaturalIntelligence/fast-xml-parser"
         },
         {
           "name": "helpers4",
-          "version": "3.1.2",
-          "license": "LGPL-3.0",
+          "version": "3.1.12",
+          "license": "LGPL-3.0-or-later",
           "url": "https://github.com/helpers4/typescript"
         },
         {
           "name": "plist",
-          "version": "5.0.0",
+          "version": "6.0.2",
           "license": "MIT",
           "url": "https://github.com/TooTallNate/plist.js"
         },
         {
+          "name": "smol-toml",
+          "version": "1.9.1",
+          "license": "BSD-3-Clause",
+          "url": "https://github.com/squirrelchat/smol-toml"
+        },
+        {
+          "name": "spdx-expression-parse",
+          "version": "5.0.0",
+          "license": "MIT",
+          "url": "https://github.com/jslicense/spdx-expression-parse.js"
+        },
+        {
+          "name": "spdx-license-ids",
+          "version": "3.0.24",
+          "license": "CC0-1.0",
+          "url": "https://github.com/jslicense/spdx-license-ids"
+        },
+        {
           "name": "tar",
-          "version": "7.5.22",
+          "version": "8.2.1",
           "license": "BlueOak-1.0.0",
           "url": "https://github.com/isaacs/node-tar"
         },
@@ -92,7 +116,7 @@
         },
         {
           "name": "zod",
-          "version": "4.4.3",
+          "version": "4.6.7",
           "license": "MIT",
           "url": "https://github.com/colinhacks/zod"
         }
@@ -105,73 +129,79 @@
       "packages": [
         {
           "name": "@cloudflare/workers-types",
-          "version": "5.20261005.1",
+          "version": "5.20261223.1",
           "license": "MIT OR Apache-2.0",
           "url": "https://github.com/cloudflare/workerd"
         },
         {
           "name": "@playwright/test",
-          "version": "1.63.0",
+          "version": "1.66.1",
           "license": "Apache-2.0",
           "url": "https://github.com/microsoft/playwright"
         },
         {
           "name": "@tailwindcss/vite",
-          "version": "4.3.3",
+          "version": "4.3.5",
           "license": "MIT",
           "url": "https://github.com/tailwindlabs/tailwindcss"
         },
         {
           "name": "@types/node",
-          "version": "26.6.4",
+          "version": "26.6.12",
+          "license": "MIT",
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
+        },
+        {
+          "name": "@types/spdx-expression-parse",
+          "version": "4.0.0",
           "license": "MIT",
           "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
         },
         {
           "name": "ignore",
-          "version": "7.0.12",
+          "version": "7.0.18",
           "license": "MIT",
           "url": "https://github.com/kaelzhang/node-ignore"
         },
         {
           "name": "oxfmt",
-          "version": "0.72.0",
+          "version": "0.84.0",
           "license": "MIT",
           "url": "https://github.com/oxc-project/oxc"
         },
         {
           "name": "oxlint",
-          "version": "1.87.0",
+          "version": "1.99.0",
           "license": "MIT",
           "url": "https://github.com/oxc-project/oxc"
         },
         {
           "name": "tsx",
-          "version": "4.23.12",
+          "version": "4.23.16",
           "license": "MIT",
           "url": "https://github.com/privatenumber/tsx"
         },
         {
           "name": "typescript",
-          "version": "7.0.2",
+          "version": "7.1.2",
           "license": "Apache-2.0",
           "url": "https://github.com/microsoft/TypeScript"
         },
         {
           "name": "vite",
-          "version": "8.3.3",
+          "version": "8.4.6",
           "license": "MIT",
           "url": "https://github.com/vitejs/vite"
         },
         {
           "name": "vitest",
-          "version": "5.0.3",
+          "version": "5.1.2",
           "license": "MIT",
           "url": "https://github.com/vitest-dev/vitest"
         },
         {
           "name": "wrangler",
-          "version": "4.147.0",
+          "version": "4.177.0",
           "license": "MIT OR Apache-2.0",
           "url": "https://github.com/cloudflare/workers-sdk"
         }
