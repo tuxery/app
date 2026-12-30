@@ -41,6 +41,8 @@ describe("robotsTxt", () => {
       "Disallow: /browse/?",
       "Disallow: /app/*/*/",
       "Disallow: /settings",
+      "Disallow: /account/",
+      "Disallow: /auth/",
       "Allow: /",
     ]) {
       expect(file.split("\n")).toContain(rule);

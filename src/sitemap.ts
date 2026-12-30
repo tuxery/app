@@ -110,12 +110,13 @@ export function categoryPagePaths(
   subcategories: readonly { category: string; subcategory: string }[],
 ): string[] {
   const listed = categories.map(({ category }) => category).filter(isBrowsableCategory);
-  return listed.flatMap((category) => [
-    categoryPageHref(category),
-    ...subcategories
-      .filter((s) => s.category === category)
-      .map((s) => categoryPageHref(category, s.subcategory)),
-  ]);
+  return listed.flatMap((category) =>
+    [categoryPageHref(category)].concat(
+      subcategories
+        .filter((s) => s.category === category)
+        .map((s) => categoryPageHref(category, s.subcategory)),
+    ),
+  );
 }
 
 /** An app's page, as the sitemap lists it: the product page, which every build-variant page names as canonical. */

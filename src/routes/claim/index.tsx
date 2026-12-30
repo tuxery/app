@@ -3,6 +3,7 @@ import { routeLoader$ } from "@qwik.dev/router";
 import type { DocumentHead } from "@qwik.dev/router";
 import { LuUserCheck, LuShieldCheck, LuPencilLine } from "@qwikest/icons/lucide";
 import { getAppById } from "~/catalog";
+import { useAccountsEnabled } from "~/routes/layout";
 import { resolveServerEnv } from "~/server-env";
 
 // `?app=<id>` is optional, purely cosmetic (a "Claim <name>" headline
@@ -20,12 +21,14 @@ export const useClaimedApp = routeLoader$(
   { search: ["app"] },
 );
 
+// Once the site has accounts, the first of the three is done.
+const ACCOUNTS_PREREQUISITE = {
+  icon: LuUserCheck,
+  title: "User accounts",
+  body: "A claim has to belong to someone who is signed in, and Tuxery has no accounts yet.",
+};
+
 const PREREQUISITES = [
-  {
-    icon: LuUserCheck,
-    title: "User accounts",
-    body: "A claim has to belong to someone who is signed in, and Tuxery has no accounts yet.",
-  },
   {
     icon: LuShieldCheck,
     title: "A way to check who you are",
@@ -41,6 +44,8 @@ const PREREQUISITES = [
 export default component$(() => {
   const claimedApp = useClaimedApp();
   const app = claimedApp.value;
+  const hasAccounts = useAccountsEnabled().value;
+  const prerequisites = hasAccounts ? PREREQUISITES : [ACCOUNTS_PREREQUISITE, ...PREREQUISITES];
 
   return (
     <div class="flex flex-col gap-8 max-w-2xl">
@@ -50,12 +55,12 @@ export default component$(() => {
         </h1>
         <p class="text-base-content/70">
           Claiming a page will let an app's developers correct it themselves. It isn't available
-          yet: Tuxery still needs three things.
+          yet: Tuxery still needs {hasAccounts ? "two" : "three"} things.
         </p>
       </div>
 
       <ul class="flex flex-col gap-4">
-        {PREREQUISITES.map(({ icon: Icon, title, body }) => (
+        {prerequisites.map(({ icon: Icon, title, body }) => (
           <li key={title} class="flex gap-3">
             <Icon class="text-xl text-base-content/70 shrink-0 mt-0.5" />
             <div>
@@ -65,6 +70,16 @@ export default component$(() => {
           </li>
         ))}
       </ul>
+
+      {hasAccounts && (
+        <p class="text-sm text-base-content/70">
+          A claim will belong to an account. You can already{" "}
+          <a href="/account/" class="link link-primary">
+            open yours
+          </a>
+          .
+        </p>
+      )}
 
       <p class="text-sm text-base-content/70">
         Have a question or a problem in the meantime?{" "}

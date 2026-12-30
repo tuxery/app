@@ -102,6 +102,68 @@ OpenBao if you specifically need real preview data, or run
 `pnpm cf-typegen` after creating it to keep `worker-configuration.d.ts`'s
 `Env` type in sync).
 
+## Accounts
+
+Signing in is optional and nearly nobody needs it: it keeps a person's
+theme and shown/hidden formats on all their devices, and later it will be
+how developers claim a page. Nobody ever needs an account or a cookie to
+browse. Sign-in goes through a [brig·id](https://brig.id) server (OpenID
+Connect, passkeys on their side), which gives Tuxery an identifier per
+person and nothing else: no name, no email address.
+
+- **Off by default.** Without the three `ACCOUNTS_*` secrets below, the site
+  has no sign-in at all: no link, `/auth/*` and
+  `/oauth-client-metadata.json` answer 404. Also off on any host other than
+  `tuxery.store`, `*.preview.tuxery.store` and localhost
+  (`src/accounts/config.ts`).
+- **Pages stay the same for everyone**, cached at the edge as before. A
+  browser asks `/api/account/` who is signed in only if it signed in before
+  (a flag in its local storage), so everybody else makes no request and
+  gets no cookie. `/auth/*` and `/api/account/*` are never cached
+  (`src/edge-cache.ts`'s `PRIVATE_PATHS`).
+- **A database of its own**, never the catalog's (`tuxery/catalog` rebuilds
+  that one from git; nothing can rebuild an account). Two tables, in
+  `migrations/accounts/`. A person is the pair (brig·id server, identifier
+  it gave); their session is a random token in a cookie
+  (`__Host-tuxery-session`, 30 days), of which the database only keeps a
+  hash.
+- **`https://tuxery.store/oauth-client-metadata.json` is Tuxery's name for
+  good**: the brig·id server derives each person's identifier from that
+  address, so serving the site from another domain gives everyone a new
+  identifier, that is an empty account. Each Preview has its own address,
+  so its own accounts.
+
+Settings, as Worker secrets (`scripts/push-cloudflare-secrets.sh` pushes
+them from OpenBao's `PROD_ACCOUNTS_*` and `PREVIEW_ACCOUNTS_*`):
+
+| Name                                        | What                                                                                                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ACCOUNTS_DB_URL`, `ACCOUNTS_DB_AUTH_TOKEN` | The accounts database (libSQL/Turso).                                                                                                                                    |
+| `ACCOUNTS_CLIENT_KEY`                       | Private key (P-256, JWK with a `kid`) Tuxery signs with towards the brig·id server: `node scripts/new-accounts-key.ts`. Its public half is published by the site itself. |
+| `ACCOUNTS_ISSUER`                           | Optional: the brig·id server, `https://helm.brig.id` by default.                                                                                                         |
+
+`pnpm accounts:migrate [preview|prod]` creates or updates the tables; run
+it before deploying code that comes with a new migration.
+
+Locally, with no passkey and no hosted database: a second `turso dev` for
+the accounts (`turso dev --port 8081 --db-file <somewhere>/accounts.db`),
+`node scripts/accounts-test-issuer.ts` as the brig·id server (it signs
+anyone in, as the same person), then
+
+```shell
+export ACCOUNTS_DB_URL=http://127.0.0.1:8081
+export ACCOUNTS_ISSUER=http://127.0.0.1:5178
+export ACCOUNTS_CLIENT_KEY="$(node scripts/new-accounts-key.ts)"
+pnpm accounts:migrate
+pnpm dev
+```
+
+`pnpm test.e2e.accounts` does all of that by itself (its own dev server, a
+throwaway database file) and walks through a whole account's life. With
+`pnpm serve` (the built Worker), put the same values in `.dev.vars` and add
+`--local-upstream localhost:8787`, or the Worker believes it is
+`tuxery.store` and sign-in comes back to the real site.
+
 ## Search engines and the public launch
 
 The site is in a private beta: nothing may be indexed yet. One constant

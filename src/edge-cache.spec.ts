@@ -10,6 +10,7 @@ import {
   withCacheStatus,
   withNoStore,
   withNotFoundCacheControl,
+  isPrivatePath,
 } from "./edge-cache";
 
 const get = (url: string, init?: RequestInit) => new Request(url, init);
@@ -192,6 +193,33 @@ describe("PAGE_QUERY_PARAMS", () => {
       Object.entries(PAGE_QUERY_PARAMS).map(([page, names]) => [page, new Set(names)]),
     );
     expect(read).toEqual(listed);
+  });
+});
+
+describe("isPrivatePath", () => {
+  it("names signing in and a browser's own account, with or without the last slash", () => {
+    for (const path of [
+      "/auth/sign-in/",
+      "/auth/callback/",
+      "/auth/sign-out",
+      "/api/account/",
+      "/api/account",
+      "/api/account/settings/",
+    ]) {
+      expect(isPrivatePath(path)).toBe(true);
+    }
+  });
+
+  it("leaves every page to the shared cache, the account page included", () => {
+    for (const path of [
+      "/",
+      "/account/",
+      "/api/home/",
+      "/authors/",
+      "/oauth-client-metadata.json",
+    ]) {
+      expect(isPrivatePath(path)).toBe(false);
+    }
   });
 });
 

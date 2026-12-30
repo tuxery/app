@@ -14,7 +14,16 @@ export function isCatalogUnavailable(sharedMap: Map<string, unknown>): boolean {
 // still answer 200 (with the banner), every other page 503 — so crawlers
 // and monitors see an outage where content is actually missing, and not
 // on the docs or the settings.
-const PAGES_WITHOUT_CATALOG = ["/docs/", "/settings/", "/claim/", "/feedback/"];
+const PAGES_WITHOUT_CATALOG = [
+  "/docs/",
+  "/settings/",
+  "/claim/",
+  "/feedback/",
+  "/account/",
+  "/auth/",
+  "/api/account/",
+  "/oauth-client-metadata.json/",
+];
 
 // A catalog query that failed while the health check said the database
 // answers: the page was rendered from a fallback (an empty list, a missing

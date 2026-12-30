@@ -583,6 +583,43 @@ jobs:
           fi
           echo "summary=$summary" >> "$GITHUB_OUTPUT"
 
+  # e2e-accounts/'s suite (playwright.accounts.config.ts): signing in,
+  # settings saved in the account, signing out, deleting the account. No
+  # secrets, no catalog, no real brig·id server: its own dev server, a
+  # stand-in server and a throwaway database file, see that config's header
+  # comment.
+  e2e-accounts:
+    name: E2E (accounts)
+    runs-on: ubuntu-latest
+    outputs:
+      summary: ${{ steps.summary.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: helpers4/action/setup-pnpm@6fddd178620e7325d446a246c38a44f979569fc4 # main @ 2026-07-29
+        with:
+          node-version: "26"
+          working-directory: .
+
+      - name: Install Playwright's Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run e2e (accounts)
+        run: pnpm run test.e2e.accounts -- --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-accounts-report.json
+
+      - name: Summarize results
+        id: summary
+        if: always()
+        run: |
+          if [[ -f e2e-accounts-report.json ]]; then
+            summary=$(jq -r '.stats | "\(.expected) passed, \(.unexpected) failed, \(.flaky) flaky, \(.skipped) skipped"' e2e-accounts-report.json)
+          else
+            summary="no report"
+          fi
+          echo "summary=$summary" >> "$GITHUB_OUTPUT"
+
   # One sticky comment (updates in place across pushes, not a new one
   # every run) summarizing every check in one place — GitHub's own PR
   # "Checks" tab scatters typecheck/lint/test/build/e2e-desktop/e2e-mobile/
@@ -593,7 +630,7 @@ jobs:
   # at a glance without opening the job log.
   pr-comment:
     name: PR status comment
-    needs: [ci, store-contract, e2e-desktop, e2e-mobile, e2e-worker, e2e-degraded]
+    needs: [ci, store-contract, e2e-desktop, e2e-mobile, e2e-worker, e2e-degraded, e2e-accounts]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -612,5 +649,6 @@ jobs:
               "🖥️ E2E Desktop (${{ needs.e2e-desktop.outputs.summary }})": "${{ needs.e2e-desktop.result }}",
               "📱 E2E Mobile (${{ needs.e2e-mobile.outputs.summary }})": "${{ needs.e2e-mobile.result }}",
               "🧭 E2E Worker bundle (${{ needs.e2e-worker.outputs.summary }})": "${{ needs.e2e-worker.result }}",
-              "🛟 E2E Degraded (${{ needs.e2e-degraded.outputs.summary }})": "${{ needs.e2e-degraded.result }}"
+              "🛟 E2E Degraded (${{ needs.e2e-degraded.outputs.summary }})": "${{ needs.e2e-degraded.result }}",
+              "👤 E2E Accounts (${{ needs.e2e-accounts.outputs.summary }})": "${{ needs.e2e-accounts.result }}"
             }

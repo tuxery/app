@@ -16,6 +16,7 @@ import { queryFailedSince } from "./catalog-status";
 import {
   cacheName,
   isCacheableRequest,
+  isPrivatePath,
   isSharedCacheable,
   normalizeRequestUrl,
   withCacheStatus,
@@ -52,6 +53,10 @@ const respond = async (original: Request, env: RouterEnv, ctx: RouterContext) =>
   // page rendered from a fallback, with the layout's public Cache-Control
   // already set: such an answer is never stored, here or in the browser.
   const startedAt = Date.now();
+  // A browser's own answers (sign-in, its account) skip all of the below.
+  if (isPrivatePath(new URL(original.url).pathname)) {
+    return withNoStore(await router(original, env, ctx));
+  }
   // Every GET is rendered from its normalized URL (see `normalizeRequestUrl`
   // for why the router never gets the original), cached or not, so a local
   // `wrangler dev` behaves like production.
