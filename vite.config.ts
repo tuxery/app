@@ -124,9 +124,9 @@ export default defineConfig((): UserConfig => {
     // No unit test files exist yet (the monorepo's unit-tested `matcher`
     // package moved to `catalog`) — vitest exits 1 on an empty suite by
     // default, which would otherwise fail CI for no real reason. e2e/,
-    // e2e-degraded/, and e2e-worker/ are excluded since those are
-    // Playwright specs, run via `pnpm test.e2e`/`.degraded`/`.worker`
-    // instead — vitest's own default include glob would otherwise try
+    // e2e-accounts/, e2e-degraded/, and e2e-worker/ are excluded since
+    // those are Playwright specs, run via
+    // `pnpm test.e2e`/`.accounts`/`.degraded`/`.worker` instead — vitest's own default include glob would otherwise try
     // (and fail) to run them as unit tests too.
     test: {
       passWithNoTests: true,
@@ -135,6 +135,7 @@ export default defineConfig((): UserConfig => {
         "**/dist/**",
         "**/.{idea,git,cache,output,temp}/**",
         "**/e2e/**",
+        "**/e2e-accounts/**",
         "**/e2e-degraded/**",
         "**/e2e-worker/**",
       ],
