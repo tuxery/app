@@ -1,3 +1,4 @@
+import { AccountLine } from "~/components/account-line/account-line";
 import { component$, useSignal, type Signal } from "@qwik.dev/core";
 import { useLocation } from "@qwik.dev/router";
 import type { DocumentHead } from "@qwik.dev/router";
@@ -571,6 +572,7 @@ export default component$(() => {
   return (
     <div class="flex flex-col gap-6 max-w-3xl">
       <h1 class="text-3xl font-bold">Settings</h1>
+      <AccountLine />
 
       {/* Plain links styled as tabs, not an ARIA tablist: each section is
           its own URL (?tab=...), and role="tab" would promise arrow-key

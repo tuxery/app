@@ -10,7 +10,9 @@ import {
 } from "@qwik.dev/core";
 import { routeLoader$, useLocation, useNavigate, type RequestHandler } from "@qwik.dev/router";
 import { AbortMessage, ServerError } from "@qwik.dev/router/middleware/request-handler";
-import { LuCloudOff, LuLayoutGrid, LuMenu, LuSettings, LuUser } from "@qwikest/icons/lucide";
+import { LuCloudOff, LuLayoutGrid, LuMenu, LuSettings, LuUserCheck } from "@qwikest/icons/lucide";
+import { useProvideAccount } from "~/account";
+import { accountsConfig } from "~/accounts/config";
 import { getStats, isCatalogAvailable } from "~/catalog";
 import { EMPTY_STATS } from "~/catalog-types";
 import {
@@ -121,6 +123,13 @@ export const useCatalogStats = routeLoader$((requestEvent) =>
     : getStats(resolveServerEnv(requestEvent.platform)),
 );
 
+// Whether this site has accounts (`~/accounts/config`): the same answer for
+// every visitor, so it can sit in the cached page. Who is signed in can't:
+// the browser finds that out itself (`~/account`).
+export const useAccountsEnabled = routeLoader$(
+  ({ platform, url }) => accountsConfig(resolveServerEnv(platform), url) !== null,
+);
+
 // Two doors into the same /docs/ section, by intent: help using Tuxery,
 // or everything about the project (status, data, legal). "Docs" alone
 // undersold the second. The footer still lists every page.
@@ -137,6 +146,7 @@ const NAV_LINKS = [
 
 export default component$(() => {
   const settings = useProvideSettings();
+  const account = useProvideAccount(settings, useAccountsEnabled().value);
   // The first photo, kept for the whole visit: the loader runs again on every
   // client-side navigation, so the background could swap from one page to
   // the next when the photo of the day changes.
@@ -290,15 +300,17 @@ export default component$(() => {
           <a href="/settings" class="btn btn-ghost btn-square" aria-label="Settings">
             <LuSettings class="text-lg" />
           </a>
-          {/* No user space yet — inert placeholder for the future account entry point. */}
-          <button
-            type="button"
-            class="btn btn-ghost btn-square"
-            disabled
-            aria-label="Account (coming soon)"
-          >
-            <LuUser class="text-lg" />
-          </button>
+          {/* Nothing about accounts until someone is signed in: nearly nobody
+              needs one. Signing in is offered on /settings/ (`AccountLine`). */}
+          {account.signedIn.value && (
+            <a
+              href="/account/"
+              class="btn btn-ghost btn-square text-primary"
+              aria-label="Your account"
+            >
+              <LuUserCheck class="text-lg" />
+            </a>
+          )}
         </div>
       </header>
 
