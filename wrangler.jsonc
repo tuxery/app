@@ -119,6 +119,10 @@
    * tuxery/beta-feedback, Issues: read and write; see src/feedback.ts.
    * TURNSTILE_SECRET_KEY: production only, optional (without it /feedback
    * runs without Turnstile); see src/turnstile.ts.
+   * ACCOUNTS_DB_URL, ACCOUNTS_DB_AUTH_TOKEN, ACCOUNTS_CLIENT_KEY: optional,
+   * all three or none, for production and for Previews (each its own
+   * database and key). Without them the site has no sign-in at all; see
+   * README's "Accounts" and src/accounts/config.ts.
    * https://developers.cloudflare.com/workers/configuration/secrets/
    */
 }

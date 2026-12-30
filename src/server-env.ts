@@ -29,6 +29,10 @@ export type ServerEnv = Partial<
     | "FEEDBACK_GITHUB_TOKEN"
     | "TURNSTILE_SITE_KEY"
     | "TURNSTILE_SECRET_KEY"
+    | "ACCOUNTS_DB_URL"
+    | "ACCOUNTS_DB_AUTH_TOKEN"
+    | "ACCOUNTS_CLIENT_KEY"
+    | "ACCOUNTS_ISSUER"
   >
 >;
 

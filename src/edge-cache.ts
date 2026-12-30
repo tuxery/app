@@ -139,6 +139,18 @@ export function isCacheableRequest(request: Request): boolean {
   );
 }
 
+/**
+ * Paths whose answer is one browser's own (signing in and out, its
+ * account): the request goes to the router as it came, cookies and query
+ * string included, and its answer is never stored.
+ */
+const PRIVATE_PATHS = ["/auth/", "/api/account/"];
+
+/** Whether `pathname` is one of `PRIVATE_PATHS`. */
+export function isPrivatePath(pathname: string): boolean {
+  return PRIVATE_PATHS.some((prefix) => withTrailingSlash(pathname).startsWith(prefix));
+}
+
 const PRIVATE_DIRECTIVES = new Set(["private", "no-store", "no-cache"]);
 
 /**

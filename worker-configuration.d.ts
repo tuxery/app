@@ -9,6 +9,10 @@ interface __BaseEnv_Env {
   FEEDBACK_GITHUB_TOKEN: string;
   TURNSTILE_SITE_KEY: string;
   TURNSTILE_SECRET_KEY: string;
+  ACCOUNTS_DB_URL: string;
+  ACCOUNTS_DB_AUTH_TOKEN: string;
+  ACCOUNTS_CLIENT_KEY: string;
+  ACCOUNTS_ISSUER: string;
   FEEDBACK_RATE_LIMITER: RateLimit;
 }
 declare namespace Cloudflare {
@@ -44,6 +48,10 @@ declare namespace NodeJS {
       | "FEEDBACK_GITHUB_TOKEN"
       | "TURNSTILE_SITE_KEY"
       | "TURNSTILE_SECRET_KEY"
+      | "ACCOUNTS_DB_URL"
+      | "ACCOUNTS_DB_AUTH_TOKEN"
+      | "ACCOUNTS_CLIENT_KEY"
+      | "ACCOUNTS_ISSUER"
     >
   > {}
 }

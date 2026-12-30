@@ -78,9 +78,13 @@ export function robotsHeader(
   return isIndexableHost(hostname, isPublic) ? undefined : "noindex";
 }
 
-/** Pages not worth indexing: a form with nothing in it yet, per-visitor settings. `undefined` for every other page. */
+/** Pages not worth indexing: a form with nothing in it yet, per-visitor settings, a person's own account. `undefined` for every other page. */
 export function robotsDirective(pathname: string): string | undefined {
-  if (pathname.startsWith("/claim/") || pathname.startsWith("/settings"))
+  if (
+    pathname.startsWith("/claim/") ||
+    pathname.startsWith("/settings") ||
+    pathname.startsWith("/account/")
+  )
     return "noindex, nofollow";
   return undefined;
 }

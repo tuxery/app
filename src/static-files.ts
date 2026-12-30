@@ -19,7 +19,8 @@ import { CANONICAL_ORIGIN, SITE_IS_PUBLIC } from "./seo.ts";
  * - /browse with filters or a search: endless combinations of listings
  *   reachable from /apps/, /games/ and /categories/;
  * - /app/<id>/<build>/: an edition or version of /app/<id>/;
- * - /settings: per-visitor preferences.
+ * - /settings: per-visitor preferences;
+ * - /account/, /auth/: a person's own account, and signing in.
  * The sitemap is only named once the site is public (`servesSitemap`).
  */
 export function robotsTxt(isPublic: boolean = SITE_IS_PUBLIC): string {
@@ -32,6 +33,8 @@ export function robotsTxt(isPublic: boolean = SITE_IS_PUBLIC): string {
     "Disallow: /browse/?",
     "Disallow: /app/*/*/",
     "Disallow: /settings",
+    "Disallow: /account/",
+    "Disallow: /auth/",
     "Allow: /",
   ];
   if (isPublic) lines.push("", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`);
