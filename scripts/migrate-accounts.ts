@@ -33,8 +33,10 @@ const applied = new Set(
 );
 const pending = readdirSync(directory)
   .filter((name) => name.endsWith(".sql") && !applied.has(name))
-  .sort();
+  .toSorted();
 
+// One after the other, on purpose: a migration may build on the one before.
+/* eslint-disable no-await-in-loop */
 for (const name of pending) {
   await db.executeMultiple(readFileSync(new URL(name, directory), "utf8"));
   await db.execute({
@@ -43,4 +45,5 @@ for (const name of pending) {
   });
   console.log(`applied ${name}`);
 }
+/* eslint-enable no-await-in-loop */
 console.log(pending.length ? "Done." : "Nothing to apply.");

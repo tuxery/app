@@ -2,8 +2,20 @@ import { describe, expect, it } from "vitest";
 import { defaultInstallGroups, setGroupShown } from "~/settings";
 import { parseSynced, toSynced, withSyncedFormats } from "./synced-settings";
 
-const groupsWith = (choices: Record<string, "off" | "on">) =>
-  defaultInstallGroups().map((group) => ({ ...group, shown: choices[group.id] ?? group.shown }));
+// `defaultInstallGroups()` builds new objects on every call, so these two
+// change their own copy.
+function groupsWith(choices: Record<string, "off" | "on">) {
+  const groups = defaultInstallGroups();
+  for (const group of groups) group.shown = choices[group.id] ?? group.shown;
+  return groups;
+}
+
+/** The default groups, with every setup marked as already done on this device. */
+function groupsWithEverySetupDone() {
+  const groups = defaultInstallGroups();
+  for (const group of groups) for (const repo of group.specialRepos) repo.activated = "on";
+  return groups;
+}
 
 describe("toSynced", () => {
   it("keeps the theme and the formats a person chose, not the ones left on Auto", () => {
@@ -15,10 +27,7 @@ describe("toSynced", () => {
   });
 
   it("leaves out what describes the machine: setups already done", () => {
-    const groups = defaultInstallGroups().map((group) => ({
-      ...group,
-      specialRepos: group.specialRepos.map((repo) => ({ ...repo, activated: "on" as const })),
-    }));
+    const groups = groupsWithEverySetupDone();
     expect(toSynced("light", groups)).toEqual({ theme: "light", formats: {} });
   });
 
@@ -43,10 +52,7 @@ describe("withSyncedFormats", () => {
   });
 
   it("leaves the device's setups as they are, and ignores a format it doesn't know", () => {
-    const device = defaultInstallGroups().map((group) => ({
-      ...group,
-      specialRepos: group.specialRepos.map((repo) => ({ ...repo, activated: "on" as const })),
-    }));
+    const device = groupsWithEverySetupDone();
     const result = withSyncedFormats(device, { theme: "dark", formats: { Gone: "off" } });
     expect(result.map((group) => group.specialRepos)).toEqual(
       device.map((group) => group.specialRepos),
